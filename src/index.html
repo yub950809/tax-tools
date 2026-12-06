@@ -63,7 +63,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2p
 :root[data-theme=dark] .hero{color:#0f1115}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{color:#0f1115}}
 .hero h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:0 0 4px}
-.hero p{margin:0;opacity:.85}
+.hero p{margin:0;opacity:.9;max-width:42em;text-wrap:pretty}
+.hero .cnt{margin-top:8px;font-size:14px;opacity:.75}
 .body{margin-top:-22px;padding-bottom:36px;display:grid;gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .card h2{font-size:20px;margin:0 0 6px}
@@ -88,7 +89,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2p
 footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:13.5px}
 </style>
 <section id="v-cat" class="view">
-  <div class="hero"><div class="wrap"><h1 id="cTitle"></h1><p id="cSub"></p></div></div>
+  <div class="hero"><div class="wrap"><h1 id="cTitle"></h1><p id="cSub"></p><p id="cCnt" class="cnt"></p></div></div>
   <div class="wrap body" id="cBody"></div>
 </section>
 
@@ -118,7 +119,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     const view = $('v-cat'); view.style.setProperty('--c', color(id));
     $('cTitle').textContent = c.name;
     const tools = it.filter(i => i.kind !== 'file'), files = it.filter(i => i.kind === 'file');
-    $('cSub').textContent = it.length ? `도구 ${tools.length}개 · 내려받기 ${files.length}개` : '아직 올라온 자료가 없어요';
+    $('cSub').textContent = c.intro || '';
+    $('cCnt').textContent = it.length ? `도구 ${tools.length}개 · 내려받기 ${files.length}개` : '아직 올라온 자료가 없어요';
     let h = '';
     if (tools.length) h += `<div class="tools">` + tools.map(t => `
       <article class="card">
@@ -128,7 +130,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
         ${t.feats && t.feats.length ? `<ul class="feat">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
         <a class="btn" href="${esc(t.href)}"${t.kind === 'link' ? ' target="_blank" rel="noopener"' : ''}>열기 →</a>
       </article>`).join('') + `</div>`;
-    if (files.length) h += `<section class="card"><h2>내려받기</h2><p>눌러서 받으세요.</p><ul class="dl">` +
+    if (files.length) h += `<section class="card"><h2>내려받기</h2><p>필요한 파일을 눌러서 받아 보세요.</p><ul class="dl">` +
       files.sort((a, b) => (a.sort || a.title).localeCompare(b.sort || b.title, 'ko', { numeric: true })).map(f => `
         <li><a href="${esc(f.href)}" download><span class="ext">${esc(f.ext || 'file')}</span><span class="t"><b>${esc(f.title)}</b><span>${esc(f.desc ? f.desc + ' · ' : '')}${kb(f.size)}</span></span></a></li>`).join('') + `</ul></section>`;
     if (!it.length) h = `<div class="empty">아직 ${esc(c.name)} 자료가 없어요. 파일을 올리면 여기에 자동으로 들어옵니다.</div>`;

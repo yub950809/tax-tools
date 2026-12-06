@@ -61,7 +61,8 @@ if (fs.existsSync(TOOLS)) {
     const desc = meta('description');
     items.push({
       kind: 'tool', cat: classify(title + ' ' + desc, meta('tax-category')),
-      title, desc, href: ['도구', d.name, ''].map(encodeURIComponent).join('/')
+      title, desc, feats: meta('features').split('|').map(x => x.trim()).filter(Boolean),
+      href: ['도구', d.name, ''].map(encodeURIComponent).join('/')
     });
   }
 }
@@ -80,7 +81,7 @@ try {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const d of ['자료', '도구']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
-const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'] })), items, built: new Date().toISOString() };
+const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '' })), items, built: new Date().toISOString() };
 const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'index.html'), tpl.replace('__CATALOG__', json));
