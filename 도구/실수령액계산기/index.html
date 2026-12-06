@@ -174,7 +174,7 @@ tr.sub td{color:var(--muted);font-size:14px}
         $('warn').classList.remove('hide');['kIns','kTax','kCost'].forEach(k=>$(k).textContent='-');$('tb').innerHTML='';save();return;
       }
       $('bigK').textContent='필요한 세전 기본급';$('bigV').textContent=won(r.base)+'원';
-      $('bigS').textContent=`이 기본급이면 실수령 ${won(r.net)}원 (목표보다 ${won(r.diff)}원 ${r.diff?'많음':'· 딱 맞음'})`;
+      $('bigS').textContent=`이 기본급이면 실수령 ${won(r.net)}원 ` + (r.diff?`(목표보다 ${won(r.diff)}원 많음)`:'(목표와 딱 맞음)');
       if(r.sameMin!=null&&r.base-r.sameMin>=1000)warn=`구간 경계예요: 기본급을 ${won(r.base-r.sameMin)}원 낮춘 ${won(r.sameMin)}원이어도 실수령액이 같아요.`;
     }
     $('warn').textContent=warn;$('warn').classList.toggle('hide',!warn);
