@@ -38,8 +38,9 @@ function walk(dir, rel = []) {
     items.push({
       kind: 'file',
       cat: classify(rel.join(' ') + ' ' + name, forced),
-      title: name.replace(/\.[^.]+$/, '').replace(/^_+/, '').replace(/_/g, ' '),
-      desc: notes[name] || '',
+      title: (notes[name] && notes[name]['제목']) || name.replace(/\.[^.]+$/, '').replace(/^_+/, '').replace(/_/g, ' '),
+      desc: (typeof notes[name] === 'string' ? notes[name] : notes[name] && notes[name]['설명']) || '',
+      sort: [...rel, name].join('/'),
       href: ['자료', ...rel, e.name].map(encodeURIComponent).join('/'),
       ext: (name.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase(),
       size: st.size

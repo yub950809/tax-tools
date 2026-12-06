@@ -127,7 +127,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
         <a class="btn" href="${esc(t.href)}"${t.kind === 'link' ? ' target="_blank" rel="noopener"' : ''}>열기 →</a>
       </article>`).join('') + `</div>`;
     if (files.length) h += `<section class="card"><h2>내려받기</h2><p>눌러서 받으세요.</p><ul class="dl">` +
-      files.sort((a, b) => a.title.localeCompare(b.title, 'ko', { numeric: true })).map(f => `
+      files.sort((a, b) => (a.sort || a.title).localeCompare(b.sort || b.title, 'ko', { numeric: true })).map(f => `
         <li><a href="${esc(f.href)}" download><span class="ext">${esc(f.ext || 'file')}</span><span class="t"><b>${esc(f.title)}</b><span>${esc(f.desc ? f.desc + ' · ' : '')}${kb(f.size)}</span></span></a></li>`).join('') + `</ul></section>`;
     if (!it.length) h = `<div class="empty">아직 ${esc(c.name)} 자료가 없어요. 파일을 올리면 여기에 자동으로 들어옵니다.</div>`;
     $('cBody').innerHTML = h;
