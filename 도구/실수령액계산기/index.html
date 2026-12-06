@@ -194,9 +194,10 @@ tr.sub td{color:var(--muted);font-size:14px}
       ['4대보험 총계 (본인+회사)',{span:r.me.insurance+r.co.insurance},null,'sum'],
       ['근로소득세',r.me.incomeTax,''],
       ['지방소득세',r.me.localTax,''],
-      ['공제 합계',r.me.total,r.co.insurance,'sum'],
+      ['소득세 합계 (근로+지방)',r.me.incomeTax+r.me.localTax,'','sum'],
       ['실수령액 (차인지급액)',r.net,'','sum'],
-      ['회사 총 인건비 (급여+회사 부담)','',r.companyCost,'sum']
+      ['공제 합계',r.me.total,r.co.insurance,'sum'],
+      ['회사 총 인건비 (세전급여+사대보험 회사부담분)','',r.companyCost,'sum']
     ];
     if(r.duruCut.pension||r.duruCut.empl)rows.splice(7,0,['└ 두루누리로 줄어든 금액',r.duruCut.pension+r.duruCut.empl,r.duruCut.pension+r.duruCut.empl,'sub']);
     const cell=v=>v===''||v==null?'<td></td>':`<td>${won(v)}</td>`;
