@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>세무 실습 자료실</title>
-<meta name="description" content="법인세 · 종합소득세 · 부가가치세 · 연말정산 · 기타, 세목별 실습 도구와 자료.">
+<meta name="description" content="법인세 · 종합소득세 · 부가가치세 · 원천세, 세목별 실습 도구와 자료.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* VOICE 정돈된 자료실 / IDEA 세목별 서류철 탭 / PICTURE 세목마다 색 띠가 있는 큰 칸 / COLOUR 세목별 고유색, 흰 바탕 / LAYOUT 상단 탭 → 세목 화면(도구 카드 + 내려받기 목록) */
 :root{
   --bg:#f4f5f7;--panel:#fff;--ink:#1c2230;--muted:#5f6878;--line:#e1e4ea;
-  --corp:#1f3f73;--income:#8a4b0f;--vat:#6b2a7a;--yearend:#1f6b5c;--etc:#3b46a8;
+  --corp:#1f3f73;--income:#8a4b0f;--vat:#6b2a7a;--wht:#1f6b5c;--etc:#3b46a8;
   --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--panel:#181b21;--ink:#e7e9ee;--muted:#9aa2b0;--line:#292e37;
-  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--yearend:#6fc9b2;--etc:#9aa5ff}}
+  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--wht:#6fc9b2;--etc:#9aa5ff}}
 :root[data-theme=dark]{--bg:#0f1115;--panel:#181b21;--ink:#e7e9ee;--muted:#9aa2b0;--line:#292e37;
-  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--yearend:#6fc9b2;--etc:#9aa5ff}
+  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--wht:#6fc9b2;--etc:#9aa5ff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
@@ -100,8 +100,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
-  const ids = DATA.cats.map(c => c.id);
   const of = id => DATA.items.filter(i => i.cat === id);
+  DATA.cats = DATA.cats.filter(c => c.id !== 'etc' || of('etc').length);
+  const ids = DATA.cats.map(c => c.id);
+  const ALIAS = { yearend: 'wht', etc: of('etc').length ? 'etc' : 'wht' };
   const color = id => `var(--${id})`;
 
   $('tabs').innerHTML = DATA.cats.map(c => `<a href="#${c.id}" data-v="${c.id}">${esc(c.name)}</a>`).join('');
@@ -133,7 +135,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     $('cBody').innerHTML = h;
   }
   function show() {
-    const h = location.hash.slice(1), v = ids.includes(h) ? h : '';
+    let h = location.hash.slice(1);
+    if (!ids.includes(h) && ALIAS[h]) { h = ALIAS[h]; history.replaceState(null, '', '#' + h); }
+    const v = ids.includes(h) ? h : '';
     $('v-home').classList.toggle('on', !v); $('v-cat').classList.toggle('on', !!v);
     if (v) renderCat(v);
     document.querySelectorAll('#tabs a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
