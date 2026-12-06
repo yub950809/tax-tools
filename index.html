@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>세무 실습 도구 모음</title>
+<meta name="description" content="법인세 신고서 작성기와 연말정산 도우미 앱, (주)덕수 실습 자료를 한곳에서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f4f6f3; --panel:#fff; --text:#1d2624; --muted:#5f6d69; --line:#e1e6e2;
+  --hero:#123c3a; --hero-fg:#f3f7f2; --hero-sub:#b9d3cc; --chip:#f2c14e;
+  --accent:#1f6b5c; --accent-soft:#e5f1ed;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0f1413; --panel:#171e1c; --text:#e6ebe8; --muted:#9aa8a3; --line:#27302d;
+  --hero:#0d2b29; --accent:#6fc9b2; --accent-soft:#16302a;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.hero{background:var(--hero);color:var(--hero-fg);padding:56px 0 64px}
+.chip{display:inline-block;background:var(--chip);color:#3a2a00;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px}
+.hero h1{font-size:clamp(30px,6vw,44px);line-height:1.2;margin:16px 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{color:var(--hero-sub);margin:0;max-width:34em;text-wrap:pretty}
+main{margin-top:-32px;padding-bottom:48px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card .tag{font-size:13px;color:var(--accent);font-weight:700}
+.card h2{font-size:22px;margin:0;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.card ul li+li{margin-top:2px}
+.btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0b1f1b}}
+:root[data-theme=dark]{--bg:#0f1413;--panel:#171e1c;--text:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--hero:#0d2b29;--accent:#6fc9b2;--accent-soft:#16302a}
+:root[data-theme=dark] .btn{color:#0b1f1b}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.dl a:focus-visible{outline:3px solid var(--chip);outline-offset:2px}
+section.files{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+section.files h2{font-size:20px;margin:0 0 4px}
+section.files>p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.dl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.dl a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--bg)}
+.dl a:hover{border-color:var(--accent)}
+.dl .no{flex:none;width:34px;height:34px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
+.dl .t{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.dl .t b{font-size:15px}
+.dl .t span{font-size:13px;color:var(--muted)}
+.how{margin:16px 0 0;font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:13.5px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="chip">세무 실습 도구</span>
+    <h1>법인세 신고서 작성부터<br>연말정산 공제 찾기까지</h1>
+    <p>브라우저에서 바로 쓰는 두 가지 도구와 실습용 엑셀 자료를 한곳에 모았습니다. 설치나 회원가입 없이 아래 버튼을 눌러 시작하세요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tools">
+    <article class="card">
+      <span class="tag">법인세</span>
+      <h2>법인세 신고서 작성기</h2>
+      <p>별지 제1호·제3호서식을 칸 번호 그대로 채우고 계산합니다.</p>
+      <ul>
+        <li>구역별 탭으로 101~166번 칸 순서대로 작성</li>
+        <li>엑셀을 불러와 칸마다 값 대조</li>
+        <li>서식 그림 위에 찍어 보기 · 인쇄/PDF</li>
+        <li>입력값은 내 브라우저에만 저장</li>
+      </ul>
+      <a class="btn" href="https://corp-tax-writer.vercel.app" target="_blank" rel="noopener">작성기 열기 →</a>
+    </article>
+
+    <article class="card">
+      <span class="tag">연말정산 · 2026년 귀속</span>
+      <h2>연말정산 도우미 앱</h2>
+      <p>질문 몇 개로 내가 받을 수 있는 소득공제·세액공제를 찾아줍니다.</p>
+      <ul>
+        <li>나·가족·집·지출 4단계 질문</li>
+        <li>항목별 요건과 준비서류 체크리스트</li>
+        <li>안내 책자 원문 함께 보기</li>
+        <li>휴대폰에서도 편하게</li>
+      </ul>
+      <a class="btn" href="https://yearend-tax-helper.vercel.app" target="_blank" rel="noopener">앱 열기 →</a>
+    </article>
+  </div>
+
+  <section class="files" aria-labelledby="files-h">
+    <h2 id="files-h">(주)덕수 실습 자료</h2>
+    <p>법인세 신고서 작성기와 함께 쓰는 학생용 엑셀입니다. 눌러서 내려받으세요.</p>
+    <ul class="dl">
+      <li><a href="files/1구역_덕수자료(학생용).xlsx" download><span class="no">1</span><span class="t"><b>1구역</b><span>1호 앞쪽 글자칸 (기업개황)</span></span></a></li>
+      <li><a href="files/2구역_덕수자료(학생용).xlsx" download><span class="no">2</span><span class="t"><b>2구역</b><span>3호 ① 소득계산 101~107</span></span></a></li>
+      <li><a href="files/3구역_덕수자료(학생용).xlsx" download><span class="no">3</span><span class="t"><b>3구역</b><span>3호 ② 과세표준 108~112, 159</span></span></a></li>
+      <li><a href="files/4구역_덕수자료(학생용).xlsx" download><span class="no">4</span><span class="t"><b>4구역</b><span>3호 ③ 산출세액 113~119</span></span></a></li>
+      <li><a href="files/5구역_덕수자료(학생용).xlsx" download><span class="no">5</span><span class="t"><b>5구역</b><span>3호 ④ 납부할 세액 120~134</span></span></a></li>
+      <li><a href="files/6구역_덕수자료(학생용).xlsx" download><span class="no">6</span><span class="t"><b>6구역</b><span>3호 ⑤⑥⑦ 135~166 · 분납</span></span></a></li>
+      <li><a href="files/7구역_덕수자료(학생용).xlsx" download><span class="no">7</span><span class="t"><b>7구역</b><span>1호 ㊲~㊹ 금액표</span></span></a></li>
+    </ul>
+    <p class="how">사용법: 작성기에서 <b>엑셀 불러오기</b>로 2구역부터 차례로 넣으면 칸마다 ✓ 표시로 대조됩니다.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    학습·실습용 도구입니다. 실제 신고 전에는 법령과 홈택스 서식으로 다시 확인하세요.
+    · 원본: <a href="https://github.com/yub950809/corp-tax-writer" target="_blank" rel="noopener">corp-tax-writer</a>,
+    <a href="https://github.com/yub950809/yearend-tax-helper" target="_blank" rel="noopener">yearend-tax-helper</a>
+  </div>
+</footer>
+</body>
+</html>
