@@ -199,8 +199,10 @@ tr.sub td{color:var(--muted);font-size:14px}
       ['공제 합계 (사대보험+소득세)',r.me.total,r.co.insurance,'sum'],
       ['회사 총 인건비 (세전급여+사대보험 회사부담분)','',r.companyCost,'sum']
     ];
-    if(r.duruCut.pension||r.duruCut.empl)rows.splice(7,0,['└ 두루누리로 줄어든 금액',r.duruCut.pension+r.duruCut.empl,r.duruCut.pension+r.duruCut.empl,'sub']);
-    const cell=v=>v===''||v==null?'<td></td>':`<td>${won(v)}</td>`;
+    // 두루누리: 국민연금·고용보험 바로 아래에 각각 줄어든 금액 (뒤에서부터 끼워 넣어 위치가 밀리지 않게)
+    if(r.duruCut.empl)rows.splice(7,0,['└ 두루누리로 줄어든 금액 (고용보험)',-r.duruCut.empl,-r.duruCut.empl,'sub']);
+    if(r.duruCut.pension)rows.splice(4,0,['└ 두루누리로 줄어든 금액 (국민연금)',-r.duruCut.pension,-r.duruCut.pension,'sub']);
+    const cell=v=>v===''||v==null?'<td></td>':`<td${v<0?' class="neg"':''}>${won(v)}</td>`;
     $('tb').innerHTML=rows.map(x=>`<tr class="${x[3]||''}"><td>${x[0]}</td>${x[1]&&x[1].span!=null?`<td colspan="2">${won(x[1].span)}</td>`:cell(x[1])+cell(x[2])}</tr>`).join('');
     save();
   }
