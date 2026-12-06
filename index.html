@@ -52,7 +52,7 @@ a{color:inherit}
 
 /* 분야 화면 */
 .hero{color:var(--hero-fg);padding:40px 0 52px}
-#corp .hero{background:var(--c-corp-hero)} #yearend .hero{background:var(--c-ye-hero)}
+#v-corp .hero{background:var(--c-corp-hero)} #v-yearend .hero{background:var(--c-ye-hero)}
 .hero h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
 .hero p{color:var(--hero-sub);margin:0;max-width:34em}
 .body{margin-top:-24px;padding-bottom:40px;display:grid;gap:16px}
@@ -61,7 +61,7 @@ a{color:inherit}
 .card>p{margin:0 0 12px;color:var(--muted)}
 .card ul.feat{margin:0 0 18px;padding-left:18px;color:var(--muted);font-size:15px}
 .btn{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;min-height:44px}
-#corp .btn{background:var(--c-corp)} #yearend .btn{background:var(--c-ye)}
+#v-corp .btn{background:var(--c-corp)} #v-yearend .btn{background:var(--c-ye)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0b1520}}
 :root[data-theme=dark] .btn{color:#0b1520}
 .btn:hover{filter:brightness(1.08)}
@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
 </header>
 
 <!-- 첫 화면 -->
-<section id="home" class="view on">
+<section id="v-home" class="view on">
   <div class="wrap pick">
     <a class="corp" href="#corp"><b>법인세</b><span>신고서 작성기 · (주)덕수 실습 엑셀</span><i>법인세로 가기 →</i></a>
     <a class="ye" href="#yearend"><b>연말정산</b><span>2026년 귀속 공제 찾기 앱</span><i>연말정산으로 가기 →</i></a>
@@ -97,7 +97,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
 </section>
 
 <!-- 법인세 -->
-<section id="corp" class="view">
+<section id="v-corp" class="view">
   <div class="hero"><div class="wrap">
     <h1>법인세</h1>
     <p>법인세 과세표준 및 세액신고서(별지 제1호서식)와 세액조정계산서(별지 제3호서식) 작성 실습</p>
@@ -132,7 +132,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
 </section>
 
 <!-- 연말정산 -->
-<section id="yearend" class="view">
+<section id="v-yearend" class="view">
   <div class="hero"><div class="wrap">
     <h1>연말정산</h1>
     <p>2026년 귀속 · 2027년 1~2월 회사 제출 연말정산</p>
@@ -162,7 +162,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   const show=()=>{
     const h=location.hash.slice(1);
     const v=views.includes(h)?h:'home';
-    document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+    document.querySelectorAll('.view').forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
     document.querySelectorAll('.tabs a').forEach(a=>{
       if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     });
