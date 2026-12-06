@@ -2,76 +2,111 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>세무 실습 도구 모음</title>
-<meta name="description" content="법인세 신고서 작성기와 연말정산 도우미 앱, (주)덕수 실습 자료를 한곳에서.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세무 실습 자료실</title>
+<meta name="description" content="법인세 신고서 작성기와 실습 자료, 연말정산 도우미 앱.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{
   --bg:#f4f6f3; --panel:#fff; --text:#1d2624; --muted:#5f6d69; --line:#e1e6e2;
-  --hero:#123c3a; --hero-fg:#f3f7f2; --hero-sub:#b9d3cc; --chip:#f2c14e;
-  --accent:#1f6b5c; --accent-soft:#e5f1ed;
   --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  /* 법인세: 남색 / 연말정산: 초록 */
+  --c-corp:#1f3f73; --c-corp-soft:#e6ecf6; --c-corp-hero:#16305a;
+  --c-ye:#1f6b5c;   --c-ye-soft:#e5f1ed;   --c-ye-hero:#123c3a;
+  --hero-fg:#f3f7f2; --hero-sub:#c9d6e6;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --bg:#0f1413; --panel:#171e1c; --text:#e6ebe8; --muted:#9aa8a3; --line:#27302d;
-  --hero:#0d2b29; --accent:#6fc9b2; --accent-soft:#16302a;
+  --c-corp:#8fb2ec; --c-corp-soft:#1a2740; --c-corp-hero:#0f1f3a;
+  --c-ye:#6fc9b2;   --c-ye-soft:#16302a;   --c-ye-hero:#0d2b29;
 }}
-*{box-sizing:border-box}
+:root[data-theme=dark]{
+  --bg:#0f1413; --panel:#171e1c; --text:#e6ebe8; --muted:#9aa8a3; --line:#27302d;
+  --c-corp:#8fb2ec; --c-corp-soft:#1a2740; --c-corp-hero:#0f1f3a;
+  --c-ye:#6fc9b2;   --c-ye-soft:#16302a;   --c-ye-hero:#0d2b29;
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--font);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .wrap{max-width:920px;margin:0 auto;padding:0 20px}
-header.hero{background:var(--hero);color:var(--hero-fg);padding:56px 0 64px}
-.chip{display:inline-block;background:var(--chip);color:#3a2a00;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px}
-.hero h1{font-size:clamp(30px,6vw,44px);line-height:1.2;margin:16px 0 12px;letter-spacing:-.02em;text-wrap:balance}
-.hero p{color:var(--hero-sub);margin:0;max-width:34em;text-wrap:pretty}
-main{margin-top:-32px;padding-bottom:48px}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.card .tag{font-size:13px;color:var(--accent);font-weight:700}
-.card h2{font-size:22px;margin:0;letter-spacing:-.01em}
-.card p{margin:0;color:var(--muted)}
-.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
-.card ul li+li{margin-top:2px}
-.btn{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:10px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0b1f1b}}
-:root[data-theme=dark]{--bg:#0f1413;--panel:#171e1c;--text:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--hero:#0d2b29;--accent:#6fc9b2;--accent-soft:#16302a}
-:root[data-theme=dark] .btn{color:#0b1f1b}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 상단: 사이트 이름 + 탭 */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.top .name{font-weight:700;font-size:17px;margin-right:auto}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs a{text-decoration:none;padding:8px 18px;border-radius:9px;color:var(--muted);font-weight:500;min-height:40px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--panel);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tabs a:focus-visible,.btn:focus-visible,.dl a:focus-visible,.pick a:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+
+/* 첫 화면: 두 분야 고르기 */
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:40px 0}
+.pick a{display:block;text-decoration:none;color:var(--hero-fg);border-radius:18px;padding:32px 28px;min-height:200px}
+.pick a.corp{background:var(--c-corp-hero)} .pick a.ye{background:var(--c-ye-hero)}
+.pick a:hover{filter:brightness(1.12)}
+.pick b{display:block;font-size:30px;line-height:1.2;margin-bottom:8px}
+.pick span{color:var(--hero-sub);display:block}
+.pick i{font-style:normal;display:inline-block;margin-top:18px;font-weight:700}
+
+/* 분야 화면 */
+.hero{color:var(--hero-fg);padding:40px 0 52px}
+#corp .hero{background:var(--c-corp-hero)} #yearend .hero{background:var(--c-ye-hero)}
+.hero h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+.hero p{color:var(--hero-sub);margin:0;max-width:34em}
+.body{margin-top:-24px;padding-bottom:40px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card h2{font-size:21px;margin:0 0 6px}
+.card>p{margin:0 0 12px;color:var(--muted)}
+.card ul.feat{margin:0 0 18px;padding-left:18px;color:var(--muted);font-size:15px}
+.btn{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:10px;min-height:44px}
+#corp .btn{background:var(--c-corp)} #yearend .btn{background:var(--c-ye)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0b1520}}
+:root[data-theme=dark] .btn{color:#0b1520}
 .btn:hover{filter:brightness(1.08)}
-.btn:focus-visible,.dl a:focus-visible{outline:3px solid var(--chip);outline-offset:2px}
-section.files{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
-section.files h2{font-size:20px;margin:0 0 4px}
-section.files>p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
 .dl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
-.dl a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--bg)}
-.dl a:hover{border-color:var(--accent)}
-.dl .no{flex:none;width:34px;height:34px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
-.dl .t{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.dl a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--bg);min-height:44px}
+.dl a:hover{border-color:var(--c-corp)}
+.dl .no{flex:none;width:34px;height:34px;border-radius:8px;background:var(--c-corp-soft);color:var(--c-corp);display:grid;place-items:center;font-weight:700;font-size:14px}
+.dl .t{display:flex;flex-direction:column;line-height:1.35}
 .dl .t b{font-size:15px}
 .dl .t span{font-size:13px;color:var(--muted)}
-.how{margin:16px 0 0;font-size:14px;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:13.5px}
-footer a{color:var(--accent)}
+.how{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.view{display:none} .view.on{display:block}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:13.5px}
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="top">
   <div class="wrap">
-    <span class="chip">세무 실습 도구</span>
-    <h1>법인세 신고서 작성부터<br>연말정산 공제 찾기까지</h1>
-    <p>브라우저에서 바로 쓰는 두 가지 도구와 실습용 엑셀 자료를 한곳에 모았습니다. 설치나 회원가입 없이 아래 버튼을 눌러 시작하세요.</p>
+    <a class="name" href="#" style="text-decoration:none">세무 실습 자료실</a>
+    <nav class="tabs" aria-label="분야">
+      <a href="#corp" data-v="corp">법인세</a>
+      <a href="#yearend" data-v="yearend">연말정산</a>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="tools">
+<!-- 첫 화면 -->
+<section id="home" class="view on">
+  <div class="wrap pick">
+    <a class="corp" href="#corp"><b>법인세</b><span>신고서 작성기 · (주)덕수 실습 엑셀</span><i>법인세로 가기 →</i></a>
+    <a class="ye" href="#yearend"><b>연말정산</b><span>2026년 귀속 공제 찾기 앱</span><i>연말정산으로 가기 →</i></a>
+  </div>
+</section>
+
+<!-- 법인세 -->
+<section id="corp" class="view">
+  <div class="hero"><div class="wrap">
+    <h1>법인세</h1>
+    <p>법인세 과세표준 및 세액신고서(별지 제1호서식)와 세액조정계산서(별지 제3호서식) 작성 실습</p>
+  </div></div>
+  <div class="wrap body">
     <article class="card">
-      <span class="tag">법인세</span>
       <h2>법인세 신고서 작성기</h2>
-      <p>별지 제1호·제3호서식을 칸 번호 그대로 채우고 계산합니다.</p>
-      <ul>
+      <p>서식의 칸 번호 그대로 채우고 계산합니다.</p>
+      <ul class="feat">
         <li>구역별 탭으로 101~166번 칸 순서대로 작성</li>
         <li>엑셀을 불러와 칸마다 값 대조</li>
         <li>서식 그림 위에 찍어 보기 · 인쇄/PDF</li>
@@ -79,12 +114,34 @@ footer a{color:var(--accent)}
       </ul>
       <a class="btn" href="https://corp-tax-writer.vercel.app" target="_blank" rel="noopener">작성기 열기 →</a>
     </article>
-
     <article class="card">
-      <span class="tag">연말정산 · 2026년 귀속</span>
+      <h2>(주)덕수 실습 자료</h2>
+      <p>작성기와 함께 쓰는 학생용 엑셀입니다. 눌러서 내려받으세요.</p>
+      <ul class="dl">
+        <li><a href="files/1구역_덕수자료(학생용).xlsx" download><span class="no">1</span><span class="t"><b>1구역</b><span>1호 앞쪽 글자칸 (기업개황)</span></span></a></li>
+        <li><a href="files/2구역_덕수자료(학생용).xlsx" download><span class="no">2</span><span class="t"><b>2구역</b><span>3호 ① 소득계산 101~107</span></span></a></li>
+        <li><a href="files/3구역_덕수자료(학생용).xlsx" download><span class="no">3</span><span class="t"><b>3구역</b><span>3호 ② 과세표준 108~112, 159</span></span></a></li>
+        <li><a href="files/4구역_덕수자료(학생용).xlsx" download><span class="no">4</span><span class="t"><b>4구역</b><span>3호 ③ 산출세액 113~119</span></span></a></li>
+        <li><a href="files/5구역_덕수자료(학생용).xlsx" download><span class="no">5</span><span class="t"><b>5구역</b><span>3호 ④ 납부할 세액 120~134</span></span></a></li>
+        <li><a href="files/6구역_덕수자료(학생용).xlsx" download><span class="no">6</span><span class="t"><b>6구역</b><span>3호 ⑤⑥⑦ 135~166 · 분납</span></span></a></li>
+        <li><a href="files/7구역_덕수자료(학생용).xlsx" download><span class="no">7</span><span class="t"><b>7구역</b><span>1호 ㊲~㊹ 금액표</span></span></a></li>
+      </ul>
+      <p class="how">사용법: 작성기에서 <b>엑셀 불러오기</b>로 2구역부터 차례로 넣으면 칸마다 ✓ 표시로 대조됩니다.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 연말정산 -->
+<section id="yearend" class="view">
+  <div class="hero"><div class="wrap">
+    <h1>연말정산</h1>
+    <p>2026년 귀속 · 2027년 1~2월 회사 제출 연말정산</p>
+  </div></div>
+  <div class="wrap body">
+    <article class="card">
       <h2>연말정산 도우미 앱</h2>
       <p>질문 몇 개로 내가 받을 수 있는 소득공제·세액공제를 찾아줍니다.</p>
-      <ul>
+      <ul class="feat">
         <li>나·가족·집·지출 4단계 질문</li>
         <li>항목별 요건과 준비서류 체크리스트</li>
         <li>안내 책자 원문 함께 보기</li>
@@ -93,29 +150,28 @@ footer a{color:var(--accent)}
       <a class="btn" href="https://yearend-tax-helper.vercel.app" target="_blank" rel="noopener">앱 열기 →</a>
     </article>
   </div>
-
-  <section class="files" aria-labelledby="files-h">
-    <h2 id="files-h">(주)덕수 실습 자료</h2>
-    <p>법인세 신고서 작성기와 함께 쓰는 학생용 엑셀입니다. 눌러서 내려받으세요.</p>
-    <ul class="dl">
-      <li><a href="files/1구역_덕수자료(학생용).xlsx" download><span class="no">1</span><span class="t"><b>1구역</b><span>1호 앞쪽 글자칸 (기업개황)</span></span></a></li>
-      <li><a href="files/2구역_덕수자료(학생용).xlsx" download><span class="no">2</span><span class="t"><b>2구역</b><span>3호 ① 소득계산 101~107</span></span></a></li>
-      <li><a href="files/3구역_덕수자료(학생용).xlsx" download><span class="no">3</span><span class="t"><b>3구역</b><span>3호 ② 과세표준 108~112, 159</span></span></a></li>
-      <li><a href="files/4구역_덕수자료(학생용).xlsx" download><span class="no">4</span><span class="t"><b>4구역</b><span>3호 ③ 산출세액 113~119</span></span></a></li>
-      <li><a href="files/5구역_덕수자료(학생용).xlsx" download><span class="no">5</span><span class="t"><b>5구역</b><span>3호 ④ 납부할 세액 120~134</span></span></a></li>
-      <li><a href="files/6구역_덕수자료(학생용).xlsx" download><span class="no">6</span><span class="t"><b>6구역</b><span>3호 ⑤⑥⑦ 135~166 · 분납</span></span></a></li>
-      <li><a href="files/7구역_덕수자료(학생용).xlsx" download><span class="no">7</span><span class="t"><b>7구역</b><span>1호 ㊲~㊹ 금액표</span></span></a></li>
-    </ul>
-    <p class="how">사용법: 작성기에서 <b>엑셀 불러오기</b>로 2구역부터 차례로 넣으면 칸마다 ✓ 표시로 대조됩니다.</p>
-  </section>
-</main>
+</section>
 
 <footer>
-  <div class="wrap">
-    학습·실습용 도구입니다. 실제 신고 전에는 법령과 홈택스 서식으로 다시 확인하세요.
-    · 원본: <a href="https://github.com/yub950809/corp-tax-writer" target="_blank" rel="noopener">corp-tax-writer</a>,
-    <a href="https://github.com/yub950809/yearend-tax-helper" target="_blank" rel="noopener">yearend-tax-helper</a>
-  </div>
+  <div class="wrap">학습·실습용 자료입니다. 실제 신고 전에는 법령과 홈택스 서식으로 다시 확인하세요.</div>
 </footer>
+
+<script>
+{
+  const views=['corp','yearend'];
+  const show=()=>{
+    const h=location.hash.slice(1);
+    const v=views.includes(h)?h:'home';
+    document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));
+    document.querySelectorAll('.tabs a').forEach(a=>{
+      if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    document.title=(v==='corp'?'법인세 · ':v==='yearend'?'연말정산 · ':'')+'세무 실습 자료실';
+    window.scrollTo(0,0);
+  };
+  window.addEventListener('hashchange',show);
+  show();
+}
+</script>
 </body>
 </html>
