@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세무 실습 자료실</title>
+<meta name="description" content="법인세 · 종합소득세 · 부가가치세 · 연말정산 · 기타, 세목별 실습 도구와 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 정돈된 자료실 / IDEA 세목별 서류철 탭 / PICTURE 세목마다 색 띠가 있는 큰 칸 / COLOUR 세목별 고유색, 흰 바탕 / LAYOUT 상단 탭 → 세목 화면(도구 카드 + 내려받기 목록) */
+:root{
+  --bg:#f4f5f7;--panel:#fff;--ink:#1c2230;--muted:#5f6878;--line:#e1e4ea;
+  --corp:#1f3f73;--income:#8a4b0f;--vat:#6b2a7a;--yearend:#1f6b5c;--etc:#3b46a8;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--panel:#181b21;--ink:#e7e9ee;--muted:#9aa2b0;--line:#292e37;
+  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--yearend:#6fc9b2;--etc:#9aa5ff}}
+:root[data-theme=dark]{--bg:#0f1115;--panel:#181b21;--ink:#e7e9ee;--muted:#9aa2b0;--line:#292e37;
+  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--yearend:#6fc9b2;--etc:#9aa5ff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+a:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding-block:10px}
+.name{font-weight:700;font-size:17px;text-decoration:none;margin-right:auto}
+.tabs{display:flex;gap:2px;background:var(--bg);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%}
+.tabs a{flex:none;text-decoration:none;padding:8px 14px;border-radius:9px;color:var(--muted);font-weight:500;min-height:40px;display:flex;align-items:center;white-space:nowrap}
+.tabs a[aria-current=page]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="name" href="#">세무 실습 자료실</a>
+  <nav class="tabs" id="tabs" aria-label="세목"></nav>
+</div></header>
+
+<style>
+.home{padding:36px 0 20px}
+.home h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.home>p{margin:0 0 24px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:4px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:18px 18px 16px;min-height:132px}
+.tile:hover{border-color:var(--c)}
+.tile b{font-size:21px}
+.tile span{color:var(--muted);font-size:14px}
+.tile i{font-style:normal;margin-top:auto;color:var(--c);font-weight:700;font-size:14px}
+</style>
+<section id="v-home" class="view">
+  <div class="wrap home">
+    <h1>세목별 실습 도구와 자료</h1>
+    <p>보고 싶은 세목을 고르세요. 새로 올린 자료는 이름을 보고 알맞은 세목에 자동으로 들어갑니다.</p>
+    <div class="grid" id="tiles"></div>
+  </div>
+</section>
+
+<style>
+.hero{background:var(--c);color:#fff;padding:34px 0 46px}
+:root[data-theme=dark] .hero{color:#0f1115}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{color:#0f1115}}
+.hero h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:0 0 4px}
+.hero p{margin:0;opacity:.85}
+.body{margin-top:-22px;padding-bottom:36px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card h2{font-size:20px;margin:0 0 6px}
+.card>p{margin:0 0 12px;color:var(--muted)}
+.card ul.feat{margin:0 0 16px;padding-left:18px;color:var(--muted);font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--c);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;min-height:44px}
+:root[data-theme=dark] .btn{color:#0f1115}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#0f1115}}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:1px 8px;margin-bottom:8px}
+.dl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.dl a{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:var(--bg);min-height:44px}
+.dl a:hover{border-color:var(--c)}
+.ext{flex:none;width:42px;height:34px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px;text-transform:uppercase}
+:root[data-theme=dark] .ext{color:#0f1115}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ext{color:#0f1115}}
+.dl .t{display:flex;flex-direction:column;line-height:1.35}
+.dl .t b{font-size:15px;overflow-wrap:anywhere}
+.dl .t span{font-size:13px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:36px 20px;border:1px dashed var(--line);border-radius:16px;background:var(--panel)}
+.view{display:none}.view.on{display:block}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:13.5px}
+</style>
+<section id="v-cat" class="view">
+  <div class="hero"><div class="wrap"><h1 id="cTitle"></h1><p id="cSub"></p></div></div>
+  <div class="wrap body" id="cBody"></div>
+</section>
+
+<footer><div class="wrap">학습·실습용 자료입니다. 실제 신고 전에는 법령과 홈택스 서식으로 다시 확인하세요.</div></footer>
+
+<script>
+{
+  const DATA = __CATALOG__;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+  const ids = DATA.cats.map(c => c.id);
+  const of = id => DATA.items.filter(i => i.cat === id);
+  const color = id => `var(--${id})`;
+
+  $('tabs').innerHTML = DATA.cats.map(c => `<a href="#${c.id}" data-v="${c.id}">${esc(c.name)}</a>`).join('');
+  $('tiles').innerHTML = DATA.cats.map(c => {
+    const it = of(c.id), tools = it.filter(i => i.kind !== 'file').length, files = it.length - tools;
+    const sub = it.length ? [tools ? `도구 ${tools}` : '', files ? `자료 ${files}` : ''].filter(Boolean).join(' · ') : '준비 중';
+    return `<a class="tile" href="#${c.id}" style="--c:${color(c.id)}"><b>${esc(c.name)}</b><span>${sub}</span><i>열기 →</i></a>`;
+  }).join('');
+
+  function renderCat(id) {
+    const c = DATA.cats.find(x => x.id === id), it = of(id);
+    const view = $('v-cat'); view.style.setProperty('--c', color(id));
+    $('cTitle').textContent = c.name;
+    const tools = it.filter(i => i.kind !== 'file'), files = it.filter(i => i.kind === 'file');
+    $('cSub').textContent = it.length ? `도구 ${tools.length}개 · 내려받기 ${files.length}개` : '아직 올라온 자료가 없어요';
+    let h = '';
+    if (tools.length) h += `<div class="tools">` + tools.map(t => `
+      <article class="card">
+        <span class="badge">${t.kind === 'tool' ? '이 사이트의 도구' : '웹 도구'}</span>
+        <h2>${esc(t.title)}</h2>
+        <p>${esc(t.desc)}</p>
+        ${t.feats && t.feats.length ? `<ul class="feat">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+        <a class="btn" href="${esc(t.href)}"${t.kind === 'link' ? ' target="_blank" rel="noopener"' : ''}>열기 →</a>
+      </article>`).join('') + `</div>`;
+    if (files.length) h += `<section class="card"><h2>내려받기</h2><p>눌러서 받으세요.</p><ul class="dl">` +
+      files.sort((a, b) => a.title.localeCompare(b.title, 'ko', { numeric: true })).map(f => `
+        <li><a href="${esc(f.href)}" download><span class="ext">${esc(f.ext || 'file')}</span><span class="t"><b>${esc(f.title)}</b><span>${esc(f.desc ? f.desc + ' · ' : '')}${kb(f.size)}</span></span></a></li>`).join('') + `</ul></section>`;
+    if (!it.length) h = `<div class="empty">아직 ${esc(c.name)} 자료가 없어요. 파일을 올리면 여기에 자동으로 들어옵니다.</div>`;
+    $('cBody').innerHTML = h;
+  }
+  function show() {
+    const h = location.hash.slice(1), v = ids.includes(h) ? h : '';
+    $('v-home').classList.toggle('on', !v); $('v-cat').classList.toggle('on', !!v);
+    if (v) renderCat(v);
+    document.querySelectorAll('#tabs a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    document.title = (v ? DATA.cats.find(c => c.id === v).name + ' · ' : '') + '세무 실습 자료실';
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>
