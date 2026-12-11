@@ -56,6 +56,7 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
 .big .v{font-size:clamp(28px,5vw,38px)}
 .when{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--warn-soft);border-radius:12px;padding:12px 16px}
 .when label{font-weight:500}
+.when small{font-weight:400;color:var(--muted)}
 .when input{border:1px solid var(--pink-line);background:var(--pink)!important;border-radius:10px;padding:8px 10px;background:var(--panel);min-height:44px;font-size:16px}
 .when b{color:var(--warn)}
 #due{flex-basis:100%}
@@ -71,7 +72,9 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
   <div class="when">
     <label for="biz">거래처 (상호)</label>
     <input id="biz" placeholder="예) 주식회사 덕수" autocomplete="organization" style="min-width:12em">
-    <label for="paid">돈을 준 달</label>
+    <label for="attr">귀속월 <small>(일한 달)</small></label>
+    <input type="month" id="attr">
+    <label for="paid">지급월 <small>(돈을 준 달)</small></label>
     <input type="month" id="paid">
     <span id="due"></span>
   </div>
@@ -143,7 +146,8 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   <section class="note">
     <p><b>계산 방법</b> · 소득세 = 총 지급액 × 3% (10원 미만 버림), 지방소득세 = 소득세 × 10% (10원 미만 버림), 차인지급액 = 총 지급액 − 소득세 − 지방소득세.</p>
     <p><b>세후 금액을 알 때</b> · 총 지급액 = 세후 금액 ÷ 96.7% (10원 미만 버림)로 거꾸로 계산해요. 10원 단위로 버리는 과정 때문에 실제 차인지급액이 적은 금액과 몇십 원 다를 수 있어요. 그럴 땐 칸 아래에 차이를 표시해 드려요.</p>
-    <p><b>신고 기한</b> · 원천세는 돈을 준 달의 다음 달 10일까지 신고·납부해요. 예) 8월 30일에 줬다면 9월 10일까지. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
+    <p><b>귀속월과 지급월</b> · 귀속월은 일을 한 달, 지급월은 실제로 돈을 준 달이에요. 예) 11월에 한 일의 대가를 12월 5일에 줬다면 귀속월 11월, 지급월 12월이에요.</p>
+    <p><b>신고 기한</b> · 원천세는 돈을 준 달(지급월)의 다음 달 10일까지 신고·납부해요. 예) 8월 30일에 줬다면 9월 10일까지. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
     <p>주민등록번호는 이 화면과 내려받은 엑셀에만 들어가고, 어디로도 보내지 않아요. 입력값은 내 브라우저에만 임시로 남고, 주민등록번호는 저장하지 않아요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
   </section>
 </main>
@@ -164,7 +168,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   const KEY = 'freelancer-33-v1';
   let mode = 'G';
   let rows = [];
-  const blank = () => ({ name: '', rrn: '', ym: $('paid').value || '', days: '', amt: 0 });
+  const blank = () => ({ name: '', rrn: '', ym: $('attr').value || $('paid').value || '', days: '', amt: 0 });
 
   function calc(r) { return mode === 'G' ? fromGross(r.amt) : fromNet(r.amt); }
 
@@ -251,20 +255,29 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     const [y, m] = v.split('-').map(Number);
     const d = new Date(y, m, 10);                 // 다음 달 10일
     const wd = ['일','월','화','수','목','금','토'][d.getDay()];
-    let txt = `신고·납부 기한: <b>${d.getFullYear()}년 ${d.getMonth() + 1}월 10일 (${wd})</b>`;
+    let txt = `지급월 기준 신고·납부 기한: <b>${d.getFullYear()}년 ${d.getMonth() + 1}월 10일 (${wd})</b>`;
+    const a = $('attr').value;
+    if (a && a !== v) txt += ` · 귀속월(${+a.split('-')[1]}월)과 지급월(${m}월)이 달라요. 신고는 <b>돈을 준 달</b> 기준이에요`;
     if (d.getDay() === 0 || d.getDay() === 6) txt += ' · 주말이라 다음 평일까지 가능해요';
     $('due').innerHTML = txt;
   }
   $('biz').addEventListener('input', save);
-  $('paid').addEventListener('change', () => { rows.forEach(r => { if (!r.ym) r.ym = $('paid').value; }); due(); render(); });
+  let prevAttr = '';
+  $('attr').addEventListener('focus', () => { prevAttr = $('attr').value; });
+  $('attr').addEventListener('change', () => {
+    const v = $('attr').value;
+    rows.forEach(r => { if (!r.ym || r.ym === prevAttr) r.ym = v; });   // 따로 바꾼 줄은 그대로 둠
+    prevAttr = v; due(); render();
+  });
+  $('paid').addEventListener('change', () => { due(); save(); });
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ mode, biz: $('biz').value, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, ym: r.ym, days: r.days, amt: r.amt })) })); } catch (_) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ mode, biz: $('biz').value, attr: $('attr').value, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, ym: r.ym, days: r.days, amt: r.amt })) })); } catch (_) {}
   }
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return false;
-      mode = s.mode || 'G'; if (s.paid) $('paid').value = s.paid; if (s.biz) $('biz').value = s.biz;
+      mode = s.mode || 'G'; if (s.paid) $('paid').value = s.paid; if (s.biz) $('biz').value = s.biz; if (s.attr) $('attr').value = s.attr;
       rows = (s.rows || []).map(r => Object.assign({ rrn: '' }, r));
       return rows.length > 0;
     } catch (_) { return false; }
@@ -273,7 +286,8 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   $('xlsx').onclick = () => {
     const head = ['번호', '사업소득자이름', '주민등록번호', '소득귀속년월', '지급일자', '총 지급액', '소득세', '지방소득세', '차인지급액'];
     const biz = $('biz').value.trim(), pm = $('paid').value;
-    const data = [['거래처(상호)', biz], ['지급월', pm ? pm.replace('-', '년 ') + '월' : ''], [], head];
+    const am = $('attr').value, kor = v => v ? `${v.split('-')[0]}년 ${+v.split('-')[1]}월` : '';
+    const data = [['거래처(상호)', biz], ['귀속월', kor(am)], ['지급월', kor(pm)], [], head];
     let G = 0, T = 0, L = 0, N = 0, cnt = 0;
     rows.forEach((r, i) => {
       if (!r.amt && !r.name.trim()) return;
@@ -287,7 +301,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     if (window.XLSX) {
       const ws = XLSX.utils.aoa_to_sheet(data);
       ws['!cols'] = [6, 14, 16, 12, 12, 14, 12, 12, 14].map(w => ({ wch: w }));
-      for (let r = 4; r < data.length; r++) for (let c = 5; c <= 8; c++) { const a = XLSX.utils.encode_cell({ r, c }); if (ws[a]) ws[a].z = '#,##0'; }
+      for (let r = 5; r < data.length; r++) for (let c = 5; c <= 8; c++) { const a = XLSX.utils.encode_cell({ r, c }); if (ws[a]) ws[a].z = '#,##0'; }
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '지급명세');
       XLSX.writeFile(wb, fname + '.xlsx');
     } else {
@@ -298,7 +312,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 
   // 시작
   const now = new Date();
-  $('paid').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  $('paid').value = $('attr').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   if (!load()) rows = [blank(), blank(), blank()];
   due(); setMode(mode);
 }
