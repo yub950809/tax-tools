@@ -87,7 +87,7 @@ td.out{font-weight:500}
 td.out.key{font-weight:700;color:var(--accent)}
 td .del{border:0;background:transparent;color:var(--muted);cursor:pointer;min-width:40px;min-height:40px;border-radius:8px;font-size:18px}
 td .del:hover{background:var(--bg)}
-tfoot td{font-weight:700;border-bottom:2px solid var(--ink)}
+tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 .diff{display:block;font-size:12px;color:var(--warn);font-weight:500}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
@@ -171,8 +171,8 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink)}
     $('tb').innerHTML = rows.map((r, i) => `
       <tr data-i="${i}">
         <td class="no" data-l="번호">${i + 1}</td>
-        <td data-l="사업소득자 이름"><input data-k="name" value="${esc(r.name)}" placeholder="김세무" aria-label="${i + 1}번 이름"></td>
-        <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" placeholder="900101-1234567" inputmode="numeric" aria-label="${i + 1}번 주민등록번호"></td>
+        <td data-l="사업소득자 이름"><input data-k="name" value="${esc(r.name)}" placeholder="이름" aria-label="${i + 1}번 이름"></td>
+        <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" placeholder="000000-0000000" inputmode="numeric" aria-label="${i + 1}번 주민등록번호"></td>
         <td data-l="소득 귀속연월"><input data-k="ym" type="month" value="${esc(r.ym)}" aria-label="${i + 1}번 귀속연월"></td>
         <td data-l="지급일자"><input data-k="days" value="${esc(r.days)}" placeholder="예) 1, 5, 10" aria-label="${i + 1}번 지급일자"></td>
         <td class="n wide" data-l="${mode === 'G' ? '총 지급액' : '차인지급액 (세후)'}"><input class="money" data-k="amt" inputmode="numeric" value="${r.amt ? won(r.amt) : ''}" placeholder="0" aria-label="${i + 1}번 금액"></td>
@@ -201,7 +201,10 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink)}
       }
     });
     $('sGross').textContent = won(G); $('sTax').textContent = won(T); $('sLocal').textContent = won(L); $('sNet').textContent = won(N) + '원';
-    $('fCnt').textContent = `계 ${cnt}명`; $('fGross').textContent = won(G); $('fTax').textContent = won(T); $('fLocal').textContent = won(L); $('fNet').textContent = won(N);
+    // 합계 줄은 위 표의 열 순서를 따름 (세후 모드: 입력=차인지급액, 결과=총 지급액)
+    const fIn = mode === 'G' ? G : N, fOut = mode === 'G' ? N : G;
+    $('fCnt').textContent = `계 ${cnt}명`; $('fGross').textContent = won(fIn); $('fTax').textContent = won(T); $('fLocal').textContent = won(L); $('fNet').textContent = won(fOut);
+    $('fGross').dataset.l = mode === 'G' ? '총 지급액' : '차인지급액'; $('fNet').dataset.l = mode === 'G' ? '차인지급액' : '총 지급액';
     save();
   }
 
