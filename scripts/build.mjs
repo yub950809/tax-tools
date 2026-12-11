@@ -91,7 +91,7 @@ for (const it of items) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const d of ['자료', '도구']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
-const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '' })) })), items, built: new Date().toISOString() };
+const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '', guide: g['안내'] || null })) })), items, built: new Date().toISOString() };
 const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'index.html'), tpl.replace('__CATALOG__', json));

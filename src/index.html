@@ -69,6 +69,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2p
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .card h2{font-size:20px;margin:0 0 6px}
 .card>p{margin:0 0 12px;color:var(--muted)}
+.card ol.steps{margin:0 0 14px;padding:12px 14px 12px 34px;background:var(--bg);border-radius:12px;font-size:15px}.card ol.steps li+li{margin-top:4px}
+.card p.warn{margin:0;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;font-size:14.5px;border:1px solid #f5d3a3}
 .card ul.feat{margin:0 0 16px;padding-left:18px;color:var(--muted);font-size:15px}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--c);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;min-height:44px}
@@ -145,6 +147,14 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
           <li><a href="${esc(f.href)}" download><span class="ext">${esc(f.ext || 'file')}</span><span class="t"><b>${esc(f.title)}</b><span>${esc(f.desc ? f.desc + ' · ' : '')}${kb(f.size)}</span></span></a></li>`).join('') + `</ul></section>`;
       return b;
     };
+    const guide = x => `<article class="card">
+        <span class="badge">쉽게 알아보기</span>
+        <h2>${esc(x['제목'] || '')}</h2>
+        ${x['본문'] ? `<p>${esc(x['본문'])}</p>` : ''}
+        ${x['목록'] && x['목록'].length ? `<ul class="feat">${x['목록'].map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+        ${x['단계'] && x['단계'].length ? `<ol class="steps">${x['단계'].map(f => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}
+        ${x['주의'] ? `<p class="warn">${esc(x['주의'])}</p>` : ''}
+      </article>`;
     let h = '';
     if (c.groups && c.groups.length) {
       const names = c.groups.map(g => g.name).concat('그 밖의 자료');
@@ -152,7 +162,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
       if (used.length > 1) h += `<nav class="jump" aria-label="묶음 바로가기">` + used.map((n, k) => `<a href="#${c.id}" data-g="g${k}">${esc(n)}</a>`).join('') + `</nav>`;
       used.forEach((n, k) => {
         const g = c.groups.find(x => x.name === n);
-        h += `<section class="grp" id="g${k}"><div class="ghead"><h3>${esc(n)}</h3>${g && g.desc ? `<span>${esc(g.desc)}</span>` : ''}</div>` + block(it.filter(i => i.group === n)) + `</section>`;
+        h += `<section class="grp" id="g${k}"><div class="ghead"><h3>${esc(n)}</h3>${g && g.desc ? `<span>${esc(g.desc)}</span>` : ''}</div>` + (g && g.guide ? guide(g.guide) : '') + block(it.filter(i => i.group === n)) + `</section>`;
       });
     } else h = block(it);
     if (!it.length) h = `<div class="empty">아직 ${esc(c.name)} 자료가 없어요. 파일을 올리면 여기에 자동으로 들어옵니다.</div>`;
