@@ -13,6 +13,7 @@
       empl: 0.009,            // 고용보험 실업급여(본인)
       emplCo: 0.0025,         // 고용안정·직능개발(회사, 150인 미만)
       commute: 0.0006,        // 출퇴근재해 요율(산재에 더함)
+      wage: 0.0009,           // 임금채권부담금(회사 전액, 보수총액의 1천분의 0.9)
       mealFree: 200000        // 식대 비과세 한도(월)
     },
     2027: {
@@ -25,6 +26,7 @@
       empl: 0.010,            // 고용보험 실업급여 2.0% → 본인 1.0% (정부 발표안, 시행령 개정 전)
       emplCo: 0.0025,         // 변경 발표 없음
       commute: 0.0006,        // 산재: 2027년 고시 전이라 2026년 값
+      wage: 0.0009,           // 임금채권부담금: 2027년 고시 전이라 2026년 값
       mealFree: 200000
     }
   };
@@ -39,7 +41,7 @@
     if (taxable >= 10000000) {
       const b = T.top[fam - 1], x = taxable;
       let add;
-      if (x <= 14000000) add = (x - 10000000) * 0.98 * 0.35 + 25000;
+      if (x <= 14000000) add = x > 10000000 ? (x - 10000000) * 0.98 * 0.35 + 25000 : 0;   // 정확히 1,000만원이면 표 금액 그대로
       else if (x <= 28000000) add = 1397000 + (x - 14000000) * 0.98 * 0.38;
       else if (x <= 30000000) add = 6610600 + (x - 28000000) * 0.98 * 0.4;
       else if (x <= 45000000) add = 7394600 + (x - 30000000) * 0.4;
@@ -83,6 +85,8 @@
     const emp0 = rd10(taxable * RATE.empl);
     const empCut = rd10(emp0 * duru);
     const empCo = rd10(taxable * RATE.emplCo);
+    const empCoCut = rd10(empCo * duru);                 // 두루누리: 회사 몫 고용안정·직능개발분도 지원
+    const wage = rd10(taxable * RATE.wage);
     const sanjae = rd10(taxable * ((+o.sanjae || 0) + RATE.commute));
     const fam = Math.max(1, Math.round(+o.fam || 1));
     const kids = Math.max(0, Math.round(+o.kids || 0));
@@ -94,15 +98,15 @@
       incomeTax, localTax
     };
     const co = {
-      pension: pen0 - penCut, health, ltc, empl: emp0 - empCut + empCo, sanjae
+      pension: pen0 - penCut, health, ltc, empl: emp0 - empCut + empCo - empCoCut, sanjae, wage
     };
     me.insurance = me.pension + me.health + me.ltc + me.empl;
-    co.insurance = co.pension + co.health + co.ltc + co.empl + co.sanjae;
+    co.insurance = co.pension + co.health + co.ltc + co.empl + co.sanjae + co.wage;
     me.total = me.insurance + incomeTax + localTax;
     const gross = base + meal;
     return {
       base, meal, gross, taxable, me, co,
-      duruCut: { pension: penCut, empl: empCut },
+      duruCut: { pension: penCut, empl: empCut, emplCo: empCut + empCoCut },
       net: gross - me.total,
       companyCost: gross + co.insurance
     };

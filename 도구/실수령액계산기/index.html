@@ -161,9 +161,9 @@ tr.sub td{color:var(--muted);font-size:14px}
   // 적용 연도 안내 (요율 확인일 2026-12-11)
   const YEAR_NOTE={
     2026:['국민연금 4.75%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%',
-          '2026년 요율: 국민연금 4.75%(기준소득 41만~659만 원, 2026.7~2027.6), 건강보험 3.595%, 장기요양 건강보험료의 13.14%(소득 대비 0.9448%), 고용보험 0.9%(회사는 고용안정 0.25% 추가), 산재는 업종 요율 + 출퇴근재해 0.06%.'],
+          '2026년 요율: 국민연금 4.75%(기준소득 41만~659만 원, 2026.7~2027.6), 건강보험 3.595%, 장기요양 건강보험료의 13.14%(소득 대비 0.9448%), 고용보험 0.9%(회사는 고용안정 0.25% 추가), 산재는 업종 요율 + 출퇴근재해 0.06%, 임금채권부담금 0.09%(회사).'],
     2027:['국민연금 5%(↑), 장기요양 13.90%(↑), 고용보험 1.0%(↑, 정부 발표안) · 건강보험은 동결',
-          '2027년 요율: 국민연금 5%(전체 10%, 법으로 확정 · 기준소득 41만~659만 원은 2027.6까지), 건강보험 3.595%(동결), 장기요양 건강보험료의 13.90%(소득 대비 0.9994%), 고용보험 1.0%(정부 발표안으로 시행령 개정 전이라 바뀔 수 있어요), 산재는 2027년 요율이 아직 고시 전이라 2026년 요율로 계산해요.']
+          '2027년 요율: 국민연금 5%(전체 10%, 법으로 확정 · 기준소득 41만~659만 원은 2027.6까지), 건강보험 3.595%(동결), 장기요양 건강보험료의 13.90%(소득 대비 0.9994%), 고용보험 1.0%(정부 발표안으로 시행령 개정 전이라 바뀔 수 있어요), 산재·임금채권부담금(0.09%)은 2027년 요율이 아직 고시 전이라 2026년 요율로 계산해요.']
   };
   function yearText(y){const n=YEAR_NOTE[y]||YEAR_NOTE[2026];$('yearNote').textContent=n[0];$('rateNote').textContent=n[1];}
   function run(){
@@ -200,6 +200,7 @@ tr.sub td{color:var(--muted);font-size:14px}
       ['장기요양보험',r.me.ltc,r.co.ltc],
       ['고용보험',r.me.empl,r.co.empl],
       ['산재보험','',r.co.sanjae],
+      ['임금채권부담금','',r.co.wage],
       ['4대보험 소계',r.me.insurance,r.co.insurance,'sum'],
       ['4대보험 총계 (본인+회사)',{span:r.me.insurance+r.co.insurance},null,'sum'],
       ['근로소득세',r.me.incomeTax,''],
@@ -210,7 +211,7 @@ tr.sub td{color:var(--muted);font-size:14px}
       ['회사 총 인건비 (세전급여+사대보험 회사부담분)','',r.companyCost,'sum']
     ];
     // 두루누리: 국민연금·고용보험 바로 아래에 각각 줄어든 금액 (뒤에서부터 끼워 넣어 위치가 밀리지 않게)
-    if(r.duruCut.empl)rows.splice(7,0,['└ 두루누리로 줄어든 금액',-r.duruCut.empl,-r.duruCut.empl,'sub']);
+    if(r.duruCut.empl)rows.splice(7,0,['└ 두루누리로 줄어든 금액',-r.duruCut.empl,-r.duruCut.emplCo,'sub']);
     if(r.duruCut.pension)rows.splice(4,0,['└ 두루누리로 줄어든 금액',-r.duruCut.pension,-r.duruCut.pension,'sub']);
     const cell=v=>v===''||v==null?'<td></td>':`<td${v<0?' class="neg"':''}>${won(v)}</td>`;
     $('tb').innerHTML=rows.map(x=>`<tr class="${x[3]||''}"><td>${x[0]}</td>${x[1]&&x[1].span!=null?`<td colspan="2">${won(x[1].span)}</td>`:cell(x[1])+cell(x[2])}</tr>`).join('');
