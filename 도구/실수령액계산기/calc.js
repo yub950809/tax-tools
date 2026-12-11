@@ -1,18 +1,35 @@
 // 세후급여(실수령액) 계산 엔진 — 「_세후급여계산기_2026_역산추가.xlsx」의 수식을 그대로 옮김
 // 브라우저(window.SalaryCalc)와 Node(module.exports) 양쪽에서 씀
 (function (root) {
-  const RATE = {
-    pension: 0.0475,        // 국민연금(본인)
-    pensionMin: 400000,     // 기준소득월액 하한
-    pensionMax: 6370000,    // 기준소득월액 상한
-    healthAll: 0.0719,      // 건강보험(전체)
-    health: 0.0719 / 2,     // 건강보험(본인)
-    ltc: 0.009448,          // 장기요양(보수 대비)
-    empl: 0.009,            // 고용보험 실업(본인)
-    emplCo: 0.0025,         // 고용안정·직능(회사)
-    commute: 0.0006,        // 출퇴근재해 요율
-    mealFree: 200000        // 식대 비과세 한도(월)
+  // 연도별 요율 (확인일 2026-12-11)
+  const RATES = {
+    2026: {
+      pension: 0.0475,        // 국민연금(본인) — 전체 9.5%
+      pensionMin: 410000,     // 기준소득월액 하한 (2026.7~2027.6)
+      pensionMax: 6590000,    // 기준소득월액 상한 (2026.7~2027.6)
+      healthAll: 0.0719,      // 건강보험(전체)
+      health: 0.0719 / 2,     // 건강보험(본인)
+      ltc: 0.009448,          // 장기요양(소득 대비) = 건강보험료의 13.14%
+      empl: 0.009,            // 고용보험 실업급여(본인)
+      emplCo: 0.0025,         // 고용안정·직능개발(회사, 150인 미만)
+      commute: 0.0006,        // 출퇴근재해 요율(산재에 더함)
+      mealFree: 200000        // 식대 비과세 한도(월)
+    },
+    2027: {
+      pension: 0.05,          // 국민연금(본인) — 전체 10% (국민연금법 개정, 확정)
+      pensionMin: 410000,     // 2027.6까지 같은 상·하한, 2027.7부터 새로 고시
+      pensionMax: 6590000,
+      healthAll: 0.0719,      // 건강보험 동결 (2026.9.8 건정심)
+      health: 0.0719 / 2,
+      ltc: 0.009994,          // 장기요양(소득 대비) = 건강보험료의 13.90% (2026.10.30 장기요양위원회)
+      empl: 0.010,            // 고용보험 실업급여 2.0% → 본인 1.0% (정부 발표안, 시행령 개정 전)
+      emplCo: 0.0025,         // 변경 발표 없음
+      commute: 0.0006,        // 산재: 2027년 고시 전이라 2026년 값
+      mealFree: 200000
+    }
   };
+  const RATE = RATES[2026];
+  const rateOf = y => RATES[y] || RATES[2026];
   // 엑셀 ROUNDDOWN(x,-1): 0 쪽으로 10원 미만 절사
   const rd10 = x => (x < 0 ? -1 : 1) * Math.floor(Math.abs(x) / 10 + 1e-9) * 10;
   const rd1000 = x => Math.floor(x / 1000 + 1e-9) * 1000;
@@ -56,6 +73,7 @@
   // o: { base, meal, fam, kids, sanjae(업종 요율), duru(0~1), ratio(0.8/1/1.2) }
   function forward(T, o) {
     const base = +o.base || 0, meal = +o.meal || 0;
+    const RATE = rateOf(o.year);
     const taxable = base + Math.max(0, meal - RATE.mealFree);
     const duru = +o.duru || 0;
     const pen0 = rd10(Math.min(Math.max(rd1000(taxable), RATE.pensionMin), RATE.pensionMax) * RATE.pension);
@@ -115,7 +133,7 @@
     return Object.assign(r, { status: '정상', target, diff: r.net - target, sameMin });
   }
 
-  const api = { RATE, forward, reverse, simpleTax, childCut };
+  const api = { RATE, RATES, forward, reverse, simpleTax, childCut };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SalaryCalc = api;
 })(typeof window !== 'undefined' ? window : globalThis);

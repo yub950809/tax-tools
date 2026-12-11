@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>급여 계산기</title>
 <meta name="description" content="월급에서 4대보험과 세금이 얼마나 빠지는지 궁금하셨죠? 세전 월급을 넣으면 통장에 들어올 실수령액을 바로 알려 줘요. 반대로 받고 싶은 금액을 넣으면 필요한 세전 월급도 계산해 드려요.">
-<meta name="features" content="세전→세후, 세후→세전 양쪽으로 계산해 보세요|국민연금·건강보험·고용보험·소득세를 항목별로 보여 줘요|회사가 내는 4대보험과 총 인건비도 함께 확인할 수 있어요|2026년 보험 요율과 간이세액표 기준이에요">
+<meta name="features" content="세전→세후, 세후→세전 양쪽으로 계산해 보세요|국민연금·건강보험·고용보험·소득세를 항목별로 보여 줘요|회사가 내는 4대보험과 총 인건비도 함께 확인할 수 있어요|2026년·2027년 보험 요율 중 골라서 계산할 수 있어요">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -55,6 +55,7 @@ summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
 .hide{display:none!important}
 </style>
 <form class="card" id="frm" autocomplete="off" onsubmit="return false">
+  <div class="f"><label for="year">적용 연도</label><select id="year"><option value="2026">2026년 요율 (2026년 12월분까지)</option><option value="2027">2027년 요율 (2027년 1월분부터)</option></select><small id="yearNote"></small></div>
   <div class="f" id="wBase"><label for="base">월 기본급 (세전)</label><input class="money" id="base" inputmode="numeric" value="2,500,000"><small id="baseKo"></small></div>
   <div class="f hide" id="wTarget"><label for="target">받고 싶은 세후 금액 (실수령)</label><input class="money" id="target" inputmode="numeric" value="2,000,000"><small id="targetKo"></small></div>
   <div class="f"><label for="meal">식대 (월)</label><input class="money" id="meal" inputmode="numeric" value="0"><small>월 20만 원까지 비과세</small></div>
@@ -114,7 +115,7 @@ tr.sub td{color:var(--muted);font-size:14px}
     </table>
   </div>
   <div class="note">
-    <p>2026년 요율: 국민연금 4.75%(기준소득 40만~637만 원), 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%(회사 고용안정 0.25% 추가), 산재는 업종 요율 + 출퇴근재해 0.06%.</p>
+    <p id="rateNote"></p>
     <p>근로소득세는 2026.2.27 개정 근로소득 간이세액표(2026.3.1 이후 지급분)로 계산하고, 각 보험료·세금은 10원 미만을 버립니다. 원본 엑셀과 같은 수식이에요.</p>
     <p>참고용 계산입니다. 실제 고지액·원천징수액은 공단 고지서와 회사 급여 기준으로 확인하세요.</p>
   </div>
@@ -140,7 +141,7 @@ tr.sub td{color:var(--muted);font-size:14px}
     el.value=v?won(v):'';try{el.setSelectionRange(el.value.length-pos,el.value.length-pos)}catch(_){}
     run();
   }));
-  ['fam','kids','ind','duru','ratio','unit'].forEach(id=>$(id).addEventListener('change',run));
+  ['year','fam','kids','ind','duru','ratio','unit'].forEach(id=>$(id).addEventListener('change',run));
   $('mF').onclick=()=>setMode('F'); $('mR').onclick=()=>setMode('R');
 
   function setMode(m){
@@ -151,16 +152,25 @@ tr.sub td{color:var(--muted);font-size:14px}
   function opts(){
     const ind=T.ind[+$('ind').value]||T.ind[0];
     return {base:num($('base').value),target:num($('target').value),meal:num($('meal').value),fam:+$('fam').value,kids:+$('kids').value,
-      sanjae:ind[1],duru:$('duru').checked?0.8:0,ratio:+$('ratio').value,unit:+$('unit').value};
+      sanjae:ind[1],duru:$('duru').checked?0.8:0,ratio:+$('ratio').value,unit:+$('unit').value,year:+$('year').value};
   }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,base:$('base').value,target:$('target').value,meal:$('meal').value,fam:$('fam').value,kids:$('kids').value,ind:$('ind').value,duru:$('duru').checked,ratio:$('ratio').value,unit:$('unit').value}))}catch(_){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,year:$('year').value,base:$('base').value,target:$('target').value,meal:$('meal').value,fam:$('fam').value,kids:$('kids').value,ind:$('ind').value,duru:$('duru').checked,ratio:$('ratio').value,unit:$('unit').value}))}catch(_){}}
   function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
-    ['base','target','meal','fam','kids','ind','ratio','unit'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$('duru').checked=!!s.duru;if(s.mode)mode=s.mode}catch(_){}}
+    ['year','base','target','meal','fam','kids','ind','ratio','unit'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$('duru').checked=!!s.duru;if(s.mode)mode=s.mode}catch(_){}}
 
+  // 적용 연도 안내 (요율 확인일 2026-12-11)
+  const YEAR_NOTE={
+    2026:['국민연금 4.75%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%',
+          '2026년 요율: 국민연금 4.75%(기준소득 41만~659만 원, 2026.7~2027.6), 건강보험 3.595%, 장기요양 건강보험료의 13.14%(소득 대비 0.9448%), 고용보험 0.9%(회사는 고용안정 0.25% 추가), 산재는 업종 요율 + 출퇴근재해 0.06%.'],
+    2027:['국민연금 5%(↑), 장기요양 13.90%(↑), 고용보험 1.0%(↑, 정부 발표안) · 건강보험은 동결',
+          '2027년 요율: 국민연금 5%(전체 10%, 법으로 확정 · 기준소득 41만~659만 원은 2027.6까지), 건강보험 3.595%(동결), 장기요양 건강보험료의 13.90%(소득 대비 0.9994%), 고용보험 1.0%(정부 발표안으로 시행령 개정 전이라 바뀔 수 있어요), 산재는 2027년 요율이 아직 고시 전이라 2026년 요율로 계산해요.']
+  };
+  function yearText(y){const n=YEAR_NOTE[y]||YEAR_NOTE[2026];$('yearNote').textContent=n[0];$('rateNote').textContent=n[1];}
   function run(){
     if(!T)return;
     const o=opts();
     $('baseKo').textContent=ko(o.base);$('targetKo').textContent=ko(o.target);
+    yearText(o.year);
     const ind=T.ind[+$('ind').value];
     $('indNote').textContent=`요율 ${(ind[1]*100).toFixed(1)}% (+출퇴근 0.06%) · ${ind[2]}${ind[3]?' · '+ind[3]:''}`;
     let r, warn='';
@@ -207,6 +217,7 @@ tr.sub td{color:var(--muted);font-size:14px}
     save();
   }
 
+  $('year').value=new Date().getFullYear()>=2027?'2027':'2026';
   fetch('data.json').then(r=>r.json()).then(d=>{
     T=d;
     $('ind').innerHTML=T.ind.map((x,i)=>`<option value="${i}">${x[0].replace(/[&<>"']/g,'')}</option>`).join('');
