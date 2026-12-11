@@ -175,7 +175,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
       <tr data-i="${i}">
         <td class="no" data-l="번호">${i + 1}</td>
         <td data-l="사업소득자 이름"><input data-k="name" value="${esc(r.name)}" placeholder="이름" aria-label="${i + 1}번 이름"></td>
-        <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" placeholder="000000-0000000" inputmode="numeric" aria-label="${i + 1}번 주민등록번호"></td>
+        <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" placeholder="숫자 13자리" inputmode="numeric" maxlength="14" aria-label="${i + 1}번 주민등록번호"></td>
         <td data-l="소득 귀속연월"><input data-k="ym" type="month" value="${esc(r.ym)}" aria-label="${i + 1}번 귀속연월"></td>
         <td data-l="지급일자"><input data-k="days" value="${esc(r.days)}" placeholder="예) 1, 5, 10" aria-label="${i + 1}번 지급일자"></td>
         <td class="n wide" data-l="${mode === 'G' ? '총 지급액' : '차인지급액 (세후)'}"><input class="money" data-k="amt" inputmode="numeric" value="${r.amt ? won(r.amt) : ''}" placeholder="0" aria-label="${i + 1}번 금액"></td>
@@ -218,6 +218,14 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
       const pos = el.value.length - el.selectionStart, v = num(el.value);
       r.amt = v; el.value = v ? won(v) : '';
       try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (_) {}
+    } else if (el.dataset.k === 'rrn') {
+      // 숫자만 받아 6자리 뒤에 '-'를 자동으로 넣음 (최대 13자리)
+      const before = el.value.slice(0, el.selectionStart).replace(/\D/g, '').length;
+      const d = el.value.replace(/\D/g, '').slice(0, 13);
+      el.value = d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d;
+      const pos = before > 6 ? before + 1 : before;
+      try { el.setSelectionRange(pos, pos); } catch (_) {}
+      r.rrn = el.value;
     } else r[el.dataset.k] = el.value;
     update();
   });
