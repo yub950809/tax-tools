@@ -369,7 +369,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
   }
   const stamp = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
   const pre = () => [$('coName').value.trim(), $('empName').value.trim()].filter(Boolean).map(x => x + '_').join('');
-  Save.buttons($('saveBox'), report, () => pre() + ({ J: `일할계산_${val('kind') === 'in' ? '입사' : '퇴사'}_${$('jDate').value}`, C: `일할계산_월급변경_${$('cDate').value}`, A: `일할계산_결근_${$('aMonth').value}` }[tab]) + '_' + stamp());
+  Save.buttons($('saveBox'), report, () => pre() + '급여일할계산기_' + stamp());
   function fail(t) { $('bigV').textContent = '-'; $('bigS').textContent = t; $('tbd').innerHTML = ''; $('msgs').innerHTML = ''; }
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab, S, coName: $('coName').value, empName: $('empName').value, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }

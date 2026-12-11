@@ -252,7 +252,7 @@ tr.sub td{color:var(--muted);font-size:14px}
   const who=()=>[['상호 (회사 이름)',$('coName').value.trim()||'-'],['근로자 이름',$('empName').value.trim()||'-']];
   const pre=()=>[$('coName').value.trim(),$('empName').value.trim()].filter(Boolean).map(x=>x+'_').join('');
   ['coName','empName'].forEach(id=>$(id).addEventListener('input',save));
-  Save.buttons($('saveBox'),report,()=> last ? pre()+`급여계산_${last.o.year}년요율_${mode==='F'?'세전'+last.r.base:'세후'+last.o.target}_${stamp()}` : '급여계산');
+  Save.buttons($('saveBox'),report,()=> pre()+'급여계산기_'+stamp());
 
   $('year').value=new Date().getFullYear()>=2027?'2027':'2026';
   fetch('data.json').then(r=>r.json()).then(d=>{
