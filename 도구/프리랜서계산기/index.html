@@ -233,7 +233,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     mode = m; $('mG').setAttribute('aria-pressed', m === 'G'); $('mN').setAttribute('aria-pressed', m === 'N');
     $('hint').innerHTML = m === 'G'
       ? '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>주기로 한 금액(세전)</b>을 넣어 주세요.'
-      : '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>통장에 넣어 줄 금액(세후)</b>을 넣어 주세요.';
+      : '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>프리랜서에게 지급할 금액(세후)</b>을 넣어 주세요.';
     render();
   };
   $('mG').onclick = () => setMode('G'); $('mN').onclick = () => setMode('N');
