@@ -157,6 +157,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 .law h3{font-size:14px;color:var(--ink);margin:0 0 6px}
 .law p{margin:0 0 7px}
 .law b{color:var(--ink)}
+.law a{color:var(--accent)}
 </style>
 <section class="res" aria-live="polite">
   <div class="big"><div class="k" id="bigK"></div><div class="v" id="bigV">-</div><div class="s" id="bigS"></div></div>
@@ -256,6 +257,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
     $('calT').textContent = `급여 계산기간 ${p.start.getUTCMonth() + 1}/${p.start.getUTCDate()} ~ ${p.end.getUTCMonth() + 1}/${p.end.getUTCDate()} (${p.len}일)`;
   }
   const msg = (cls, html) => `<div class="msg ${cls}">${html}</div>`;
+  const TAX = '<p><b>세금·4대보험을 떼기 전 금액이에요.</b> 통장에 실제로 들어갈 돈은 <a href="/%EB%8F%84%EA%B5%AC/%EC%8B%A4%EC%88%98%EB%A0%B9%EC%95%A1%EA%B3%84%EC%82%B0%EA%B8%B0/">급여 계산기</a>에 이 금액을 넣어 확인하세요.</p>';
 
   function run() {
     const sd = +$('sd').value;
@@ -267,7 +269,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
       $('jDateN').textContent = kind === 'in' ? '' : '퇴직금 등에서 말하는 법적 퇴직일은 이 다음 날이에요. 여기서는 마지막 근무일을 넣으세요.';
       const r = Prorate.joinLeave({ kind, date: $('jDate').value, startDay: sd, method: val('jm'), items: S.J, weekH: +$('weekH').value || 40 });
       if (r.error) return fail(r.error);
-      $('bigK').textContent = kind === 'in' ? '입사한 달에 줄 월급' : '퇴사한 달에 줄 월급';
+      $('bigK').textContent = (kind === 'in' ? '입사한 달에 줄 월급' : '퇴사한 달에 줄 월급') + ' (세전)';
       $('bigV').textContent = won(r.total) + '원';
       $('bigS').textContent = r.full ? '한 달을 다 채워서 월급 전액이에요' : `일한 날 ${r.worked}일 ÷ ${r.base === 30 ? '30일' : '그 달 ' + r.base + '일'} 비율로 나눴어요`;
       const inD = +Prorate.parse($('jDate').value);
@@ -289,7 +291,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
     } else if (tab === 'C') {
       const r = Prorate.change({ date: $('cDate').value, startDay: sd, items: S.C });
       if (r.error) return fail(r.error);
-      $('bigK').textContent = '급여가 바뀐 달에 줄 월급';
+      $('bigK').textContent = '급여가 바뀐 달에 줄 월급 (세전)';
       $('bigV').textContent = won(r.total) + '원';
       $('bigS').textContent = `바뀌기 전 ${r.d1}일 + 바뀐 뒤 ${r.d2}일 (그 달 ${r.period.len}일로 나눔)`;
       const cD = +Prorate.parse($('cDate').value);
@@ -311,7 +313,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
         : '월급 ÷ 30 × 결근일. 주휴는 따로 빼지 않아요.';
       const r = Prorate.absence({ month: $('aMonth').value, startDay: sd, absent: +$('aDays').value, weeks: +$('aWeeks').value, dayH: +$('aDayH').value || 8, method: am, items: S.A });
       if (r.error) return fail(r.error);
-      $('bigK').textContent = '결근을 빼고 줄 월급';
+      $('bigK').textContent = '결근을 빼고 줄 월급 (세전)';
       $('bigV').textContent = won(r.total) + '원';
       $('bigS').textContent = `공제 ${won(r.cut)}원` + (am === '209' ? ` · 통상시급 ${won(r.hourly)}원 × ${(+$('aDays').value || 0) * (+$('aDayH').value || 8) + Math.min(+$('aWeeks').value || 0, +$('aDays').value || 0) * (+$('aDayH').value || 8)}시간` : ` · 결근 ${+$('aDays').value || 0}일 ÷ ${r.base}일`);
       strip(r.period, (d, i) => i < (+$('aDays').value || 0) ? 'x' : 'on');
@@ -328,7 +330,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
         <p>공제액은 원 단위로 버려서, 1원이라도 더 빼지 않게 했어요. 연차휴가를 쓴 날은 결근이 아니니 넣지 마세요.</p>`;
     }
     $('msgs').innerHTML = msgs.join(''); $('msgs').classList.toggle('hide', !msgs.length);
-    $('law').innerHTML = law;
+    $('law').innerHTML = law.replace('</h3>', '</h3>' + TAX);
     save();
   }
   function fail(t) { $('bigV').textContent = '-'; $('bigS').textContent = t; $('tbd').innerHTML = ''; $('msgs').innerHTML = ''; }

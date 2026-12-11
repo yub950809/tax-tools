@@ -77,11 +77,21 @@ try {
   }
 } catch (e) { console.warn('링크.json 읽기 실패:', e.message); }
 
+// 묶음: 세목 안의 작은 분류 (분류규칙.json 의 '묶음')
+for (const it of items) {
+  const rule = rules.find(r => r.id === it.cat);
+  const groups = (rule && rule['묶음']) || [];
+  if (!groups.length) continue;
+  const t = norm(it.title + ' ' + (it.href || ''));
+  const g = groups.find(g => g['단어'].some(w => t.includes(norm(w))) && !(g['제외'] || []).some(w => t.includes(norm(w))));
+  it.group = g ? g['이름'] : '그 밖의 자료';
+}
+
 // 출력
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const d of ['자료', '도구']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
-const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '' })), items, built: new Date().toISOString() };
+const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '' })) })), items, built: new Date().toISOString() };
 const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'index.html'), tpl.replace('__CATALOG__', json));
@@ -89,4 +99,4 @@ fs.writeFileSync(path.join(OUT, 'catalog.json'), JSON.stringify(catalog, null, 2
 
 const count = Object.fromEntries(rules.map(r => [r['이름'], items.filter(i => i.cat === r.id).length]));
 console.log('분류 결과:', count);
-for (const i of items) console.log(' ', rules.find(r => r.id === i.cat)['이름'].padEnd(6), '←', i.kind, i.title);
+for (const i of items) console.log(' ', rules.find(r => r.id === i.cat)['이름'].padEnd(6), i.group ? '[' + i.group + ']' : '', '←', i.kind, i.title);

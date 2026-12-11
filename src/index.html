@@ -85,6 +85,14 @@ a:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2p
 .dl .t b{font-size:15px;overflow-wrap:anywhere}
 .dl .t span{font-size:13px;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:36px 20px;border:1px dashed var(--line);border-radius:16px;background:var(--panel)}
+.grp{display:grid;gap:14px}
+.grp+.grp{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.ghead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ghead h3{margin:0;font-size:19px;color:var(--c)}
+.ghead span{color:var(--muted);font-size:14px}
+.jump{display:flex;gap:8px;flex-wrap:wrap}
+.jump a{text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);min-height:36px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--c)}
 .view{display:none}.view.on{display:block}
 footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:13.5px}
 </style>
@@ -121,18 +129,32 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     const tools = it.filter(i => i.kind !== 'file'), files = it.filter(i => i.kind === 'file');
     $('cSub').textContent = c.intro || '';
     $('cCnt').textContent = it.length ? `도구 ${tools.length}개 · 내려받기 ${files.length}개` : '아직 올라온 자료가 없어요';
+    const block = list => {
+      const tl = list.filter(i => i.kind !== 'file'), fl = list.filter(i => i.kind === 'file');
+      let b = '';
+      if (tl.length) b += `<div class="tools">` + tl.map(t => `
+        <article class="card">
+          <span class="badge">${t.kind === 'tool' ? '이 사이트의 도구' : '웹 도구'}</span>
+          <h2>${esc(t.title)}</h2>
+          <p>${esc(t.desc)}</p>
+          ${t.feats && t.feats.length ? `<ul class="feat">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+          <a class="btn" href="${esc(t.href)}"${t.kind === 'link' ? ' target="_blank" rel="noopener"' : ''}>열기 →</a>
+        </article>`).join('') + `</div>`;
+      if (fl.length) b += `<section class="card"><h2>내려받기</h2><p>필요한 파일을 눌러서 받아 보세요.</p><ul class="dl">` +
+        fl.sort((a, b) => (a.sort || a.title).localeCompare(b.sort || b.title, 'ko', { numeric: true })).map(f => `
+          <li><a href="${esc(f.href)}" download><span class="ext">${esc(f.ext || 'file')}</span><span class="t"><b>${esc(f.title)}</b><span>${esc(f.desc ? f.desc + ' · ' : '')}${kb(f.size)}</span></span></a></li>`).join('') + `</ul></section>`;
+      return b;
+    };
     let h = '';
-    if (tools.length) h += `<div class="tools">` + tools.map(t => `
-      <article class="card">
-        <span class="badge">${t.kind === 'tool' ? '이 사이트의 도구' : '웹 도구'}</span>
-        <h2>${esc(t.title)}</h2>
-        <p>${esc(t.desc)}</p>
-        ${t.feats && t.feats.length ? `<ul class="feat">${t.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-        <a class="btn" href="${esc(t.href)}"${t.kind === 'link' ? ' target="_blank" rel="noopener"' : ''}>열기 →</a>
-      </article>`).join('') + `</div>`;
-    if (files.length) h += `<section class="card"><h2>내려받기</h2><p>필요한 파일을 눌러서 받아 보세요.</p><ul class="dl">` +
-      files.sort((a, b) => (a.sort || a.title).localeCompare(b.sort || b.title, 'ko', { numeric: true })).map(f => `
-        <li><a href="${esc(f.href)}" download><span class="ext">${esc(f.ext || 'file')}</span><span class="t"><b>${esc(f.title)}</b><span>${esc(f.desc ? f.desc + ' · ' : '')}${kb(f.size)}</span></span></a></li>`).join('') + `</ul></section>`;
+    if (c.groups && c.groups.length) {
+      const names = c.groups.map(g => g.name).concat('그 밖의 자료');
+      const used = names.filter(n => it.some(i => i.group === n));
+      if (used.length > 1) h += `<nav class="jump" aria-label="묶음 바로가기">` + used.map((n, k) => `<a href="#${c.id}" data-g="g${k}">${esc(n)}</a>`).join('') + `</nav>`;
+      used.forEach((n, k) => {
+        const g = c.groups.find(x => x.name === n);
+        h += `<section class="grp" id="g${k}"><div class="ghead"><h3>${esc(n)}</h3>${g && g.desc ? `<span>${esc(g.desc)}</span>` : ''}</div>` + block(it.filter(i => i.group === n)) + `</section>`;
+      });
+    } else h = block(it);
     if (!it.length) h = `<div class="empty">아직 ${esc(c.name)} 자료가 없어요. 파일을 올리면 여기에 자동으로 들어옵니다.</div>`;
     $('cBody').innerHTML = h;
   }
@@ -146,6 +168,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     document.title = (v ? DATA.cats.find(c => c.id === v).name + ' · ' : '') + '세무 실습 자료실';
     window.scrollTo(0, 0);
   }
+  document.addEventListener('click', e => { const a = e.target.closest('.jump a'); if (!a) return; e.preventDefault();
+    const el = document.getElementById(a.dataset.g); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   window.addEventListener('hashchange', show);
   show();
 }
