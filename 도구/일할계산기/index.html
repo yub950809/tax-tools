@@ -145,7 +145,8 @@ summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 th:first-child,td:first-child{text-align:left;white-space:normal}
-thead th{font-size:13px;color:var(--muted);font-weight:500}
+thead th{font-size:13px;color:var(--muted);font-weight:500;vertical-align:bottom;line-height:1.35}
+thead th small{display:block;font-size:11.5px;font-weight:400}
 tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
 td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 .msg{border-radius:12px;padding:11px 14px;font-size:14.5px}
@@ -164,11 +165,13 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
   <div class="cal"><div class="t"><span id="calT"></span><span id="calR"></span></div><div class="strip" id="strip"></div><div class="legend" id="legend"></div></div>
   <div id="msgs" class="res" style="gap:8px"></div>
   <div class="card"><table><thead id="thd"></thead><tbody id="tbd"></tbody></table></div>
+  <div class="card" id="saveBox"></div>
   <div class="card law" id="law"></div>
 </section>
 </main>
 
 <script src="prorate.js"></script>
+<script src="../_lib/save.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -199,7 +202,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
     $('itemsL').textContent = two ? '급여 항목 (바뀌기 전 → 바뀐 뒤 월 금액)' : '월급 항목 (한 달 전체 금액)';
     $('ihead').className = 'ihead it' + (two ? ' two' : '');
     $('ihead').innerHTML = two ? '<span>항목</span><span>바뀌기 전</span><span>바뀐 뒤</span><span>종류</span><span></span>'
-      : `<span>항목</span><span>월 금액</span><span>${tab === 'A' ? '공제' : '종류'}</span><span></span>`;
+      : `<span>항목</span><span>월 금액 (월 만근 시)</span><span>${tab === 'A' ? '공제' : '종류'}</span><span></span>`;
     $('items').innerHTML = list.map((it, i) => `
       <div class="it${two ? ' two' : ''}" data-i="${i}">
         <input data-k="name" value="${esc(it.name)}" placeholder="항목 이름" aria-label="${i + 1}번 항목 이름">
@@ -276,7 +279,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
       strip(r.period, d => (kind === 'in' ? +d >= inD : +d <= inD) ? 'on' : '');
       $('calR').textContent = `일한 날 ${r.worked}일`;
       $('legend').innerHTML = '<span><i style="background:var(--accent)"></i>월급에 들어가는 날</span><span><i style="background:var(--off)"></i>재직하지 않은 날</span>';
-      $('thd').innerHTML = '<tr><th>항목</th><th>월 금액</th><th>지급액</th></tr>';
+      $('thd').innerHTML = '<tr><th>항목</th><th>월 금액 <small>(월 만근 시)</small></th><th>지급액 <small>(일할 계산 시)</small></th></tr>';
       $('tbd').innerHTML = r.rows.filter(x => x.amt || x.name).map(x => `<tr><td>${esc(x.name || '(이름 없음)')}${x.variable ? '<small>변동 · 실제 금액 그대로</small>' : ''}</td><td>${won(x.amt || 0)}</td><td>${won(x.pay)}</td></tr>`).join('')
         + `<tr class="sum"><td>합계</td><td>${won(r.rows.reduce((a, x) => a + (+x.amt || 0), 0))}</td><td>${won(r.total)}</td></tr>`;
       r.warn.forEach(w => msgs.push(msg('warn', w)));
@@ -298,7 +301,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
       strip(r.period, d => +d >= cD ? 'on' : 'b');
       $('calR').textContent = `전 ${r.before} · 후 ${r.after}`;
       $('legend').innerHTML = '<span><i style="background:#8aa39c"></i>바뀌기 전 금액</span><span><i style="background:var(--accent)"></i>바뀐 뒤 금액</span>';
-      $('thd').innerHTML = `<tr><th>항목</th><th>전 (${r.d1}일)</th><th>후 (${r.d2}일)</th><th>지급액</th></tr>`;
+      $('thd').innerHTML = `<tr><th>항목</th><th>바뀌기 전 <small>(${r.d1}일)</small></th><th>바뀐 뒤 <small>(${r.d2}일)</small></th><th>지급액 <small>(일할 계산 시)</small></th></tr>`;
       $('tbd').innerHTML = r.rows.filter(x => x.before || x.after || x.name).map(x => `<tr><td>${esc(x.name || '(이름 없음)')}${x.variable ? '<small>변동 · 실제 금액 그대로</small>' : `<small>${won(x.before || 0)} → ${won(x.after || 0)}</small>`}</td><td>${won(x.p1)}</td><td>${won(x.p2)}</td><td>${won(x.pay)}</td></tr>`).join('')
         + `<tr class="sum"><td>합계</td><td>${won(r.rows.reduce((a, x) => a + x.p1, 0))}</td><td>${won(r.rows.reduce((a, x) => a + x.p2, 0))}</td><td>${won(r.total)}</td></tr>`;
       law = `<h3>알아 두면 좋은 기준</h3>
@@ -319,7 +322,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
       strip(r.period, (d, i) => i < (+$('aDays').value || 0) ? 'x' : 'on');
       $('calR').textContent = `결근 ${+$('aDays').value || 0}일`;
       $('legend').innerHTML = '<span><i style="background:var(--bad)"></i>결근일 수 (날짜와는 무관)</span><span><i style="background:var(--accent)"></i>나머지</span>';
-      $('thd').innerHTML = '<tr><th>항목</th><th>월 금액</th><th>공제</th><th>지급액</th></tr>';
+      $('thd').innerHTML = '<tr><th>항목</th><th>월 금액 <small>(월 만근 시)</small></th><th>공제 <small>(결근분)</small></th><th>지급액 <small>(공제 후)</small></th></tr>';
       $('tbd').innerHTML = r.rows.filter(x => x.amt || x.name).map(x => `<tr><td>${esc(x.name || '(이름 없음)')}${x.deduct === false ? '<small>공제 안 함</small>' : ''}</td><td>${won(x.amt || 0)}</td><td>${x.cut ? '−' + won(x.cut) : '0'}</td><td>${won(x.pay)}</td></tr>`).join('')
         + `<tr class="sum"><td>합계</td><td>${won(r.rows.reduce((a, x) => a + (+x.amt || 0), 0))}</td><td>−${won(r.cut)}</td><td>${won(r.total)}</td></tr>`;
       r.warn.forEach(w => msgs.push(msg('warn', w)));
@@ -333,6 +336,31 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
     $('law').innerHTML = law.replace('</h3>', '</h3>' + TAX);
     save();
   }
+  // ── 저장(엑셀·PDF): 화면에 보이는 입력값과 결과표 그대로 ──
+  const numOf = t => { const m = String(t).replace(/\s/g, '').match(/^[−-]?[\d,]+$/); return m ? (t.trim().startsWith('−') || t.trim().startsWith('-') ? -1 : 1) * +t.replace(/[^\d]/g, '') : null; };
+  function report() {
+    if (!$('tbd').children.length) return null;
+    const head = [...$('thd').querySelectorAll('th')].map(th => th.textContent.trim());
+    const rows = [...$('tbd').children].map(tr => [...tr.children].map((td, i) => {
+      const main = td.childNodes[0] ? td.childNodes[0].textContent.trim() : '';
+      const sub = td.querySelector('small'); if (i === 0) return main + (sub ? ` (${sub.textContent.trim()})` : '');
+      const n = numOf(td.textContent); return n == null ? td.textContent.trim() : n; }));
+    const bold = [...$('tbd').children].map((tr, k) => tr.classList.contains('sum') ? k : -1).filter(k => k >= 0);
+    const sd = $('sd').selectedOptions[0].textContent, items = S[tab].filter(x => x.name || x.amt || x.before || x.after);
+    const T = { J: '입사·퇴사한 달 월급 계산', C: '월급이 바뀐 달 계산', A: '결근한 달 월급 계산' }[tab];
+    const meta = [['월급 계산 기간', sd]];
+    if (tab === 'J') meta.push(['구분', val('kind') === 'in' ? '입사한 달' : '퇴사한 달'], [val('kind') === 'in' ? '입사일' : '마지막으로 일한 날', $('jDate').value], ['나누는 방법', val('jm') === 'cal' ? '그 달 날짜 수' : '항상 30일'], ['주 근무시간', ($('weekH').value || 40) + '시간']);
+    if (tab === 'C') meta.push(['새 월급 시작일', $('cDate').value]);
+    if (tab === 'A') meta.push(['결근한 달', $('aMonth').value], ['결근한 날', ($('aDays').value || 0) + '일'], ['빼는 방법', { '209': '시간 기준(209시간)', cal: '그 달 날짜 수', '30': '30일' }[val('am')]],
+      ...(val('am') === '209' ? [['결근 있던 주 수', ($('aWeeks').value || 0) + '주'], ['하루 근무시간', ($('aDayH').value || 8) + '시간']] : []));
+    const notes = ['세금·4대보험을 떼기 전 금액이에요. 실제로 받는 돈은 급여 계산기로 확인하세요.',
+      ...[...$('msgs').querySelectorAll('.msg')].map(m => m.textContent.trim()),
+      $('bigS').textContent.trim()];
+    return { title: T, subtitle: `${$('bigK').textContent}: ${$('bigV').textContent} · ${$('calT').textContent}`, meta,
+             tables: [{ heading: '계산 결과', head, rows, bold }], notes };
+  }
+  const stamp = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
+  Save.buttons($('saveBox'), report, () => ({ J: `일할계산_${val('kind') === 'in' ? '입사' : '퇴사'}_${$('jDate').value}`, C: `일할계산_월급변경_${$('cDate').value}`, A: `일할계산_결근_${$('aMonth').value}` }[tab]) + '_' + stamp());
   function fail(t) { $('bigV').textContent = '-'; $('bigS').textContent = t; $('tbd').innerHTML = ''; $('msgs').innerHTML = ''; }
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab, S, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }

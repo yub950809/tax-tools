@@ -75,8 +75,8 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
 
   <ol class="steps">
     <li><b>분홍색 칸만 적어 주세요.</b> 흰 칸은 자동으로 계산돼요.</li>
-    <li>다 적었으면 아래 <b>엑셀로 저장하기</b>를 눌러요.</li>
-    <li>저장된 엑셀 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.</li>
+    <li>다 적었으면 아래 <b>엑셀로 저장하기</b>나 <b>PDF로 저장하기</b>를 눌러요.</li>
+    <li>저장된 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.</li>
   </ol>
 
   <div class="when">
@@ -155,6 +155,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     <div class="acts">
       <button type="button" class="btn" id="add">+ 사람 추가</button>
       <button type="button" class="btn primary" id="xlsx">엑셀로 저장하기</button>
+      <button type="button" class="btn" id="pdfBtn">PDF로 저장하기</button>
       <button type="button" class="btn ghost" id="clear">모두 지우기</button>
     </div>
     <p class="saved" id="saved" role="status">적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요.</p>
@@ -176,7 +177,8 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   </section>
 </main>
 
-<script src="exceljs.min.js" defer></script>
+<script src="../_lib/exceljs.min.js" defer></script>
+<script src="../_lib/save.js"></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -426,6 +428,27 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   }
   function alertBox(msg) { const d = $('done'); d.textContent = msg; d.classList.remove('hide'); }
   $('xlsx').onclick = () => { saveXlsx().catch(e => alertBox('엑셀 저장 중 문제가 생겼어요: ' + e.message)); };
+  // PDF: 엑셀과 같은 내용을 A4 한 장으로
+  $('pdfBtn').onclick = async () => {
+    const used = rows.filter(r => r.amt || r.name.trim() || r.rrn.trim());
+    if (!used.some(r => r.amt)) { alertBox('먼저 금액을 입력해 주세요.'); return; }
+    const G = mode === 'G', kin = G ? 'G' : 'N', kout = G ? 'N' : 'G', pm = $('paid').value, am = $('attr').value;
+    const kor = v => v ? `${v.split('-')[0]}년 ${+v.split('-')[1]}월` : '';
+    let tg = 0, tt = 0, tl = 0, tn = 0, ta = 0;
+    const body = used.map((r, i) => { const c = r.amt ? calc(r) : { gross: 0, tax: 0, local: 0, net: 0 }; if (r.amt) { tg += c.gross; tt += c.tax; tl += c.local; tn += c.net; ta += r.amt; }
+      return [i + 1 + '', r.name, r.rrn, (r.ym || '').replace('-', '.'), r.days, r.amt || '', r.amt ? c.tax : '', r.amt ? c.local : '', r.amt ? (G ? c.net : c.gross) : '']; });
+    body.push(['계', used.filter(r => r.name.trim()).length + '명', '', '', '', G ? tg : ta, tt, tl, G ? tn : tg]);
+    const due = (() => { if (!pm) return ''; const [y, m] = pm.split('-').map(Number); const d = new Date(y, m, 10); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 10일`; })();
+    const report = { title: `사업소득 지급명세서 (${G ? '세전' : '세후'})`, subtitle: '프리랜서 3.3% (소득세 3% + 지방소득세 0.3%)',
+      meta: [['거래처(상호)', $('biz').value.trim() || '-'], ['귀속월 (일한 달)', kor(am)], ['지급월 (돈을 보낸 달)', kor(pm)], ['신고·납부 기한', due]],
+      tables: [{ head: ['번호', '이름', '주민등록번호', '귀속연월', '지급일', `${LB[kin][0]}`, '소득세', '지방소득세', `${LB[kout][0]}`], rows: body, bold: [body.length - 1] }],
+      notes: [`${LB.G[0]}: ${LB.G[1]} · ${LB.N[0]}: ${LB.N[1]}`, '원천세는 지급월의 다음 달 10일까지 신고·납부해요.', ...(G ? [] : ['세후 금액으로 거꾸로 계산하면 10원 미만 버림 때문에 실제 차인지급액이 몇십 원 다를 수 있어요.'])] };
+    const b = $('pdfBtn'); b.disabled = true; alertBox('PDF를 만드는 중이에요…');
+    try { const name = `사업소득지급명세서(${G ? '세전' : '세후'})_${(pm || '').replace('-', '') || '작성중'}`; await Save.pdf(report, name);
+      const d = $('done'); d.innerHTML = `저장했어요: <b>${esc(name)}.pdf</b><br>보통 <b>다운로드</b> 폴더에 있어요. 이 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.`; d.classList.remove('hide'); }
+    catch (e) { alertBox('PDF 저장 중 문제가 생겼어요: ' + e.message); }
+    finally { b.disabled = false; }
+  };
 
   // 시작
   const now = new Date();
