@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>급여 일할계산기</title>
+<meta name="description" content="달 중간에 입사·퇴사했거나, 급여가 바뀌었거나, 결근한 달의 월급을 날짜에 맞게 나눠 계산해 드려요. 최저임금에 못 미치지 않는지도 함께 확인해 보세요.">
+<meta name="features" content="중도 입사·퇴사, 급여 변경, 결근 공제를 한곳에서|달력 일수·30일·209시간 방식 중 회사 규정에 맞게 골라요|최저임금 미달 여부를 자동으로 확인해 드려요|헷갈리는 노동법 기준도 쉽게 풀어 드려요">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 차분한 급여 실무 도구 / IDEA 달력 위에 일한 날을 칠하는 급여명세서 / PICTURE 그 달 달력 띠 + 큰 지급액 / COLOUR 흰 바탕·먹색·원천세 초록 / LAYOUT 위 탭, 왼쪽 입력, 오른쪽 결과(좁으면 위아래) */
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#1b2422;--muted:#5f6b68;--line:#e0e5e3;--accent:#1f6b5c;--soft:#e5f1ed;--off:#eef0ef;--warn:#9a5b00;--warn-soft:#fff3dc;--bad:#b42318;--bad-soft:#fdecea;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--soft:#16302a;--off:#202826;--warn:#ffc76a;--warn-soft:#38290f;--bad:#ff8f85;--bad-soft:#3a1c1a}}
+:root[data-theme=dark]{--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--soft:#16302a;--off:#202826;--warn:#ffc76a;--warn-soft:#38290f;--bad:#ff8f85;--bad-soft:#3a1c1a}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.top a{color:var(--muted);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;margin:0;margin-right:auto}
+.tabs{display:flex;gap:3px;background:var(--bg);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%}
+.tabs button{flex:none;border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+</style>
+<header class="top"><div class="in">
+  <a href="/#wht">← 자료실</a>
+  <h1>급여 일할계산기</h1>
+  <div class="tabs" role="tablist" aria-label="계산 종류">
+    <button type="button" role="tab" id="tJ" aria-selected="true">중도 입사·퇴사</button>
+    <button type="button" role="tab" id="tC" aria-selected="false">급여 변경</button>
+    <button type="button" role="tab" id="tA" aria-selected="false">결근 공제</button>
+  </div>
+</div></header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.form{display:grid;gap:16px}
+.intro{margin:0;color:var(--muted);font-size:14.5px}
+.f>label,.f>.lab{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+.f small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.f input,.f select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;flex-wrap:wrap}
+.seg label{flex:1 1 auto;text-align:center;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:14.5px;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
+.items{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) auto auto;gap:6px;align-items:center}
+.it.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto auto}
+.it input,.it select{width:100%;font-size:15px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:42px}
+.it input.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.it .del{border:0;background:transparent;color:var(--muted);min-width:36px;min-height:40px;border-radius:8px;cursor:pointer;font-size:17px}
+.it .chk{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;color:var(--muted)}
+.it .chk input{width:18px;height:18px;min-height:0}
+.ihead{font-size:12.5px;color:var(--muted)}
+.add{border:1px dashed var(--line);background:transparent;border-radius:10px;min-height:42px;cursor:pointer;color:var(--muted)}
+</style>
+<main>
+<section class="card form" aria-labelledby="formTitle">
+  <h2 id="formTitle" class="hide">입력</h2>
+  <p class="intro" id="intro"></p>
+
+  <div class="f"><label for="sd">급여 계산기간 시작일</label>
+    <select id="sd"></select>
+    <small id="sdNote">회사마다 달라요. 급여명세서나 취업규칙에서 확인하세요.</small></div>
+
+  <!-- ① 중도 입사·퇴사 -->
+  <div id="pJ" class="form">
+    <div class="f"><span class="lab">무엇을 계산할까요?</span>
+      <div class="seg"><label><input type="radio" name="kind" value="in" checked>입사한 달</label><label><input type="radio" name="kind" value="out">퇴사한 달</label></div></div>
+    <div class="f"><label for="jDate" id="jDateL">입사일</label><input type="date" id="jDate"><small id="jDateN"></small></div>
+    <div class="f"><span class="lab">하루치를 어떻게 셀까요?</span>
+      <div class="seg"><label><input type="radio" name="jm" value="cal" checked>그 달 일수로 (권장)</label><label><input type="radio" name="jm" value="30">항상 30일로</label></div>
+      <small>회사 규정이 있으면 그대로 따르세요. 정한 게 없으면 보통 그 달 일수로 나눠요.</small></div>
+  </div>
+
+  <!-- ② 급여 변경 -->
+  <div id="pC" class="form hide">
+    <div class="f"><label for="cDate">바뀐 급여가 적용되는 날</label><input type="date" id="cDate"><small>승진·강등, 급여 인상·삭감 등. 이날부터 새 금액으로 계산해요.</small></div>
+  </div>
+
+  <!-- ③ 결근 공제 -->
+  <div id="pA" class="form hide">
+    <div class="row2">
+      <div class="f"><label for="aMonth">공제할 달</label><input type="month" id="aMonth"></div>
+      <div class="f"><label for="aDays">결근한 날</label><input type="number" id="aDays" min="0" max="31" value="1" inputmode="numeric"></div>
+    </div>
+    <div class="f"><span class="lab">공제 방식</span>
+      <div class="seg"><label><input type="radio" name="am" value="209" checked>209시간 (권장)</label><label><input type="radio" name="am" value="cal">그 달 일수</label><label><input type="radio" name="am" value="30">30일</label></div>
+      <small id="amNote"></small></div>
+    <div class="row2" id="a209">
+      <div class="f"><label for="aWeeks">결근이 있던 주 수</label><input type="number" id="aWeeks" min="0" max="6" value="1" inputmode="numeric"><small>그 주는 주휴수당이 생기지 않아요</small></div>
+      <div class="f"><label for="aDayH">하루 근로시간</label><input type="number" id="aDayH" min="1" max="8" value="8" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <div class="f">
+    <span class="lab" id="itemsL">월급 항목</span>
+    <div class="ihead it" id="ihead"></div>
+    <div class="items" id="items"></div>
+    <button type="button" class="add" id="addItem">+ 항목 추가</button>
+    <small id="itemsNote"></small>
+  </div>
+
+  <details id="more">
+    <summary>세부 설정</summary>
+    <div class="f" style="margin-top:10px"><label for="weekH">주 소정근로시간</label><input type="number" id="weekH" min="1" max="40" value="40" inputmode="numeric"><small>최저임금 확인에 써요. 주 40시간이면 월 209시간 기준이에요.</small></div>
+  </details>
+</section>
+
+<style>
+.res{display:grid;gap:14px}
+.big{background:var(--accent);color:#fff;border-radius:16px;padding:20px 22px}
+:root[data-theme=dark] .big{color:#0f1413}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#0f1413}}
+.big .k{font-size:14.5px;opacity:.88}
+.big .v{font-size:clamp(32px,6.5vw,48px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .s{font-size:14px;opacity:.88;margin-top:6px}
+.cal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cal .t{font-size:13.5px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.strip span{height:30px;border-radius:4px;background:var(--off);font-size:10.5px;display:grid;place-items:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.strip span.on{background:var(--accent);color:#fff}
+.strip span.b{background:#8aa39c;color:#fff}
+.strip span.x{background:var(--bad);color:#fff}
+:root[data-theme=dark] .strip span.on,:root[data-theme=dark] .strip span.x{color:#0f1413}
+@media (max-width:520px){.strip span{font-size:0;height:22px}}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-size:13px;color:var(--muted);font-weight:500}
+tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
+td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.msg{border-radius:12px;padding:11px 14px;font-size:14.5px}
+.msg.ok{background:var(--soft)}
+.msg.warn{background:var(--warn-soft)}
+.msg.bad{background:var(--bad-soft)}
+.msg b{font-weight:700}
+.law{color:var(--muted);font-size:13.5px;line-height:1.65}
+.law h3{font-size:14px;color:var(--ink);margin:0 0 6px}
+.law p{margin:0 0 7px}
+.law b{color:var(--ink)}
+</style>
+<section class="res" aria-live="polite">
+  <div class="big"><div class="k" id="bigK"></div><div class="v" id="bigV">-</div><div class="s" id="bigS"></div></div>
+  <div class="cal"><div class="t"><span id="calT"></span><span id="calR"></span></div><div class="strip" id="strip"></div><div class="legend" id="legend"></div></div>
+  <div id="msgs" class="res" style="gap:8px"></div>
+  <div class="card"><table><thead id="thd"></thead><tbody id="tbd"></tbody></table></div>
+  <div class="card law" id="law"></div>
+</section>
+</main>
+
+<script src="prorate.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const won = n => Math.round(n).toLocaleString('ko-KR');
+  const num = s => +String(s).replace(/[^\d]/g, '') || 0;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today = new Date(), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const KEY = 'prorate-v1';
+  let tab = 'J';
+  let S = {
+    J: [{ name: '기본급', amt: 3000000, variable: false }, { name: '식대', amt: 200000, variable: false }, { name: '', amt: 0, variable: false }],
+    C: [{ name: '기본급', before: 2500000, after: 3000000, variable: false }, { name: '직무수당', before: 150000, after: 200000, variable: false }],
+    A: [{ name: '기본급', amt: 3000000, variable: false, deduct: true }, { name: '직무수당', amt: 200000, variable: false, deduct: true }, { name: '식대', amt: 200000, variable: false, deduct: false }]
+  };
+
+  for (let i = 1; i <= 28; i++) $('sd').insertAdjacentHTML('beforeend', `<option value="${i}">${i}일 ~ ${i === 1 ? '그 달 말일' : '다음 달 ' + (i - 1) + '일'}</option>`);
+  $('jDate').value = iso(today); $('cDate').value = iso(today); $('aMonth').value = iso(today).slice(0, 7);
+
+  const INTRO = {
+    J: '달 중간에 입사하거나 퇴사한 달의 월급을, 일한 날만큼 나눠 계산해요.',
+    C: '승진·강등이나 급여 인상·삭감이 달 중간에 있었을 때, 바뀌기 전과 후를 날짜만큼 나눠 계산해요.',
+    A: '결근한 날만큼 월급에서 빼는 금액을 계산해요. 연장·야간·휴일수당처럼 실제로 생긴 만큼 주는 돈은 빼지 않아요.'
+  };
+
+  // ── 항목 목록 그리기 ──
+  function drawItems() {
+    const list = S[tab], two = tab === 'C';
+    $('itemsL').textContent = two ? '급여 항목 (바뀌기 전 → 바뀐 뒤 월 금액)' : '월급 항목 (한 달 전체 금액)';
+    $('ihead').className = 'ihead it' + (two ? ' two' : '');
+    $('ihead').innerHTML = two ? '<span>항목</span><span>바뀌기 전</span><span>바뀐 뒤</span><span>종류</span><span></span>'
+      : `<span>항목</span><span>월 금액</span><span>${tab === 'A' ? '공제' : '종류'}</span><span></span>`;
+    $('items').innerHTML = list.map((it, i) => `
+      <div class="it${two ? ' two' : ''}" data-i="${i}">
+        <input data-k="name" value="${esc(it.name)}" placeholder="항목 이름" aria-label="${i + 1}번 항목 이름">
+        ${two ? `<input class="money" data-k="before" inputmode="numeric" value="${it.before ? won(it.before) : ''}" placeholder="0" aria-label="${i + 1}번 바뀌기 전 금액">
+                 <input class="money" data-k="after" inputmode="numeric" value="${it.after ? won(it.after) : ''}" placeholder="0" aria-label="${i + 1}번 바뀐 뒤 금액">`
+              : `<input class="money" data-k="amt" inputmode="numeric" value="${it.amt ? won(it.amt) : ''}" placeholder="0" aria-label="${i + 1}번 월 금액">`}
+        ${tab === 'A'
+          ? `<label class="chk"><input type="checkbox" data-k="deduct" ${it.deduct !== false && !it.variable ? 'checked' : ''} ${it.variable ? 'disabled' : ''}>공제</label>`
+          : `<select data-k="variable" aria-label="${i + 1}번 종류"><option value="0" ${!it.variable ? 'selected' : ''}>고정</option><option value="1" ${it.variable ? 'selected' : ''}>변동</option></select>`}
+        <button type="button" class="del" aria-label="${i + 1}번 항목 삭제">✕</button>
+      </div>`).join('');
+    $('itemsNote').textContent = tab === 'A'
+      ? '"공제"를 끈 항목은 결근과 상관없이 전액 지급해요. 식대처럼 정해진 금액을 주는 항목은 회사 규정에 따라 고르세요.'
+      : '고정: 매달 정해진 금액이라 날짜만큼 나눠요. 변동: 연장근로수당처럼 실제로 생긴 금액이라 나누지 않고 그대로 넣어요.';
+  }
+  $('items').addEventListener('input', e => {
+    const el = e.target, row = el.closest('.it'); if (!row) return;
+    const it = S[tab][+row.dataset.i], k = el.dataset.k;
+    if (el.classList.contains('money')) {
+      const pos = el.value.length - el.selectionStart, v = num(el.value);
+      it[k] = v; el.value = v ? won(v) : '';
+      try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (_) {}
+    } else if (k === 'variable') it.variable = el.value === '1';
+    else if (k === 'deduct') it.deduct = el.checked;
+    else it[k] = el.value;
+    run();
+  });
+  $('items').addEventListener('change', e => { if (e.target.dataset.k === 'variable' || e.target.dataset.k === 'deduct') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+  $('items').addEventListener('click', e => {
+    const b = e.target.closest('.del'); if (!b) return;
+    S[tab].splice(+b.closest('.it').dataset.i, 1);
+    if (!S[tab].length) S[tab].push(tab === 'C' ? { name: '', before: 0, after: 0 } : { name: '', amt: 0, deduct: true });
+    drawItems(); run();
+  });
+  $('addItem').onclick = () => { S[tab].push(tab === 'C' ? { name: '', before: 0, after: 0, variable: false } : { name: '', amt: 0, variable: false, deduct: true }); drawItems(); run(); };
+
+  // ── 탭 ──
+  const setTab = t => {
+    tab = t;
+    [['J', 'tJ', 'pJ'], ['C', 'tC', 'pC'], ['A', 'tA', 'pA']].forEach(([k, b, p]) => { $(b).setAttribute('aria-selected', k === t); $(p).classList.toggle('hide', k !== t); });
+    $('intro').textContent = INTRO[t];
+    $('more').classList.toggle('hide', t !== 'J');
+    drawItems(); run();
+  };
+  $('tJ').onclick = () => setTab('J'); $('tC').onclick = () => setTab('C'); $('tA').onclick = () => setTab('A');
+  ['sd', 'jDate', 'cDate', 'aMonth', 'aDays', 'aWeeks', 'aDayH', 'weekH'].forEach(id => $(id).addEventListener('input', run));
+  document.querySelectorAll('input[name=kind],input[name=jm],input[name=am]').forEach(r => r.addEventListener('change', run));
+  const val = n => document.querySelector(`input[name=${n}]:checked`).value;
+
+  // ── 달력 띠 ──
+  function strip(p, cls) {
+    const DAY = 86400000, out = [];
+    for (let t = +p.start, i = 0; t <= +p.end; t += DAY, i++) { const d = new Date(t); out.push(`<span class="${cls(d, i)}" title="${d.getUTCMonth() + 1}/${d.getUTCDate()}">${d.getUTCDate()}</span>`); }
+    $('strip').innerHTML = out.join('');
+    $('calT').textContent = `급여 계산기간 ${p.start.getUTCMonth() + 1}/${p.start.getUTCDate()} ~ ${p.end.getUTCMonth() + 1}/${p.end.getUTCDate()} (${p.len}일)`;
+  }
+  const msg = (cls, html) => `<div class="msg ${cls}">${html}</div>`;
+
+  function run() {
+    const sd = +$('sd').value;
+    $('sdNote').textContent = sd === 1 ? '1일~말일로 계산하는 회사가 가장 많아요. 다른 날로 정한 회사도 있으니 확인하세요.' : `${sd}일부터 다음 달 ${sd - 1}일까지를 한 달로 봐요.`;
+    let msgs = [], law = '';
+    if (tab === 'J') {
+      const kind = val('kind');
+      $('jDateL').textContent = kind === 'in' ? '입사일' : '마지막으로 일한 날';
+      $('jDateN').textContent = kind === 'in' ? '' : '퇴직금 등에서 말하는 법적 퇴직일은 이 다음 날이에요. 여기서는 마지막 근무일을 넣으세요.';
+      const r = Prorate.joinLeave({ kind, date: $('jDate').value, startDay: sd, method: val('jm'), items: S.J, weekH: +$('weekH').value || 40 });
+      if (r.error) return fail(r.error);
+      $('bigK').textContent = kind === 'in' ? '입사한 달에 줄 월급' : '퇴사한 달에 줄 월급';
+      $('bigV').textContent = won(r.total) + '원';
+      $('bigS').textContent = r.full ? '한 달을 다 채워서 월급 전액이에요' : `일한 날 ${r.worked}일 ÷ ${r.base === 30 ? '30일' : '그 달 ' + r.base + '일'} 비율로 나눴어요`;
+      const inD = +Prorate.parse($('jDate').value);
+      strip(r.period, d => (kind === 'in' ? +d >= inD : +d <= inD) ? 'on' : '');
+      $('calR').textContent = `일한 날 ${r.worked}일`;
+      $('legend').innerHTML = '<span><i style="background:var(--accent)"></i>월급에 들어가는 날</span><span><i style="background:var(--off)"></i>재직하지 않은 날</span>';
+      $('thd').innerHTML = '<tr><th>항목</th><th>월 금액</th><th>지급액</th></tr>';
+      $('tbd').innerHTML = r.rows.filter(x => x.amt || x.name).map(x => `<tr><td>${esc(x.name || '(이름 없음)')}${x.variable ? '<small>변동 · 실제 금액 그대로</small>' : ''}</td><td>${won(x.amt || 0)}</td><td>${won(x.pay)}</td></tr>`).join('')
+        + `<tr class="sum"><td>합계</td><td>${won(r.rows.reduce((a, x) => a + (+x.amt || 0), 0))}</td><td>${won(r.total)}</td></tr>`;
+      r.warn.forEach(w => msgs.push(msg('warn', w)));
+      const m = r.minWage;
+      msgs.push(m.ok ? msg('ok', `<b>최저임금 확인 통과</b> · 고정급 ${won(m.paid)}원 ≥ 기준 ${won(m.need)}원 (시급 ${won(m.wage)}원 × 월 ${m.hours}시간${r.full ? '' : ' × 일한 날 비율'})`)
+        : msg('bad', `<b>최저임금보다 적어요</b> · 고정급 ${won(m.paid)}원 &lt; 기준 ${won(m.need)}원. 부족한 ${won(m.need - m.paid)}원 이상은 더 지급해야 해요.`));
+      law = `<h3>알아 두면 좋은 기준</h3>
+        <p><b>계산 방식은 법에 정해져 있지 않아요.</b> 근로기준법에 일할계산 공식은 없어서, 취업규칙이나 근로계약서에 정한 방식이 먼저예요. 정한 게 없으면 그 달 일수(달력 일수)로 나누는 방식을 많이 써요. 어떤 방식이든 모든 직원에게 똑같이 적용해야 해요.</p>
+        <p><b>최저임금보다 적으면 안 돼요.</b> 어떤 방식으로 나누든, 일한 시간에 대한 임금이 최저임금(2026년 시급 10,320원, 2027년 10,700원)보다 적으면 차액을 줘야 해요. 특히 2월처럼 짧은 달에 "항상 30일" 방식을 쓰면 적게 나올 수 있어요.</p>
+        <p><b>금액은 원 단위로 올려서</b> 지급하게 했어요. 원 미만을 버리면 1원이라도 덜 주게 되기 때문이에요.</p>
+        <p><b>퇴사한 달 월급</b>은 퇴직일로부터 14일 안에 줘야 해요(근로기준법 제36조). 합의하면 미룰 수 있어요.</p>`;
+    } else if (tab === 'C') {
+      const r = Prorate.change({ date: $('cDate').value, startDay: sd, items: S.C });
+      if (r.error) return fail(r.error);
+      $('bigK').textContent = '급여가 바뀐 달에 줄 월급';
+      $('bigV').textContent = won(r.total) + '원';
+      $('bigS').textContent = `바뀌기 전 ${r.d1}일 + 바뀐 뒤 ${r.d2}일 (그 달 ${r.period.len}일로 나눔)`;
+      const cD = +Prorate.parse($('cDate').value);
+      strip(r.period, d => +d >= cD ? 'on' : 'b');
+      $('calR').textContent = `전 ${r.before} · 후 ${r.after}`;
+      $('legend').innerHTML = '<span><i style="background:#8aa39c"></i>바뀌기 전 금액</span><span><i style="background:var(--accent)"></i>바뀐 뒤 금액</span>';
+      $('thd').innerHTML = `<tr><th>항목</th><th>전 (${r.d1}일)</th><th>후 (${r.d2}일)</th><th>지급액</th></tr>`;
+      $('tbd').innerHTML = r.rows.filter(x => x.before || x.after || x.name).map(x => `<tr><td>${esc(x.name || '(이름 없음)')}${x.variable ? '<small>변동 · 실제 금액 그대로</small>' : `<small>${won(x.before || 0)} → ${won(x.after || 0)}</small>`}</td><td>${won(x.p1)}</td><td>${won(x.p2)}</td><td>${won(x.pay)}</td></tr>`).join('')
+        + `<tr class="sum"><td>합계</td><td>${won(r.rows.reduce((a, x) => a + x.p1, 0))}</td><td>${won(r.rows.reduce((a, x) => a + x.p2, 0))}</td><td>${won(r.total)}</td></tr>`;
+      law = `<h3>알아 두면 좋은 기준</h3>
+        <p><b>항상 그 달 일수로 나눠요.</b> "항상 30일" 방식은 바뀌기 전과 후 일수를 더한 값(28~31일)이 30과 맞지 않아 앞뒤가 어긋나기 때문에 쓰지 않아요.</p>
+        <p><b>급여를 깎는 경우</b>에는 근로계약서·취업규칙상 근거나 본인 동의가 있어야 해요. 징계로 깎는 감봉이라면 한 번에 하루 평균임금의 절반, 한 달 총액의 10분의 1을 넘을 수 없어요(근로기준법 제95조).</p>
+        <p>금액은 원 단위로 올려서 지급하게 했어요.</p>`;
+    } else {
+      const am = val('am');
+      $('a209').classList.toggle('hide', am !== '209');
+      $('amNote').textContent = am === '209' ? '월급 ÷ 209시간으로 시급을 구해, 결근 시간과 생기지 않은 주휴 시간만큼 빼요. 가장 많이 쓰고 분쟁이 적은 방식이에요.'
+        : am === 'cal' ? '월급 ÷ 그 달 일수 × 결근일. 보내주신 엑셀과 같은 방식이에요. 주휴는 따로 빼지 않아요.'
+        : '월급 ÷ 30 × 결근일. 주휴는 따로 빼지 않아요.';
+      const r = Prorate.absence({ month: $('aMonth').value, startDay: sd, absent: +$('aDays').value, weeks: +$('aWeeks').value, dayH: +$('aDayH').value || 8, method: am, items: S.A });
+      if (r.error) return fail(r.error);
+      $('bigK').textContent = '결근을 빼고 줄 월급';
+      $('bigV').textContent = won(r.total) + '원';
+      $('bigS').textContent = `공제 ${won(r.cut)}원` + (am === '209' ? ` · 통상시급 ${won(r.hourly)}원 × ${(+$('aDays').value || 0) * (+$('aDayH').value || 8) + Math.min(+$('aWeeks').value || 0, +$('aDays').value || 0) * (+$('aDayH').value || 8)}시간` : ` · 결근 ${+$('aDays').value || 0}일 ÷ ${r.base}일`);
+      strip(r.period, (d, i) => i < (+$('aDays').value || 0) ? 'x' : 'on');
+      $('calR').textContent = `결근 ${+$('aDays').value || 0}일`;
+      $('legend').innerHTML = '<span><i style="background:var(--bad)"></i>결근일 수 (날짜와는 무관)</span><span><i style="background:var(--accent)"></i>나머지</span>';
+      $('thd').innerHTML = '<tr><th>항목</th><th>월 금액</th><th>공제</th><th>지급액</th></tr>';
+      $('tbd').innerHTML = r.rows.filter(x => x.amt || x.name).map(x => `<tr><td>${esc(x.name || '(이름 없음)')}${x.deduct === false ? '<small>공제 안 함</small>' : ''}</td><td>${won(x.amt || 0)}</td><td>${x.cut ? '−' + won(x.cut) : '0'}</td><td>${won(x.pay)}</td></tr>`).join('')
+        + `<tr class="sum"><td>합계</td><td>${won(r.rows.reduce((a, x) => a + (+x.amt || 0), 0))}</td><td>−${won(r.cut)}</td><td>${won(r.total)}</td></tr>`;
+      r.warn.forEach(w => msgs.push(msg('warn', w)));
+      law = `<h3>알아 두면 좋은 기준</h3>
+        <p><b>결근 공제는 징계(감봉)가 아니에요.</b> 일하지 않은 시간만큼 임금을 주지 않는 것이라 감봉 한도(근로기준법 제95조)는 적용되지 않아요. 다만 결근한 시간보다 더 많이 빼면 그 부분은 감봉이나 임금체불이 될 수 있어요.</p>
+        <p><b>주휴수당:</b> 한 주의 소정근로일을 다 나와야 그 주 주휴일이 유급이 돼요. 결근이 있던 주는 주휴수당이 생기지 않아요. 같은 주에 며칠을 결근해도 빠지는 주휴는 1일분이에요.</p>
+        <p><b>209시간 방식</b>은 월급 ÷ 209시간으로 시급을 구해 (결근 시간 + 빠지는 주휴 시간)만큼 빼요. 달마다 하루 값이 달라지지 않아 가장 많이 써요.</p>
+        <p>공제액은 원 단위로 버려서, 1원이라도 더 빼지 않게 했어요. 연차휴가를 쓴 날은 결근이 아니니 넣지 마세요.</p>`;
+    }
+    $('msgs').innerHTML = msgs.join(''); $('msgs').classList.toggle('hide', !msgs.length);
+    $('law').innerHTML = law;
+    save();
+  }
+  function fail(t) { $('bigV').textContent = '-'; $('bigS').textContent = t; $('tbd').innerHTML = ''; $('msgs').innerHTML = ''; }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab, S, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s) { if (s.S) S = s.S; if (s.sd) $('sd').value = s.sd; if (s.weekH) $('weekH').value = s.weekH;
+      ['jm', 'am'].forEach(n => { const r = s[n] && document.querySelector(`input[name=${n}][value="${s[n]}"]`); if (r) r.checked = true; });
+      if (s.tab) tab = s.tab; }
+  } catch (_) {}
+  setTab(tab);
+}
+</script>
+</body>
+</html>
