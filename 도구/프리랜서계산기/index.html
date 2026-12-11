@@ -333,7 +333,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   async function saveXlsx() {
     const biz = $('biz').value.trim(), am = $('attr').value, pm = $('paid').value;
     const used = rows.filter(r => r.amt || r.name.trim() || r.rrn.trim());
-    const fname = `사업소득지급명세서(${mode === 'G' ? '세전' : '세후'})_${(pm || '').replace('-', '') || '작성중'}.xlsx`;
+    const fname = `사업소득지급명세서(${mode === 'G' ? '세전' : '세후'})_${(pm || '').replace('-', '') || '작성중'}${biz ? '_' + biz : ''}.xlsx`.replace(/[\\/:*?"<>|]/g, '');
     if (!window.ExcelJS) { alertBox('엑셀 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
 
     const PINK = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCE4EC' } };
@@ -444,7 +444,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
       tables: [{ head: ['번호', '이름', '주민등록번호', '귀속연월', '지급일', `${LB[kin][0]}`, '소득세', '지방소득세', `${LB[kout][0]}`], rows: body, bold: [body.length - 1] }],
       notes: [`${LB.G[0]}: ${LB.G[1]} · ${LB.N[0]}: ${LB.N[1]}`, '원천세는 지급월의 다음 달 10일까지 신고·납부해요.', ...(G ? [] : ['세후 금액으로 거꾸로 계산하면 10원 미만 버림 때문에 실제 차인지급액이 몇십 원 다를 수 있어요.'])] };
     const b = $('pdfBtn'); b.disabled = true; alertBox('PDF를 만드는 중이에요…');
-    try { const name = `사업소득지급명세서(${G ? '세전' : '세후'})_${(pm || '').replace('-', '') || '작성중'}`; await Save.pdf(report, name);
+    try { const b2 = $('biz').value.trim(), name = `사업소득지급명세서(${G ? '세전' : '세후'})_${(pm || '').replace('-', '') || '작성중'}${b2 ? '_' + b2 : ''}`.replace(/[\\/:*?"<>|]/g, ''); await Save.pdf(report, name);
       const d = $('done'); d.innerHTML = `저장했어요: <b>${esc(name)}.pdf</b><br>보통 <b>다운로드</b> 폴더에 있어요. 이 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.`; d.classList.remove('hide'); }
     catch (e) { alertBox('PDF 저장 중 문제가 생겼어요: ' + e.message); }
     finally { b.disabled = false; }

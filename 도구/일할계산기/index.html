@@ -57,6 +57,7 @@ main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-colu
 .seg label:has(input:checked){background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .seg label:has(input:focus-visible){outline:3px solid var(--accent)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;margin-bottom:4px;background:#fff5f8;border:1px dashed #f0b6c8;border-radius:12px}.who .f{margin:0}.who p{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}@media (max-width:420px){.who{grid-template-columns:1fr}}
 details{border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
 .items{display:grid;gap:8px}
@@ -74,6 +75,12 @@ summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
 <section class="card form" aria-labelledby="formTitle">
   <h2 id="formTitle" class="hide">입력</h2>
   <p class="intro" id="intro"></p>
+
+  <div class="who">
+    <div class="f"><label for="coName">상호 (회사 이름)</label><input id="coName" placeholder="예) 덕수기업" autocomplete="organization"></div>
+    <div class="f"><label for="empName">근로자 이름</label><input id="empName" placeholder="예) 임유빈" autocomplete="off"></div>
+    <p>적어 두면 저장한 엑셀·PDF와 파일 이름에 함께 들어가요. 나중에 어느 회사 누구 자료인지 바로 알 수 있어요.</p>
+  </div>
 
   <div class="f"><label for="sd">급여 계산기간 시작일</label>
     <select id="sd"></select>
@@ -248,6 +255,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
     drawItems(); run();
   };
   $('tJ').onclick = () => setTab('J'); $('tC').onclick = () => setTab('C'); $('tA').onclick = () => setTab('A');
+  ['coName', 'empName'].forEach(id => $(id).addEventListener('input', () => save()));
   ['sd', 'jDate', 'cDate', 'aMonth', 'aDays', 'aWeeks', 'aDayH', 'weekH'].forEach(id => $(id).addEventListener('input', run));
   document.querySelectorAll('input[name=kind],input[name=jm],input[name=am]').forEach(r => r.addEventListener('change', run));
   const val = n => document.querySelector(`input[name=${n}]:checked`).value;
@@ -348,7 +356,7 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
     const bold = [...$('tbd').children].map((tr, k) => tr.classList.contains('sum') ? k : -1).filter(k => k >= 0);
     const sd = $('sd').selectedOptions[0].textContent, items = S[tab].filter(x => x.name || x.amt || x.before || x.after);
     const T = { J: '입사·퇴사한 달 월급 계산', C: '월급이 바뀐 달 계산', A: '결근한 달 월급 계산' }[tab];
-    const meta = [['월급 계산 기간', sd]];
+    const meta = [['상호 (회사 이름)', $('coName').value.trim() || '-'], ['근로자 이름', $('empName').value.trim() || '-'], ['월급 계산 기간', sd]];
     if (tab === 'J') meta.push(['구분', val('kind') === 'in' ? '입사한 달' : '퇴사한 달'], [val('kind') === 'in' ? '입사일' : '마지막으로 일한 날', $('jDate').value], ['나누는 방법', val('jm') === 'cal' ? '그 달 날짜 수' : '항상 30일'], ['주 근무시간', ($('weekH').value || 40) + '시간']);
     if (tab === 'C') meta.push(['새 월급 시작일', $('cDate').value]);
     if (tab === 'A') meta.push(['결근한 달', $('aMonth').value], ['결근한 날', ($('aDays').value || 0) + '일'], ['빼는 방법', { '209': '시간 기준(209시간)', cal: '그 달 날짜 수', '30': '30일' }[val('am')]],
@@ -360,13 +368,14 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
              tables: [{ heading: '계산 결과', head, rows, bold }], notes };
   }
   const stamp = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
-  Save.buttons($('saveBox'), report, () => ({ J: `일할계산_${val('kind') === 'in' ? '입사' : '퇴사'}_${$('jDate').value}`, C: `일할계산_월급변경_${$('cDate').value}`, A: `일할계산_결근_${$('aMonth').value}` }[tab]) + '_' + stamp());
+  const pre = () => [$('coName').value.trim(), $('empName').value.trim()].filter(Boolean).map(x => x + '_').join('');
+  Save.buttons($('saveBox'), report, () => pre() + ({ J: `일할계산_${val('kind') === 'in' ? '입사' : '퇴사'}_${$('jDate').value}`, C: `일할계산_월급변경_${$('cDate').value}`, A: `일할계산_결근_${$('aMonth').value}` }[tab]) + '_' + stamp());
   function fail(t) { $('bigV').textContent = '-'; $('bigS').textContent = t; $('tbd').innerHTML = ''; $('msgs').innerHTML = ''; }
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab, S, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab, S, coName: $('coName').value, empName: $('empName').value, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s) { if (s.S) S = s.S; if (s.sd) $('sd').value = s.sd; if (s.weekH) $('weekH').value = s.weekH;
+    if (s) { if (s.S) S = s.S; if (s.sd) $('sd').value = s.sd; if (s.weekH) $('weekH').value = s.weekH; if (s.coName) $('coName').value = s.coName; if (s.empName) $('empName').value = s.empName;
       ['jm', 'am'].forEach(n => { const r = s[n] && document.querySelector(`input[name=${n}][value="${s[n]}"]`); if (r) r.checked = true; });
       if (s.tab) tab = s.tab; }
   } catch (_) {}
