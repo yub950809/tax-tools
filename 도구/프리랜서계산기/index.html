@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프리랜서 3.3% 급여 계산기</title>
+<meta name="description" content="프리랜서에게 돈을 줄 때는 3.3%(소득세 3% + 지방소득세 0.3%)를 떼고 줘야 해요. 주기로 한 금액이나 통장에 넣어 줄 금액 중 아는 쪽을 넣으면 나머지를 계산해 드려요. 여러 명을 한 번에 정리해서 엑셀로 받아 보세요.">
+<meta name="features" content="세전 금액을 알 때, 세후 금액을 알 때 둘 다 계산해 보세요|여러 명을 한 표에 적고 합계까지 한 번에|원천세 신고 기한(다음 달 10일)도 알려 드려요|정리한 표는 엑셀 파일로 내려받을 수 있어요">
+<meta name="tax-category" content="원천세">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 차분한 업무용 / IDEA 사업소득 지급명세 한 장 / PICTURE 합계 큰 숫자 + 사람별 표 / COLOUR 흰 바탕·먹색·원천세 초록 / LAYOUT 위 요약, 아래 입력표(좁은 화면은 사람별 카드) */
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#1b2422;--muted:#5f6b68;--line:#e0e5e3;--accent:#1f6b5c;--soft:#e5f1ed;--pink:#fdf0f3;--pink-line:#f2c6d1;--warn:#9a5b00;--warn-soft:#fff3dc;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--soft:#16302a;--pink:#2c1c21;--pink-line:#5a3440;--warn:#ffc76a;--warn-soft:#38290f}}
+:root[data-theme=dark]{--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--soft:#16302a;--pink:#2c1c21;--pink-line:#5a3440;--warn:#ffc76a;--warn-soft:#38290f}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.top a{color:var(--muted);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;margin:0;margin-right:auto}
+.mode{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.mode button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer;white-space:nowrap}
+.mode button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+</style>
+<header class="top"><div class="in">
+  <a href="/#wht">← 자료실</a>
+  <h1>프리랜서 3.3% 급여 계산기</h1>
+  <div class="mode" role="group" aria-label="어떤 금액을 알고 있나요">
+    <button type="button" id="mG" aria-pressed="true">세전 금액을 알 때</button>
+    <button type="button" id="mN" aria-pressed="false">세후 금액을 알 때</button>
+  </div>
+</div></header>
+
+<style>
+main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.sum{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.sum{grid-template-columns:1fr 1fr}.sum .big{grid-column:1/-1}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box .k{font-size:13px;color:var(--muted)}
+.box .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme=dark] .big{color:#0f1413}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#0f1413}}
+.big .k{color:inherit;opacity:.85}
+.big .v{font-size:clamp(28px,5vw,38px)}
+.when{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--warn-soft);border-radius:12px;padding:12px 16px}
+.when label{font-weight:500}
+.when input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);min-height:44px;font-size:16px}
+.when b{color:var(--warn)}
+</style>
+<main>
+  <section class="sum" aria-live="polite">
+    <div class="box big"><div class="k" id="bigK">통장에 넣어 줄 금액 합계 (차인지급액)</div><div class="v" id="sNet">0원</div></div>
+    <div class="box"><div class="k">총 지급액 (세전)</div><div class="v" id="sGross">0</div></div>
+    <div class="box"><div class="k">소득세 (3%)</div><div class="v" id="sTax">0</div></div>
+    <div class="box"><div class="k">지방소득세 (0.3%)</div><div class="v" id="sLocal">0</div></div>
+  </section>
+
+  <div class="when">
+    <label for="paid">돈을 준 달</label>
+    <input type="month" id="paid">
+    <span id="due"></span>
+  </div>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:18px;margin:0 0 4px}
+.card .hint{margin:0 0 12px;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-size:13px;color:var(--muted);font-weight:500;text-align:left;white-space:nowrap}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{width:100%;border:1px solid var(--pink-line);background:var(--pink);border-radius:8px;padding:8px;min-height:40px;font-size:16px}
+td input.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+td.out{font-weight:500}
+td.out.key{font-weight:700;color:var(--accent)}
+td .del{border:0;background:transparent;color:var(--muted);cursor:pointer;min-width:40px;min-height:40px;border-radius:8px;font-size:18px}
+td .del:hover{background:var(--bg)}
+tfoot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.diff{display:block;font-size:12px;color:var(--warn);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+:root[data-theme=dark] .btn.primary{color:#0f1413}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#0f1413}}
+.btn.ghost{margin-left:auto;color:var(--muted)}
+/* 좁은 화면: 사람마다 카드 */
+@media (max-width:760px){
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  tbody td{border:0;padding:0}
+  tbody td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+  tbody td.no{grid-column:1/-1;font-weight:700}
+  tbody td.no::before{display:none}
+  tbody td.wide{grid-column:1/-1}
+  tbody td.n{text-align:left}
+  tfoot tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding-top:10px}
+  tfoot td{border:0;padding:0;text-align:left}
+  tfoot td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:400}
+  tfoot td:empty{display:none}
+}
+</style>
+  <section class="card">
+    <h2>지급 명세</h2>
+    <p class="hint" id="hint">분홍색 칸만 적으면 나머지는 자동으로 계산돼요. 사람이 늘면 아래 <b>+ 사람 추가</b>를 눌러 주세요.</p>
+    <table>
+      <thead><tr>
+        <th>번호</th><th>사업소득자 이름</th><th>주민등록번호</th><th>소득 귀속연월</th><th>지급일자</th>
+        <th class="n" id="hIn">총 지급액</th><th class="n">소득세</th><th class="n">지방소득세</th><th class="n" id="hOut">차인지급액</th><th></th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+      <tfoot><tr>
+        <td data-l="인원" id="fCnt">계 0명</td><td></td><td></td><td></td><td></td>
+        <td class="n" data-l="총 지급액" id="fGross">0</td><td class="n" data-l="소득세" id="fTax">0</td><td class="n" data-l="지방소득세" id="fLocal">0</td><td class="n" data-l="차인지급액" id="fNet">0</td><td></td>
+      </tr></tfoot>
+    </table>
+    <div class="acts">
+      <button type="button" class="btn" id="add">+ 사람 추가</button>
+      <button type="button" class="btn primary" id="xlsx">엑셀로 내려받기</button>
+      <button type="button" class="btn ghost" id="clear">모두 지우기</button>
+    </div>
+  </section>
+
+<style>
+.note{color:var(--muted);font-size:13.5px;line-height:1.65}
+.note p{margin:0 0 6px}
+.note b{color:var(--ink)}
+</style>
+  <section class="note">
+    <p><b>계산 방법</b> · 소득세 = 총 지급액 × 3% (10원 미만 버림), 지방소득세 = 소득세 × 10% (10원 미만 버림), 차인지급액 = 총 지급액 − 소득세 − 지방소득세.</p>
+    <p><b>세후 금액을 알 때</b> · 총 지급액 = 세후 금액 ÷ 96.7% (10원 미만 버림)로 거꾸로 계산해요. 10원 단위로 버리는 과정 때문에 실제 차인지급액이 적은 금액과 몇십 원 다를 수 있어요. 그럴 땐 칸 아래에 차이를 표시해 드려요.</p>
+    <p><b>신고 기한</b> · 원천세는 돈을 준 달의 다음 달 10일까지 신고·납부해요. 예) 8월 30일에 줬다면 9월 10일까지. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
+    <p>주민등록번호는 이 화면과 내려받은 엑셀에만 들어가고, 어디로도 보내지 않아요. 입력값은 내 브라우저에만 임시로 남고, 주민등록번호는 저장하지 않아요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const won = n => Math.round(n).toLocaleString('ko-KR');
+  const num = s => +String(s).replace(/[^\d]/g, '') || 0;
+  const rd10 = x => Math.floor(x / 10 + 1e-9) * 10;          // 엑셀 ROUNDDOWN(x,-1), 양수
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // 엑셀 「사업소득_자료입력서식월별」과 같은 수식
+  const fromGross = g => { const tax = rd10(g * 0.03), local = rd10(tax * 0.1); return { gross: g, tax, local, net: g - tax - local }; };
+  const fromNet = n => { const r = fromGross(rd10(n / 0.967)); r.target = n; return r; };
+
+  const KEY = 'freelancer-33-v1';
+  let mode = 'G';
+  let rows = [];
+  const blank = () => ({ name: '', rrn: '', ym: $('paid').value || '', days: '', amt: 0 });
+
+  function calc(r) { return mode === 'G' ? fromGross(r.amt) : fromNet(r.amt); }
+
+  function render() {
+    $('hIn').textContent = mode === 'G' ? '총 지급액' : '차인지급액 (세후)';
+    $('hOut').textContent = mode === 'G' ? '차인지급액' : '총 지급액';
+    $('tb').innerHTML = rows.map((r, i) => `
+      <tr data-i="${i}">
+        <td class="no" data-l="번호">${i + 1}</td>
+        <td data-l="사업소득자 이름"><input data-k="name" value="${esc(r.name)}" placeholder="김세무" aria-label="${i + 1}번 이름"></td>
+        <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" placeholder="900101-1234567" inputmode="numeric" aria-label="${i + 1}번 주민등록번호"></td>
+        <td data-l="소득 귀속연월"><input data-k="ym" type="month" value="${esc(r.ym)}" aria-label="${i + 1}번 귀속연월"></td>
+        <td data-l="지급일자"><input data-k="days" value="${esc(r.days)}" placeholder="예) 1, 5, 10" aria-label="${i + 1}번 지급일자"></td>
+        <td class="n wide" data-l="${mode === 'G' ? '총 지급액' : '차인지급액 (세후)'}"><input class="money" data-k="amt" inputmode="numeric" value="${r.amt ? won(r.amt) : ''}" placeholder="0" aria-label="${i + 1}번 금액"></td>
+        <td class="n out" data-l="소득세" data-o="tax"></td>
+        <td class="n out" data-l="지방소득세" data-o="local"></td>
+        <td class="n out key" data-l="${mode === 'G' ? '차인지급액' : '총 지급액'}" data-o="res"></td>
+        <td><button type="button" class="del" aria-label="${i + 1}번 삭제" title="이 줄 삭제">✕</button></td>
+      </tr>`).join('');
+    update();
+  }
+
+  function update() {
+    let G = 0, T = 0, L = 0, N = 0, cnt = 0;
+    rows.forEach((r, i) => {
+      const c = calc(r), tr = $('tb').children[i];
+      if (r.amt) { G += c.gross; T += c.tax; L += c.local; N += c.net; }
+      if (r.name.trim() || r.amt) cnt++;
+      tr.querySelector('[data-o=tax]').textContent = r.amt ? won(c.tax) : '';
+      tr.querySelector('[data-o=local]').textContent = r.amt ? won(c.local) : '';
+      const res = tr.querySelector('[data-o=res]');
+      if (!r.amt) res.textContent = '';
+      else if (mode === 'G') res.textContent = won(c.net);
+      else {
+        const d = c.net - c.target;
+        res.innerHTML = won(c.gross) + (d ? `<span class="diff">실제 차인지급액 ${won(c.net)} (${d > 0 ? '+' : ''}${won(d)})</span>` : '');
+      }
+    });
+    $('sGross').textContent = won(G); $('sTax').textContent = won(T); $('sLocal').textContent = won(L); $('sNet').textContent = won(N) + '원';
+    $('fCnt').textContent = `계 ${cnt}명`; $('fGross').textContent = won(G); $('fTax').textContent = won(T); $('fLocal').textContent = won(L); $('fNet').textContent = won(N);
+    save();
+  }
+
+  $('tb').addEventListener('input', e => {
+    const el = e.target, tr = el.closest('tr'); if (!tr || !el.dataset.k) return;
+    const r = rows[+tr.dataset.i];
+    if (el.dataset.k === 'amt') {
+      const pos = el.value.length - el.selectionStart, v = num(el.value);
+      r.amt = v; el.value = v ? won(v) : '';
+      try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (_) {}
+    } else r[el.dataset.k] = el.value;
+    update();
+  });
+  $('tb').addEventListener('click', e => {
+    const b = e.target.closest('.del'); if (!b) return;
+    rows.splice(+b.closest('tr').dataset.i, 1);
+    if (!rows.length) rows.push(blank());
+    render();
+  });
+  $('add').onclick = () => { rows.push(blank()); render(); const ins = $('tb').lastElementChild.querySelector('input'); ins && ins.focus(); };
+  $('clear').onclick = () => { rows = [blank(), blank(), blank()]; render(); };
+  const setMode = m => {
+    mode = m; $('mG').setAttribute('aria-pressed', m === 'G'); $('mN').setAttribute('aria-pressed', m === 'N');
+    $('hint').innerHTML = m === 'G'
+      ? '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>주기로 한 금액(세전)</b>을 넣어 주세요.'
+      : '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>통장에 넣어 줄 금액(세후)</b>을 넣어 주세요.';
+    render();
+  };
+  $('mG').onclick = () => setMode('G'); $('mN').onclick = () => setMode('N');
+
+  function due() {
+    const v = $('paid').value; if (!v) { $('due').textContent = ''; return; }
+    const [y, m] = v.split('-').map(Number);
+    const d = new Date(y, m, 10);                 // 다음 달 10일
+    const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+    let txt = `신고·납부 기한: <b>${d.getFullYear()}년 ${d.getMonth() + 1}월 10일 (${wd})</b>`;
+    if (d.getDay() === 0 || d.getDay() === 6) txt += ' · 주말이라 다음 평일까지 가능해요';
+    $('due').innerHTML = txt;
+  }
+  $('paid').addEventListener('change', () => { rows.forEach(r => { if (!r.ym) r.ym = $('paid').value; }); due(); render(); });
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ mode, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, ym: r.ym, days: r.days, amt: r.amt })) })); } catch (_) {}
+  }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return false;
+      mode = s.mode || 'G'; if (s.paid) $('paid').value = s.paid;
+      rows = (s.rows || []).map(r => Object.assign({ rrn: '' }, r));
+      return rows.length > 0;
+    } catch (_) { return false; }
+  }
+
+  $('xlsx').onclick = () => {
+    const head = ['번호', '사업소득자이름', '주민등록번호', '소득귀속년월', '지급일자', '총 지급액', '소득세', '지방소득세', '차인지급액'];
+    const data = [head];
+    let G = 0, T = 0, L = 0, N = 0, cnt = 0;
+    rows.forEach((r, i) => {
+      if (!r.amt && !r.name.trim()) return;
+      const c = calc(r); cnt++;
+      G += c.gross; T += c.tax; L += c.local; N += c.net;
+      data.push([cnt, r.name, r.rrn, r.ym.replace('-', '.'), r.days, c.gross, c.tax, c.local, c.net]);
+    });
+    data.push(['계', cnt + '명', '', '', '', G, T, L, N]);
+    const fname = `사업소득_지급명세_${($('paid').value || '').replace('-', '') || '작성중'}`;
+    if (window.XLSX) {
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = [6, 14, 16, 12, 12, 14, 12, 12, 14].map(w => ({ wch: w }));
+      for (let r = 1; r < data.length; r++) for (let c = 5; c <= 8; c++) { const a = XLSX.utils.encode_cell({ r, c }); if (ws[a]) ws[a].z = '#,##0'; }
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '지급명세');
+      XLSX.writeFile(wb, fname + '.xlsx');
+    } else {
+      const csv = '﻿' + data.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = fname + '.csv'; a.click();
+    }
+  };
+
+  // 시작
+  const now = new Date();
+  $('paid').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  if (!load()) rows = [blank(), blank(), blank()];
+  due(); setMode(mode);
+}
+</script>
+</body>
+</html>
