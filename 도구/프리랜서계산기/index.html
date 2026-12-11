@@ -57,6 +57,7 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
 .when{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--warn-soft);border-radius:12px;padding:12px 16px}
 .when label{font-weight:500}
 .when small{font-weight:400;color:var(--muted)}
+.when .fld{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .when input{border:1px solid var(--pink-line);background:var(--pink)!important;border-radius:10px;padding:8px 10px;background:var(--panel);min-height:44px;font-size:16px}
 .when b{color:var(--warn)}
 #due{flex-basis:100%}
@@ -70,12 +71,12 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
   </section>
 
   <div class="when">
-    <label for="biz">거래처 (상호)</label>
-    <input id="biz" placeholder="예) 주식회사 덕수" autocomplete="organization" style="min-width:12em">
-    <label for="attr">귀속월 <small>(일한 달)</small></label>
-    <input type="month" id="attr">
-    <label for="paid">지급월 <small>(돈을 준 달)</small></label>
-    <input type="month" id="paid">
+    <span class="fld"><label for="biz">거래처 (상호)</label>
+    <input id="biz" placeholder="예) 주식회사 덕수" autocomplete="organization" style="min-width:12em"></span>
+    <span class="fld"><label for="attr">귀속월 <small>(일한 달)</small></label>
+    <input type="month" id="attr"></span>
+    <span class="fld"><label for="paid">지급월 <small>(돈을 준 달)</small></label>
+    <input type="month" id="paid"></span>
     <span id="due"></span>
   </div>
 
