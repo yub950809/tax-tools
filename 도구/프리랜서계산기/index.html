@@ -57,6 +57,9 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
 .when{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--warn-soft);border-radius:12px;padding:12px 16px}
 .when label{font-weight:500}
 .when small{font-weight:400;color:var(--muted)}
+.steps{margin:0;padding:14px 16px 14px 36px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;gap:4px;font-size:15px}
+.steps b{color:var(--accent)}
+.explain{flex-basis:100%;margin:0;padding-top:10px;border-top:1px dashed var(--pink-line);font-size:14.5px;line-height:1.6}
 .when .fld{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .when input{border:1px solid var(--pink-line);background:var(--pink)!important;border-radius:10px;padding:8px 10px;background:var(--panel);min-height:44px;font-size:16px}
 .when b{color:var(--warn)}
@@ -70,6 +73,12 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
     <div class="box"><div class="k">지방소득세 (0.3%)</div><div class="v" id="sLocal">0</div></div>
   </section>
 
+  <ol class="steps">
+    <li><b>분홍색 칸만 적어 주세요.</b> 흰 칸은 자동으로 계산돼요.</li>
+    <li>다 적었으면 아래 <b>엑셀로 저장하기</b>를 눌러요.</li>
+    <li>저장된 엑셀 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.</li>
+  </ol>
+
   <div class="when">
     <span class="fld"><label for="biz">거래처 (상호)</label>
     <input id="biz" placeholder="예) 주식회사 덕수" autocomplete="organization" style="min-width:12em"></span>
@@ -78,6 +87,8 @@ main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
     <span class="fld"><label for="paid">지급월 <small>(돈을 준 달)</small></label>
     <input type="month" id="paid"></span>
     <span id="due"></span>
+    <p class="explain"><b>귀속월</b>은 프리랜서가 <b>일을 한 달</b>, <b>지급월</b>은 실제로 <b>돈을 보낸 달</b>이에요. 보통은 같은 달이에요.<br>
+    예) 11월에 일하고 12월 5일에 돈을 보냈다면 → 귀속월 <b>11월</b>, 지급월 <b>12월</b>, 표의 지급일자에는 <b>5</b>를 적어요.</p>
   </div>
 
 <style>
@@ -89,6 +100,11 @@ th,td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 thead th{font-size:13px;color:var(--muted);font-weight:500;text-align:left;white-space:nowrap}
 th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td input{width:100%;border:1px solid var(--pink-line);background:var(--pink);border-radius:8px;padding:8px;min-height:40px;font-size:16px}
+td input[data-k=rrn]{min-width:10.5em}
+td input[data-k=days]{min-width:4em;max-width:5.5em}
+td input[data-k=ym]{max-width:10.5em;font-size:15px}
+td input.money{min-width:8.5em}
+@media (max-width:760px){td input[data-k=rrn],td input[data-k=days],td input.money{min-width:0;max-width:none}td input[data-k=ym]{max-width:none}}
 td input.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 td.out{font-weight:500}
 td.out.key{font-weight:700;color:var(--accent)}
@@ -102,6 +118,9 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 :root[data-theme=dark] .btn.primary{color:#0f1413}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#0f1413}}
 .btn.ghost{margin-left:auto;color:var(--muted)}
+.saved{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.done{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px}
+.done b{color:var(--accent)}
 /* 좁은 화면: 사람마다 카드 */
 @media (max-width:760px){
   thead{display:none}
@@ -120,7 +139,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 </style>
   <section class="card">
     <h2>지급 명세</h2>
-    <p class="hint" id="hint">분홍색 칸만 적으면 나머지는 자동으로 계산돼요. 사람이 늘면 아래 <b>+ 사람 추가</b>를 눌러 주세요.</p>
+    <p class="hint" id="hint"></p>
     <table>
       <thead><tr>
         <th>번호</th><th>사업소득자 이름</th><th>주민등록번호</th><th>소득 귀속연월</th><th>지급일자</th>
@@ -134,9 +153,11 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     </table>
     <div class="acts">
       <button type="button" class="btn" id="add">+ 사람 추가</button>
-      <button type="button" class="btn primary" id="xlsx">엑셀로 내려받기</button>
+      <button type="button" class="btn primary" id="xlsx">엑셀로 저장하기</button>
       <button type="button" class="btn ghost" id="clear">모두 지우기</button>
     </div>
+    <p class="saved" id="saved" role="status">적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요.</p>
+    <div class="done hide" id="done" role="status"></div>
   </section>
 
 <style>
@@ -149,11 +170,11 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     <p><b>세후 금액을 알 때</b> · 총 지급액 = 세후 금액 ÷ 96.7% (10원 미만 버림)로 거꾸로 계산해요. 10원 단위로 버리는 과정 때문에 실제 차인지급액이 적은 금액과 몇십 원 다를 수 있어요. 그럴 땐 칸 아래에 차이를 표시해 드려요.</p>
     <p><b>귀속월과 지급월</b> · 귀속월은 일을 한 달, 지급월은 실제로 돈을 준 달이에요. 예) 11월에 한 일의 대가를 12월 5일에 줬다면 귀속월 11월, 지급월 12월이에요.</p>
     <p><b>신고 기한</b> · 원천세는 돈을 준 달(지급월)의 다음 달 10일까지 신고·납부해요. 예) 8월 30일에 줬다면 9월 10일까지. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
-    <p>주민등록번호는 이 화면과 내려받은 엑셀에만 들어가고, 어디로도 보내지 않아요. 입력값은 내 브라우저에만 임시로 남고, 주민등록번호는 저장하지 않아요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
+    <p>적은 내용(주민등록번호 포함)은 이 컴퓨터의 브라우저에만 임시로 저장되고 어디로도 보내지 않아요. 여러 사람이 함께 쓰는 컴퓨터라면 엑셀로 저장한 뒤 <b>모두 지우기</b>를 눌러 주세요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
   </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="exceljs.min.js" defer></script>
 <script>
 {
   const $ = id => document.getElementById(id);
@@ -182,7 +203,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
         <td data-l="사업소득자 이름"><input data-k="name" value="${esc(r.name)}" placeholder="이름" aria-label="${i + 1}번 이름"></td>
         <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" placeholder="숫자 13자리" inputmode="numeric" maxlength="14" aria-label="${i + 1}번 주민등록번호"></td>
         <td data-l="소득 귀속연월"><input data-k="ym" type="month" value="${esc(r.ym)}" aria-label="${i + 1}번 귀속연월"></td>
-        <td data-l="지급일자"><input data-k="days" value="${esc(r.days)}" placeholder="예) 1, 5, 10" aria-label="${i + 1}번 지급일자"></td>
+        <td data-l="지급일자"><input data-k="days" value="${esc(r.days)}" placeholder="예) 5" aria-label="${i + 1}번 지급일자"></td>
         <td class="n wide" data-l="${mode === 'G' ? '총 지급액' : '차인지급액 (세후)'}"><input class="money" data-k="amt" inputmode="numeric" value="${r.amt ? won(r.amt) : ''}" placeholder="0" aria-label="${i + 1}번 금액"></td>
         <td class="n out" data-l="소득세" data-o="tax"></td>
         <td class="n out" data-l="지방소득세" data-o="local"></td>
@@ -193,10 +214,10 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   }
 
   function update() {
-    let G = 0, T = 0, L = 0, N = 0, cnt = 0;
+    let G = 0, T = 0, L = 0, N = 0, A = 0, cnt = 0;
     rows.forEach((r, i) => {
       const c = calc(r), tr = $('tb').children[i];
-      if (r.amt) { G += c.gross; T += c.tax; L += c.local; N += c.net; }
+      if (r.amt) { G += c.gross; T += c.tax; L += c.local; N += c.net; A += r.amt; }
       if (r.name.trim() || r.amt) cnt++;
       tr.querySelector('[data-o=tax]').textContent = r.amt ? won(c.tax) : '';
       tr.querySelector('[data-o=local]').textContent = r.amt ? won(c.local) : '';
@@ -210,7 +231,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     });
     $('sGross').textContent = won(G); $('sTax').textContent = won(T); $('sLocal').textContent = won(L); $('sNet').textContent = won(N) + '원';
     // 합계 줄은 위 표의 열 순서를 따름 (세후 모드: 입력=차인지급액, 결과=총 지급액)
-    const fIn = mode === 'G' ? G : N, fOut = mode === 'G' ? N : G;
+    const fIn = mode === 'G' ? G : A, fOut = mode === 'G' ? N : G;
     $('fCnt').textContent = `계 ${cnt}명`; $('fGross').textContent = won(fIn); $('fTax').textContent = won(T); $('fLocal').textContent = won(L); $('fNet').textContent = won(fOut);
     $('fGross').dataset.l = mode === 'G' ? '총 지급액' : '차인지급액'; $('fNet').dataset.l = mode === 'G' ? '차인지급액' : '총 지급액';
     save();
@@ -245,8 +266,8 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   const setMode = m => {
     mode = m; $('mG').setAttribute('aria-pressed', m === 'G'); $('mN').setAttribute('aria-pressed', m === 'N');
     $('hint').innerHTML = m === 'G'
-      ? '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>주기로 한 금액(세전)</b>을 넣어 주세요.'
-      : '분홍색 칸만 적으면 나머지는 자동으로 계산돼요. <b>프리랜서에게 지급할 금액(세후)</b>을 넣어 주세요.';
+      ? '금액 칸에는 <b>주기로 한 금액(세전)</b>을 넣어 주세요. 지급일자는 돈을 보낸 <b>날짜(일)</b>만 적으면 돼요. 사람이 늘면 <b>+ 사람 추가</b>를 눌러 주세요.'
+      : '금액 칸에는 <b>프리랜서에게 지급할 금액(세후)</b>을 넣어 주세요. 지급일자는 돈을 보낸 <b>날짜(일)</b>만 적으면 돼요. 사람이 늘면 <b>+ 사람 추가</b>를 눌러 주세요.';
     render();
   };
   $('mG').onclick = () => setMode('G'); $('mN').onclick = () => setMode('N');
@@ -273,43 +294,119 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   $('paid').addEventListener('change', () => { due(); save(); });
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ mode, biz: $('biz').value, attr: $('attr').value, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, ym: r.ym, days: r.days, amt: r.amt })) })); } catch (_) {}
+    const t = new Date(); $('saved').textContent = `적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요 · 마지막 저장 ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
+    try { localStorage.setItem(KEY, JSON.stringify({ mode, biz: $('biz').value, attr: $('attr').value, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, rrn: r.rrn, ym: r.ym, days: r.days, amt: r.amt })) })); } catch (_) {}
   }
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return false;
       mode = s.mode || 'G'; if (s.paid) $('paid').value = s.paid; if (s.biz) $('biz').value = s.biz; if (s.attr) $('attr').value = s.attr;
-      rows = (s.rows || []).map(r => Object.assign({ rrn: '' }, r));
+      rows = (s.rows || []).map(r => Object.assign({ name: '', rrn: '', ym: '', days: '', amt: 0 }, r));
       return rows.length > 0;
     } catch (_) { return false; }
   }
 
-  $('xlsx').onclick = () => {
-    const head = ['번호', '사업소득자이름', '주민등록번호', '소득귀속년월', '지급일자', '총 지급액', '소득세', '지방소득세', '차인지급액'];
-    const biz = $('biz').value.trim(), pm = $('paid').value;
-    const am = $('attr').value, kor = v => v ? `${v.split('-')[0]}년 ${+v.split('-')[1]}월` : '';
-    const data = [['거래처(상호)', biz], ['귀속월', kor(am)], ['지급월', kor(pm)], [], head];
-    let G = 0, T = 0, L = 0, N = 0, cnt = 0;
-    rows.forEach((r, i) => {
-      if (!r.amt && !r.name.trim()) return;
-      const c = calc(r); cnt++;
-      G += c.gross; T += c.tax; L += c.local; N += c.net;
-      data.push([cnt, r.name, r.rrn, r.ym.replace('-', '.'), r.days, c.gross, c.tax, c.local, c.net]);
-    });
-    data.push(['계', cnt + '명', '', '', '', G, T, L, N]);
+  // ── 엑셀 저장: 원본 서식처럼 분홍 칸만 입력, 흰 칸은 수식, 시트 보호 ──
+  const toDate = v => { if (!v) return null; const [y, m] = v.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 1)); };
+  const ymDot = v => v ? v.replace('-', '.') : '';
+  async function saveXlsx() {
+    const biz = $('biz').value.trim(), am = $('attr').value, pm = $('paid').value;
+    const used = rows.filter(r => r.amt || r.name.trim() || r.rrn.trim());
     const safe = biz.replace(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ .\-]/g, '').replace(/\s+/g, ' ').trim();
-    const fname = ['사업소득_지급명세', safe, (pm || '').replace('-', '') || '작성중'].filter(Boolean).join('_');
-    if (window.XLSX) {
-      const ws = XLSX.utils.aoa_to_sheet(data);
-      ws['!cols'] = [6, 14, 16, 12, 12, 14, 12, 12, 14].map(w => ({ wch: w }));
-      for (let r = 5; r < data.length; r++) for (let c = 5; c <= 8; c++) { const a = XLSX.utils.encode_cell({ r, c }); if (ws[a]) ws[a].z = '#,##0'; }
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '지급명세');
-      XLSX.writeFile(wb, fname + '.xlsx');
-    } else {
-      const csv = '﻿' + data.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = fname + '.csv'; a.click();
+    const fname = ['사업소득_지급명세', safe, (pm || '').replace('-', '') || '작성중'].filter(Boolean).join('_') + '.xlsx';
+    if (!window.ExcelJS) { alertBox('엑셀 기능을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
+
+    const PINK = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFCE4EC' } };
+    const HEAD = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5F1ED' } };
+    const thin = { style: 'thin', color: { argb: 'FFBFC7C4' } };
+    const box = { top: thin, left: thin, bottom: thin, right: thin };
+    const F = { name: '맑은 고딕', size: 10 };
+    const MONTH = 'yyyy"년" m"월"', WON = '#,##0', WON0 = '#,##0;-#,##0;""';   // WON0: 0은 빈칸처럼
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('지급명세', { views: [{ state: 'frozen', ySplit: 7 }] });
+    ws.columns = [6, 15, 17, 18, 11, 15, 13, 12, 15, 2].map(w => ({ width: w }));
+    const input = c => { c.fill = PINK; c.protection = { locked: false }; c.border = box; c.font = F; };
+    const label = c => { c.font = Object.assign({}, F, { bold: true }); c.alignment = { vertical: 'middle' }; };
+
+    ws.mergeCells('A1:I1');
+    Object.assign(ws.getCell('A1'), { value: '사업소득 지급명세 (프리랜서 3.3%)' });
+    ws.getCell('A1').font = { name: '맑은 고딕', size: 14, bold: true };
+    ws.getRow(1).height = 24;
+
+    // 2~3행: 거래처 · 신고기한 / 귀속월 · 지급월
+    ws.getCell('B2').value = '거래처(상호)'; label(ws.getCell('B2'));
+    ws.mergeCells('C2:E2'); ws.getCell('C2').value = biz; input(ws.getCell('C2'));
+    ws.getCell('G2').value = '신고·납부 기한'; label(ws.getCell('G2'));
+    const dueD = pm ? (([y, m]) => new Date(Date.UTC(y, m, 10)))(pm.split('-').map(Number)) : null;
+    ws.mergeCells('H2:I2');
+    ws.getCell('H2').value = { formula: 'IF(E3="","",DATE(YEAR(E3),MONTH(E3)+1,10))', result: dueD || '' };
+    ws.getCell('H2').numFmt = 'yyyy"년" m"월" d"일"'; ws.getCell('H2').font = Object.assign({}, F, { bold: true, color: { argb: 'FF9A5B00' } });
+    ws.getCell('B3').value = '귀속월 (일한 달)'; label(ws.getCell('B3'));
+    ws.getCell('C3').value = toDate(am); ws.getCell('C3').numFmt = MONTH; input(ws.getCell('C3'));
+    ws.getCell('D3').value = '지급월 (돈 보낸 달)'; label(ws.getCell('D3'));
+    ws.getCell('E3').value = toDate(pm); ws.getCell('E3').numFmt = MONTH; input(ws.getCell('E3'));
+
+    // 4~5행: 안내
+    ws.mergeCells('A4:I4');
+    ws.getCell('A4').value = '분홍색 칸만 적어 주세요. 흰 칸은 자동으로 계산돼요. 원천세 신고·납부는 지급월의 다음 달 10일까지예요.';
+    ws.mergeCells('A5:I5');
+    ws.getCell('A5').value = '귀속월 = 프리랜서가 일을 한 달 / 지급월 = 실제로 돈을 보낸 달 / 지급일자 = 돈을 보낸 날짜(일). 예) 11월에 일하고 12월 5일에 보냈다면 귀속 2026.11, 지급월 12월, 지급일자 5';
+    ['A4', 'A5'].forEach(a => { ws.getCell(a).font = Object.assign({}, F, { color: { argb: 'FF5F6B68' } }); ws.getCell(a).alignment = { wrapText: true, vertical: 'top' }; });
+    ws.getRow(5).height = 28;
+
+    // 7행: 머리글
+    const G = mode === 'G';
+    const head = ['번호', '사업소득자이름', '주민등록번호', '소득귀속년월', '지급일자', G ? '총 지급액' : '차인지급액(세후)', '소득세', '지방소득세', G ? '차인지급액' : '총 지급액'];
+    const hr = ws.getRow(7);
+    head.forEach((h, i) => { const c = hr.getCell(i + 1); c.value = h; c.fill = HEAD; c.border = box; c.font = Object.assign({}, F, { bold: true }); c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; });
+    hr.height = 22;
+
+    // 8행~: 사람별 (적은 사람 + 빈 줄 여유, 최소 15줄)
+    const n = Math.max(used.length + 5, 15), first = 8, last = first + n - 1;
+    for (let k = 0; k < n; k++) {
+      const r = used[k], row = ws.getRow(first + k), i = first + k;
+      row.getCell(1).value = k + 1; row.getCell(1).alignment = { horizontal: 'center' }; row.getCell(1).border = box; row.getCell(1).font = F;
+      const vals = r ? [r.name, r.rrn, ymDot(r.ym), r.days, r.amt || null] : ['', '', ymDot(am), '', null];
+      vals.forEach((v, j) => { const c = row.getCell(j + 2); c.value = v === '' ? null : v; input(c); if (j <= 3) c.numFmt = '@'; });
+      row.getCell(6).numFmt = WON;
+      const c = r && r.amt ? calc(r) : { gross: 0, tax: 0, local: 0, net: 0 };
+      let fx;
+      if (G) fx = [`ROUNDDOWN(F${i}*3%,-1)`, `ROUNDDOWN(G${i}*10%,-1)`, `F${i}-G${i}-H${i}`], fx.res = [c.tax, c.local, c.net];
+      else   fx = [`ROUNDDOWN(I${i}*3%,-1)`, `ROUNDDOWN(G${i}*10%,-1)`, `ROUNDDOWN(F${i}/96.7%,-1)`], fx.res = [c.tax, c.local, c.gross];
+      fx.forEach((f, j) => { const cc = row.getCell(7 + j); cc.value = { formula: f, result: fx.res[j] }; cc.numFmt = WON0; cc.border = box; cc.font = F; });
     }
-  };
+
+    // 합계
+    const tr = ws.getRow(last + 2);
+    tr.getCell(1).value = '계';
+    tr.getCell(2).value = { formula: `COUNTA(B${first}:B${last})`, result: used.filter(r => r.name.trim()).length };
+    tr.getCell(2).numFmt = '0"명"';
+    const tot = { G: 0, T: 0, L: 0, N: 0, A: 0 };
+    used.forEach(r => { if (!r.amt) return; const c = calc(r); tot.G += c.gross; tot.T += c.tax; tot.L += c.local; tot.N += c.net; tot.A += r.amt; });
+    const sums = G ? [tot.G, tot.T, tot.L, tot.N] : [tot.A, tot.T, tot.L, tot.G];
+    ['F', 'G', 'H', 'I'].forEach((col, j) => { const c = tr.getCell(6 + j); c.value = { formula: `SUM(${col}${first}:${col}${last})`, result: sums[j] }; c.numFmt = WON; });
+    for (let j = 1; j <= 9; j++) { const c = tr.getCell(j); c.font = Object.assign({}, F, { bold: true }); c.border = { top: { style: 'thin' }, bottom: { style: 'double' } }; }
+    if (!G) {
+      const nr = ws.getRow(last + 3); nr.getCell(1).value = '※ 세후 금액으로 거꾸로 계산하면 10원 미만 버림 때문에 실제 차인지급액이 몇십 원 다를 수 있어요.';
+      nr.getCell(1).font = Object.assign({}, F, { color: { argb: 'FF5F6B68' } });
+    }
+
+    // 분홍 칸만 입력 가능 (암호 없음: 담당자가 '시트 보호 해제'로 풀 수 있음)
+    await ws.protect('', { selectLockedCells: true, selectUnlockedCells: true, formatColumns: true, formatRows: true });
+    ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
+
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const d = $('done');
+    d.innerHTML = `저장했어요: <b>${esc(fname)}</b><br>보통 <b>다운로드</b> 폴더에 있어요. 이 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.`;
+    d.classList.remove('hide');
+  }
+  function alertBox(msg) { const d = $('done'); d.textContent = msg; d.classList.remove('hide'); }
+  $('xlsx').onclick = () => { saveXlsx().catch(e => alertBox('엑셀 저장 중 문제가 생겼어요: ' + e.message)); };
 
   // 시작
   const now = new Date();
