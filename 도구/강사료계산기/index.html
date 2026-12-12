@@ -224,7 +224,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   <section class="note">
     <p><b>계산 방법</b> · 강사료의 60%를 필요경비로 빼고, 남은 40%(소득금액)에 소득세 20%를 매겨요. 그래서 소득세는 강사료의 8%, 지방소득세는 소득세의 10%(0.8%)예요. 세금은 10원 미만을 버려요.</p>
     <p><b>세금이 없는 경우</b> · 한 번(1건)에 준 강사료가 125,000원 이하면 소득금액이 5만원 이하라서 세금을 떼지 않아요(소득세법 제84조). 그래도 신고 자료에는 들어가요.</p>
-    <p><b>내야 하는 서류</b> · 강연·강의·자문·심사 대가는 <b>간이지급명세서를 매월</b>(지급한 달의 다음 달 말일까지) 내요. 늦으면 지급액의 0.25% 가산세가 있어요. 작가의 원고료·인세는 간이지급명세서 대상이 아니고, 다음 해 2월 말일까지 지급명세서를 한 번에 내요.</p>
+    <p><b>내야 하는 서류</b> · 강연·강의·자문·심사 대가는 <b>간이지급명세서를 매월</b>(지급한 달의 다음 달 말일까지) 내요. 늦으면 지급액의 0.25% 가산세가 있어요.</p>
     <p><b>신고 기한</b> · 뗀 세금은 돈을 준 달의 다음 달 10일까지 원천세 신고·납부해요. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
     <p>적은 내용(주민등록번호 포함)은 이 컴퓨터의 브라우저에만 임시로 저장되고 어디로도 보내지 않아요. 여러 사람이 함께 쓰는 컴퓨터라면 저장한 뒤 <b>모두 지우기</b>를 눌러 주세요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
   </section>
@@ -234,7 +234,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 (() => {
   const $ = id => document.getElementById(id);
   const KEY = 'lecture-fee-v1';
-  const KINDS = ['강연·강의', '자문·심사 등', '원고료·인세 (작가)'];
+  const KINDS = ['강연·강의', '자문·심사 등'];
   const won = n => Math.round(n).toLocaleString('ko-KR');
   const num = s => { const v = parseInt(String(s || '').replace(/[^0-9]/g, ''), 10); return isNaN(v) ? 0 : v; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -270,7 +270,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
       const r = rows[+tr.dataset.i], c = calc(r.amt);
       const set = (k, v) => tr.querySelector(`[data-o=${k}]`).innerHTML = v;
       set('tax', r.amt ? won(c.tax) : ''); set('local', r.amt ? won(c.local) : ''); set('net', r.amt ? won(c.net) : '');
-      const paper = r.kind === KINDS[2] ? '지급명세서 (다음 해 2월 말 한 번)' : '간이지급명세서 (매월)';
+      const paper = '간이지급명세서 (매월)';
       set('memo', used(r) ? (c.free ? '<span class="free">12.5만원 이하라 세금 없음</span><br>' : '') + paper : '');
       if (r.amt) { g += r.amt; t += c.tax; l += c.local; n += c.net; cnt++; }
     });
@@ -282,13 +282,12 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     const v = $('paid').value; if (!v) return null;
     const d = new Date(v + 'T00:00:00'), y = d.getFullYear(), m = d.getMonth();
     const f = x => `${x.getFullYear()}년 ${x.getMonth() + 1}월 ${x.getDate()}일`;
-    const simple = rows.some(r => used(r) && r.kind !== KINDS[2]), yearly = rows.some(r => used(r) && r.kind === KINDS[2]);
-    return { tax: f(new Date(y, m + 1, 10)), simple: simple ? f(new Date(y, m + 2, 0)) : '', yearly: yearly ? `${y + 1}년 2월 말일` : '' };
+    return { tax: f(new Date(y, m + 1, 10)), simple: f(new Date(y, m + 2, 0)) };
   }
   function due() {
     const i = dueInfo();
     $('due').innerHTML = !i ? '돈 준 날을 넣으면 <b>신고 기한</b>을 알려 드려요.' :
-      `원천세 신고·납부 <b>${i.tax}</b>까지` + (i.simple ? ` · 간이지급명세서 <b>${i.simple}</b>까지` : '') + (i.yearly ? ` · 원고료 지급명세서 <b>${i.yearly}</b>까지` : '');
+      `원천세 신고·납부 <b>${i.tax}</b>까지` + (i.simple ? ` · 간이지급명세서 <b>${i.simple}</b>까지` : '');
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ rows, biz: $('biz').value, paid: $('paid').value, signer: $('cSigner').value, cdate: $('cDate').value })); } catch (e) {} }
   function load() {
@@ -319,13 +318,13 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     const list = rows.filter(r => r.amt), i = dueInfo();
     let g = 0, t = 0, l = 0, n = 0;
     const body = list.map((r, k) => { const c = calc(r.amt); g += r.amt; t += c.tax; l += c.local; n += c.net;
-      return [k + 1, r.name, r.rrn, r.kind, r.amt, c.tax, c.local, c.net, (c.free ? '세금 없음(12.5만원 이하) · ' : '') + (r.kind === KINDS[2] ? '연 1회 지급명세서' : '간이지급명세서(매월)')]; });
+      return [k + 1, r.name, r.rrn, r.kind, r.amt, c.tax, c.local, c.net, (c.free ? '세금 없음(12.5만원 이하) · ' : '') + '간이지급명세서(매월)']; });
     body.push(['합계', `${list.length}건`, '', '', g, t, l, n, '']);
     return {
       title: '강사료 지급 명세 (기타소득 8.8%)',
       subtitle: '이 파일은 강사료 지급 계산기로 만들었어요. 참고용 계산이니 신고 전 다시 확인해 주세요.',
       meta: [['사업장명', $('biz').value.trim() || '-'], ['돈 준 날 (지급일)', $('paid').value || '-'],
-             ['원천세 신고·납부 기한', i ? i.tax + '까지' : '-'], ['간이지급명세서 제출 기한', i && i.simple ? i.simple + '까지' : '-']],
+             ['원천세 신고·납부 기한', i ? i.tax + '까지' : '-'], ['간이지급명세서 제출 기한', i ? i.simple + '까지' : '-']],
       tables: [{ heading: '지급 명세', head: ['번호', '강사 이름', '주민등록번호', '무슨 일', '강사료(세전)', '소득세', '지방소득세', '보낼 금액', '메모'], rows: body, bold: [body.length - 1] }],
       notes: ['소득세 = 강사료 × 8% (필요경비 60%를 뺀 소득금액의 20%), 지방소득세 = 소득세 × 10%. 10원 미만은 버려요.',
               '한 번에 125,000원 이하면 세금을 떼지 않아요(소득세법 제84조, 과세최저한).',
