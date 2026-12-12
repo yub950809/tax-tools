@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강사료 지급 계산기 (기타소득 8.8%)</title>
+<meta name="description" content="외부 강사를 한두 번 불러 강의를 듣고 강사료를 줄 때는 8.8%(소득세 8% + 지방소득세 0.8%)를 떼고 줘야 해요. 강사와 강사료만 적으면 뗄 세금과 강사에게 보낼 돈, 신고 기한을 알려 드려요.">
+<meta name="features" content="한 번에 125,000원 이하면 세금이 없다는 것도 자동으로 따져요|원천세 신고(다음 달 10일)·간이지급명세서(다음 달 말일) 기한을 알려 드려요|여러 강사를 한 표에 적고 합계까지 한 번에|정리한 표는 엑셀이나 PDF로 저장할 수 있어요|매월·정기적으로 오는 강사는 세무사와 꼭 상의하세요">
+<meta name="tax-category" content="원천세">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE 차분한 업무용 / IDEA 사업소득 지급명세 한 장 / PICTURE 합계 큰 숫자 + 사람별 표 / COLOUR 흰 바탕·먹색·원천세 초록 / LAYOUT 위 요약, 아래 입력표(좁은 화면은 사람별 카드) */
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#1b2422;--muted:#5f6b68;--line:#e0e5e3;--accent:#1f6b5c;--soft:#e5f1ed;--pink:#fdf0f3;--pink-line:#f2c6d1;--warn:#9a5b00;--warn-soft:#fff3dc;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--soft:#16302a;--pink:#2c1c21;--pink-line:#5a3440;--warn:#ffc76a;--warn-soft:#38290f}}
+:root[data-theme=dark]{--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--soft:#16302a;--pink:#2c1c21;--pink-line:#5a3440;--warn:#ffc76a;--warn-soft:#38290f}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.top a{color:var(--muted);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;margin:0;margin-right:auto}
+.mode{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.mode button{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer;white-space:nowrap}
+.mode button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+</style>
+<header class="top"><div class="in">
+  <a href="/#wht">← 자료실</a>
+  <h1>강사료 지급 계산기 <small style="font-weight:400;color:var(--muted);font-size:14px">기타소득 8.8%</small></h1>
+</div></header>
+<style>
+main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.sum{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.sum{grid-template-columns:1fr 1fr}.sum .big{grid-column:1/-1}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box .k{font-size:13px;color:var(--muted)}
+.box .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme=dark] .big{color:#0f1413}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#0f1413}}
+.big .k{color:inherit;opacity:.85}
+.big .v{font-size:clamp(28px,5vw,38px)}
+.when{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--warn-soft);border-radius:12px;padding:12px 16px}
+.when label{font-weight:500}
+.when small{font-weight:400;color:var(--muted)}
+.steps{margin:0;padding:14px 16px 14px 36px;background:var(--panel);border:1px solid var(--line);border-radius:12px;display:grid;gap:4px;font-size:15px}
+.steps b{color:var(--accent)}
+.explain{flex-basis:100%;margin:0;padding-top:10px;border-top:1px dashed var(--pink-line);font-size:14.5px;line-height:1.6}
+.when .fld{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.when input{border:1px solid var(--pink-line);background:var(--pink)!important;border-radius:10px;padding:8px 10px;background:var(--panel);min-height:44px;font-size:16px}
+.when b{color:var(--warn)}
+#due{flex-basis:100%}
+</style>
+<style>
+.caution{background:var(--warn-soft);border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.6}
+.caution b{color:var(--warn)}
+td select{width:100%;min-width:11em;border:1px solid var(--pink-line);background:var(--pink);border-radius:8px;padding:8px;min-height:40px;font-size:15px}
+td.memo{font-size:12.5px;color:var(--muted);line-height:1.35;min-width:8em}
+td.memo .free{color:var(--accent);font-weight:500}
+</style>
+<main>
+  <section class="sum" aria-live="polite">
+    <div class="box big"><div class="k">강사에게 보낼 금액 합계</div><div class="v" id="sNet">0원</div></div>
+    <div class="box"><div class="k">강사료 합계 (세전)</div><div class="v" id="sGross">0</div></div>
+    <div class="box"><div class="k">소득세 (8%)</div><div class="v" id="sTax">0</div></div>
+    <div class="box"><div class="k">지방소득세 (0.8%)</div><div class="v" id="sLocal">0</div></div>
+  </section>
+
+  <ol class="steps">
+    <li><b>분홍색 칸만 적어 주세요.</b> 흰 칸은 자동으로 계산돼요.</li>
+    <li>다 적었으면 아래 <b>엑셀로 저장하기</b>나 <b>PDF로 저장하기</b>를 눌러요.</li>
+    <li>저장된 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.</li>
+  </ol>
+
+  <div class="when">
+    <span class="fld"><label for="biz">사업장명</label>
+    <input id="biz" placeholder="예) 주식회사 덕수" autocomplete="organization" style="min-width:12em"></span>
+    <span class="fld"><label for="paid">돈 준 날 <small>(지급일)</small></label>
+    <input type="date" id="paid"></span>
+    <span id="due"></span>
+  </div>
+
+  <p class="caution"><b>꼭 확인하세요</b> · 이 계산기는 <b>한두 번, 일시적으로</b> 강의한 강사용이에요. 매월·정기적으로 오는 강사라면 기타소득이 아니라 사업소득(3.3%)이나 근로소득일 수 있으니 <b>세무사와 꼭 상의해 주세요.</b></p>
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:18px;margin:0 0 4px}
+.card .hint{margin:0 0 12px;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-size:13px;color:var(--muted);font-weight:500;text-align:left;white-space:nowrap;vertical-align:bottom}
+thead th .sub{display:block;font-size:11.5px;font-weight:400;white-space:normal;line-height:1.3}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{width:100%;border:1px solid var(--pink-line);background:var(--pink);border-radius:8px;padding:8px;min-height:40px;font-size:16px}
+td input[data-k=rrn]{min-width:10.5em}
+td input[data-k=days]{min-width:4em;max-width:5.5em}
+td input[data-k=ym]{max-width:10.5em;font-size:15px}
+td input.money{min-width:8.5em}
+@media (max-width:760px){td input[data-k=rrn],td input[data-k=days],td input.money{min-width:0;max-width:none}td input[data-k=ym]{max-width:none}}
+td input.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+td.out{font-weight:500}
+td.out.key{font-weight:700;color:var(--accent)}
+td .del{border:0;background:transparent;color:var(--muted);cursor:pointer;min-width:40px;min-height:40px;border-radius:8px;font-size:18px}
+td .del:hover{background:var(--bg)}
+tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+.diff{display:block;font-size:12px;color:var(--warn);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+:root[data-theme=dark] .btn.primary{color:#0f1413}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{color:#0f1413}}
+.btn.ghost{margin-left:auto;color:var(--muted)}
+.saved{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.done{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px 16px;font-size:15px}
+.done b{color:var(--accent)}
+/* 좁은 화면: 사람마다 카드 */
+@media (max-width:760px){
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  tbody td{border:0;padding:0}
+  tbody td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+  tbody td.no{grid-column:1/-1;font-weight:700}
+  tbody td.no::before{display:none}
+  tbody td.wide{grid-column:1/-1}
+  tbody td.n{text-align:left}
+  tfoot tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding-top:10px}
+  tfoot td{border:0;padding:0;text-align:left}
+  tfoot td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:400}
+  tfoot td:empty{display:none}
+}
+</style>
+  <section class="card">
+    <h2>강사료 지급 명세</h2>
+    <p class="hint">강의 한 번(1건)마다 한 줄씩 적어 주세요. 같은 강사가 다른 날 또 강의했다면 줄을 하나 더 만들어요.</p>
+    <table>
+      <thead><tr>
+        <th>번호</th><th>강사 이름</th><th>주민등록번호</th><th>무슨 일의 대가인가요?</th>
+        <th class="n">강사료 <span class="sub">(세전)</span></th><th class="n">소득세</th><th class="n">지방소득세</th><th class="n">보낼 금액</th><th>메모</th><th></th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+      <tfoot><tr>
+        <td data-l="인원" id="fCnt">계 0건</td><td></td><td></td><td></td>
+        <td class="n" data-l="강사료" id="fGross">0</td><td class="n" data-l="소득세" id="fTax">0</td><td class="n" data-l="지방소득세" id="fLocal">0</td><td class="n" data-l="보낼 금액" id="fNet">0</td><td></td><td></td>
+      </tr></tfoot>
+    </table>
+    <div class="acts">
+      <button type="button" class="btn" id="add">+ 줄 추가</button>
+      <button type="button" class="btn primary" id="xlsxBtn">엑셀로 저장하기</button>
+      <button type="button" class="btn" id="pdfBtn">PDF로 저장하기</button>
+      <button type="button" class="btn ghost" id="clear">모두 지우기</button>
+    </div>
+    <p class="saved" id="saved" role="status">적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요.</p>
+    <div class="done hide" id="done" role="status"></div>
+  </section>
+<style>
+.note{color:var(--muted);font-size:13.5px;line-height:1.65}
+.note p{margin:0 0 6px}
+.note b{color:var(--ink)}
+</style>
+  <section class="note">
+    <p><b>계산 방법</b> · 강사료의 60%를 필요경비로 빼고, 남은 40%(소득금액)에 소득세 20%를 매겨요. 그래서 소득세는 강사료의 8%, 지방소득세는 소득세의 10%(0.8%)예요. 세금은 10원 미만을 버려요.</p>
+    <p><b>세금이 없는 경우</b> · 한 번(1건)에 준 강사료가 125,000원 이하면 소득금액이 5만원 이하라서 세금을 떼지 않아요(소득세법 제84조). 그래도 신고 자료에는 들어가요.</p>
+    <p><b>내야 하는 서류</b> · 강연·강의·자문·심사 대가는 <b>간이지급명세서를 매월</b>(지급한 달의 다음 달 말일까지) 내요. 늦으면 지급액의 0.25% 가산세가 있어요. 작가의 원고료·인세는 간이지급명세서 대상이 아니고, 다음 해 2월 말일까지 지급명세서를 한 번에 내요.</p>
+    <p><b>신고 기한</b> · 뗀 세금은 돈을 준 달의 다음 달 10일까지 원천세 신고·납부해요. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
+    <p>적은 내용(주민등록번호 포함)은 이 컴퓨터의 브라우저에만 임시로 저장되고 어디로도 보내지 않아요. 여러 사람이 함께 쓰는 컴퓨터라면 저장한 뒤 <b>모두 지우기</b>를 눌러 주세요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
+  </section>
+</main>
+<script src="../_lib/save.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'lecture-fee-v1';
+  const KINDS = ['강연·강의', '자문·심사 등', '원고료·인세 (작가)'];
+  const won = n => Math.round(n).toLocaleString('ko-KR');
+  const num = s => { const v = parseInt(String(s || '').replace(/[^0-9]/g, ''), 10); return isNaN(v) ? 0 : v; };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let rows = [];
+  const blank = () => ({ name: '', rrn: '', kind: KINDS[0], amt: 0 });
+
+  // 8.8%: 필요경비 60% → 소득금액 40%, 소득금액 5만원 이하(=125,000원 이하)는 과세최저한
+  function calc(amt) {
+    if (!amt) return { tax: 0, local: 0, net: 0, free: false };
+    const free = amt <= 125000;
+    const tax = free ? 0 : Math.floor(amt * 8 / 1000) * 10;
+    const local = Math.floor(tax / 100) * 10;
+    return { tax, local, net: amt - tax - local, free };
+  }
+  const fmtRrn = v => { const d = v.replace(/[^0-9]/g, '').slice(0, 13); return d.length > 6 ? d.slice(0, 6) + '-' + d.slice(6) : d; };
+  const used = r => r.amt || r.name.trim() || r.rrn.trim();
+
+  function render() {
+    $('tb').innerHTML = rows.map((r, i) => `<tr data-i="${i}">
+      <td class="no" data-l="">${i + 1}</td>
+      <td data-l="강사 이름"><input data-k="name" value="${esc(r.name)}" placeholder="이름" autocomplete="off"></td>
+      <td data-l="주민등록번호"><input data-k="rrn" value="${esc(r.rrn)}" inputmode="numeric" placeholder="13자리 숫자" autocomplete="off"></td>
+      <td data-l="무슨 일의 대가인가요?" class="wide"><select data-k="kind">${KINDS.map(k => `<option${k === r.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></td>
+      <td data-l="강사료 (세전)" class="n"><input class="money" data-k="amt" inputmode="numeric" value="${r.amt ? won(r.amt) : ''}" placeholder="0"></td>
+      <td data-l="소득세" class="n out" data-o="tax"></td><td data-l="지방소득세" class="n out" data-o="local"></td>
+      <td data-l="보낼 금액" class="n out key" data-o="net"></td><td data-l="메모" class="memo wide" data-o="memo"></td>
+      <td><button type="button" class="del" aria-label="${i + 1}번 줄 지우기">×</button></td></tr>`).join('');
+    update();
+  }
+  function update() {
+    let g = 0, t = 0, l = 0, n = 0, cnt = 0;
+    document.querySelectorAll('#tb tr').forEach(tr => {
+      const r = rows[+tr.dataset.i], c = calc(r.amt);
+      const set = (k, v) => tr.querySelector(`[data-o=${k}]`).innerHTML = v;
+      set('tax', r.amt ? won(c.tax) : ''); set('local', r.amt ? won(c.local) : ''); set('net', r.amt ? won(c.net) : '');
+      const paper = r.kind === KINDS[2] ? '지급명세서 (다음 해 2월 말 한 번)' : '간이지급명세서 (매월)';
+      set('memo', used(r) ? (c.free ? '<span class="free">12.5만원 이하라 세금 없음</span><br>' : '') + paper : '');
+      if (r.amt) { g += r.amt; t += c.tax; l += c.local; n += c.net; cnt++; }
+    });
+    $('sNet').textContent = won(n) + '원'; $('sGross').textContent = won(g); $('sTax').textContent = won(t); $('sLocal').textContent = won(l);
+    $('fCnt').textContent = `계 ${cnt}건`; $('fGross').textContent = won(g); $('fTax').textContent = won(t); $('fLocal').textContent = won(l); $('fNet').textContent = won(n);
+    due(); save();
+  }
+  function dueInfo() {
+    const v = $('paid').value; if (!v) return null;
+    const d = new Date(v + 'T00:00:00'), y = d.getFullYear(), m = d.getMonth();
+    const f = x => `${x.getFullYear()}년 ${x.getMonth() + 1}월 ${x.getDate()}일`;
+    const simple = rows.some(r => used(r) && r.kind !== KINDS[2]), yearly = rows.some(r => used(r) && r.kind === KINDS[2]);
+    return { tax: f(new Date(y, m + 1, 10)), simple: simple ? f(new Date(y, m + 2, 0)) : '', yearly: yearly ? `${y + 1}년 2월 말일` : '' };
+  }
+  function due() {
+    const i = dueInfo();
+    $('due').innerHTML = !i ? '돈 준 날을 넣으면 <b>신고 기한</b>을 알려 드려요.' :
+      `원천세 신고·납부 <b>${i.tax}</b>까지` + (i.simple ? ` · 간이지급명세서 <b>${i.simple}</b>까지` : '') + (i.yearly ? ` · 원고료 지급명세서 <b>${i.yearly}</b>까지` : '');
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ rows, biz: $('biz').value, paid: $('paid').value })); } catch (e) {} }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s) { rows = (s.rows || []).map(r => Object.assign(blank(), r, {kind: KINDS.includes(r.kind) ? r.kind : KINDS[0]})); $('biz').value = s.biz || ''; $('paid').value = s.paid || ''; } } catch (e) {}
+    while (rows.length < 5) rows.push(blank());
+  }
+  $('tb').addEventListener('input', e => {
+    const el = e.target, k = el.dataset.k, r = rows[+el.closest('tr').dataset.i]; if (!k) return;
+    if (k === 'amt') { r.amt = num(el.value); const p = el.value.length - el.selectionStart; el.value = r.amt ? won(r.amt) : ''; const q = Math.max(0, el.value.length - p); el.setSelectionRange(q, q); }
+    else if (k === 'rrn') { el.value = fmtRrn(el.value); r.rrn = el.value; }
+    else r[k] = el.value;
+    update();
+  });
+  $('tb').addEventListener('change', e => { if (e.target.dataset.k === 'kind') { rows[+e.target.closest('tr').dataset.i].kind = e.target.value; update(); } });
+  $('tb').addEventListener('click', e => { if (!e.target.classList.contains('del')) return; rows.splice(+e.target.closest('tr').dataset.i, 1); if (!rows.length) rows.push(blank()); render(); });
+  $('add').onclick = () => { rows.push(blank()); render(); const ins = $('tb').querySelectorAll('input[data-k=name]'); ins[ins.length - 1].focus(); };
+  $('clear').onclick = () => { if (!confirm('적은 내용을 모두 지울까요?')) return; rows = []; $('biz').value = ''; $('paid').value = ''; load(); render(); };
+  ['biz', 'paid'].forEach(id => $(id).addEventListener('input', update));
+
+  function fileBase() {
+    const d = new Date(), st = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const names = rows.filter(r => r.amt).map(r => r.name.trim()).filter(Boolean), uniq = [...new Set(names)];
+    const who = uniq.length ? uniq[0] + (uniq.length > 1 ? `외${uniq.length - 1}명` : '') : '';
+    return [$('biz').value.trim(), who, '강사료계산기', st].filter(Boolean).join('_');
+  }
+  function report() {
+    const list = rows.filter(r => r.amt), i = dueInfo();
+    let g = 0, t = 0, l = 0, n = 0;
+    const body = list.map((r, k) => { const c = calc(r.amt); g += r.amt; t += c.tax; l += c.local; n += c.net;
+      return [k + 1, r.name, r.rrn, r.kind, r.amt, c.tax, c.local, c.net, (c.free ? '세금 없음(12.5만원 이하) · ' : '') + (r.kind === KINDS[2] ? '연 1회 지급명세서' : '간이지급명세서(매월)')]; });
+    body.push(['합계', `${list.length}건`, '', '', g, t, l, n, '']);
+    return {
+      title: '강사료 지급 명세 (기타소득 8.8%)',
+      subtitle: '이 파일은 강사료 지급 계산기로 만들었어요. 참고용 계산이니 신고 전 다시 확인해 주세요.',
+      meta: [['사업장명', $('biz').value.trim() || '-'], ['돈 준 날 (지급일)', $('paid').value || '-'],
+             ['원천세 신고·납부 기한', i ? i.tax + '까지' : '-'], ['간이지급명세서 제출 기한', i && i.simple ? i.simple + '까지' : '-']],
+      tables: [{ heading: '지급 명세', head: ['번호', '강사 이름', '주민등록번호', '무슨 일', '강사료(세전)', '소득세', '지방소득세', '보낼 금액', '메모'], rows: body, bold: [body.length - 1] }],
+      notes: ['소득세 = 강사료 × 8% (필요경비 60%를 뺀 소득금액의 20%), 지방소득세 = 소득세 × 10%. 10원 미만은 버려요.',
+              '한 번에 125,000원 이하면 세금을 떼지 않아요(소득세법 제84조, 과세최저한).',
+              '매월·정기적으로 강의하는 등 일시적인 범위를 벗어나면 사업소득(3.3%)이나 근로소득일 수 있으니 세무사와 상의하세요.']
+    };
+  }
+  function guard() { if (!rows.some(r => r.amt)) { alertBox('강사료를 하나 이상 적어 주세요.'); return false; } return true; }
+  function alertBox(msg) { const d = $('done'); d.textContent = msg; d.classList.remove('hide'); }
+  $('xlsxBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.xlsx(report(), name); alertBox(`엑셀 파일(${name}.xlsx)을 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
+  $('pdfBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.pdf(report(), name); alertBox(`PDF 파일(${name}.pdf)을 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
+  load(); render();
+})();
+</script>
+</body>
+</html>
