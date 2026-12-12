@@ -20,6 +20,7 @@
 
   async function xlsx(r, name) {
     if (!window.ExcelJS) await load('exceljs.min.js');
+    if (r.kind === 'cert') return certXlsx(r, name);
     const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('결과');
     const F = { name: '맑은 고딕', size: 10 }, thin = { style: 'thin', color: { argb: 'FFC9D1CE' } }, box = { top: thin, left: thin, bottom: thin, right: thin };
     const ncol = Math.max(2, ...r.tables.map(t => t.head.length));
@@ -51,7 +52,37 @@
     download(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), safe(name) + '.xlsx');
   }
 
+  // 확인서 양식: { kind:'cert', title, rows:[[이름, 값] | [소제목]], statement, date, org, signer }
+  async function certXlsx(r, name) {
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('확인서');
+    const F = { name: '맑은 고딕', size: 11 }, line = { bottom: { style: 'thin', color: { argb: 'FF999999' } } };
+    ws.columns = [{ width: 4 }, { width: 24 }, { width: 46 }, { width: 4 }];
+    let row = 2;
+    ws.mergeCells(row, 2, row, 3); const T = ws.getCell(row, 2); T.value = r.title; T.font = { ...F, size: 22, bold: true }; T.alignment = { horizontal: 'center' }; ws.getRow(row).height = 40; row += 2;
+    r.rows.forEach(x => {
+      const a = ws.getCell(row, 2), b = ws.getCell(row, 3);
+      if (x.length === 1) { a.value = x[0]; a.font = { ...F, bold: true }; }
+      else { a.value = x[0]; a.font = F; b.value = x[1]; b.font = F; b.border = line; if (typeof x[1] === 'number') { b.numFmt = '#,##0"원"'; b.alignment = { horizontal: 'left' }; } }
+      ws.getRow(row).height = 24; row++;
+    });
+    row++;
+    const put = (v, opt) => { ws.mergeCells(row, 2, row, 3); const c = ws.getCell(row, 2); c.value = v; c.font = { ...F, ...(opt || {}) }; c.alignment = { horizontal: 'center' }; ws.getRow(row).height = 30; row++; };
+    put(r.statement, { size: 12 }); row++; put(r.date); row++;
+    const sig = (k, v) => { ws.getCell(row, 2).value = k; ws.getCell(row, 2).alignment = { horizontal: 'right' }; ws.getCell(row, 2).font = F; ws.getCell(row, 3).value = v; ws.getCell(row, 3).font = F; ws.getRow(row).height = 26; row++; };
+    sig('사업장명 :', r.org || ''); sig('확인자 :', (r.signer || '') + '        (서명)');
+    ws.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
+    download(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), safe(name) + '.xlsx');
+  }
+  function certHtml(r) {
+    return `<div class="rp cert"><h1>${esc(r.title)}</h1>
+      <table class="cv">${r.rows.map(x => x.length === 1 ? `<tr><th colspan="2" class="sec">${esc(x[0])}</th></tr>`
+        : `<tr><th>${esc(x[0])}</th><td>${esc(typeof x[1] === 'number' ? won(x[1]) + '원' : x[1])}</td></tr>`).join('')}</table>
+      <p class="st">${esc(r.statement)}</p><p class="dt">${esc(r.date)}</p>
+      <table class="sg"><tr><th>사업장명 :</th><td>${esc(r.org || '')}</td></tr><tr><th>확인자 :</th><td>${esc(r.signer || '')}<span>(서명)</span></td></tr></table></div>`;
+  }
+
   function html(r) {
+    if (r.kind === 'cert') return certHtml(r);
     const tbl = t => `${t.heading ? `<h3>${esc(t.heading)}</h3>` : ''}<table class="data${t.head.length > 6 ? ' wide' : ''}"><thead><tr>${t.head.map((h, i) => `<th${i ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead>
       <tbody>${t.rows.map((vals, k) => `<tr${(t.bold || []).includes(k) ? ' class="b"' : ''}>${vals.map(v => `<td${typeof v === 'number' ? ' class="n"' : ''}>${esc(won(v))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     return `<div class="rp">
@@ -66,7 +97,11 @@
     .rp table{width:100%;border-collapse:collapse}.rp th,.rp td{border:1px solid #c9d1ce;padding:5px 8px;text-align:left;vertical-align:top}
     .rp thead th{background:#e5f1ed;font-weight:700}.rp .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     .rp tr.b td{font-weight:700;background:#f6f8f7}.rp table.data td,.rp table.data th{white-space:nowrap}.rp table.data.wide{font-size:11.5px}.rp table.data.wide td,.rp table.data.wide th{padding:5px 6px}.rp table.kv th{width:38%;background:#f1f4f3;font-weight:500}
-    .rp .notes{margin-top:16px;color:#5f6b68;font-size:11.5px}.rp .notes p{margin:0 0 4px}`;
+    .rp .notes{margin-top:16px;color:#5f6b68;font-size:11.5px}.rp .notes p{margin:0 0 4px}
+    .rp.cert{padding:56px 70px 30px;font-size:15px}.rp.cert h1{text-align:center;font-size:34px;letter-spacing:.5em;margin:0 0 30px}
+    .rp table.cv th,.rp table.cv td,.rp table.sg th,.rp table.sg td{border:0;padding:9px 6px}.rp table.cv th{width:34%;font-weight:500}.rp table.cv th.sec{font-weight:700;padding-top:16px}
+    .rp table.cv td{border-bottom:1px solid #999}.rp .st{text-align:center;font-size:17px;margin:40px 0 22px}.rp .dt{text-align:center;font-size:16px;margin:0 0 34px}
+    .rp table.sg{width:60%;margin-left:auto}.rp table.sg th{text-align:right;font-weight:500;width:35%}.rp table.sg td span{float:right;color:#555}`;
 
   async function pdf(r, name) {
     if (!window.html2canvas) await load('html2canvas.min.js');

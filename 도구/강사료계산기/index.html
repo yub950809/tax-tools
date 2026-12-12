@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>강사료 지급 계산기 (기타소득 8.8%)</title>
 <meta name="description" content="외부 강사를 한두 번 불러 강의를 듣고 강사료를 줄 때는 8.8%(소득세 8% + 지방소득세 0.8%)를 떼고 줘야 해요. 강사와 강사료만 적으면 뗄 세금과 강사에게 보낼 돈, 신고 기한을 알려 드려요.">
-<meta name="features" content="한 번에 125,000원 이하면 세금이 없다는 것도 자동으로 따져요|원천세 신고(다음 달 10일)·간이지급명세서(다음 달 말일) 기한을 알려 드려요|여러 강사를 한 표에 적고 합계까지 한 번에|정리한 표는 엑셀이나 PDF로 저장할 수 있어요|매월·정기적으로 오는 강사는 세무사와 꼭 상의하세요">
+<meta name="features" content="강의확인서도 엑셀이나 PDF로 바로 만들어요|한 번에 125,000원 이하면 세금이 없다는 것도 자동으로 따져요|원천세 신고(다음 달 10일)·간이지급명세서(다음 달 말일) 기한을 알려 드려요|여러 강사를 한 표에 적고 합계까지 한 번에|정리한 표는 엑셀이나 PDF로 저장할 수 있어요|매월·정기적으로 오는 강사는 세무사와 꼭 상의하세요">
 <meta name="tax-category" content="원천세">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -160,6 +160,32 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     <p class="saved" id="saved" role="status">적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요.</p>
     <div class="done hide" id="done" role="status"></div>
   </section>
+
+<style>
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-bottom:14px}
+@media (max-width:640px){.cgrid{grid-template-columns:1fr}}
+.cgrid label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.cgrid input,.cgrid select{border:1px solid var(--pink-line);background:var(--pink);border-radius:10px;padding:9px 10px;min-height:44px;font-size:16px;color:var(--ink)}
+.cgrid .auto{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cgrid .full{grid-column:1/-1}
+</style>
+  <section class="card" id="certCard">
+    <h2>강의확인서 만들기</h2>
+    <p class="hint">위 표에서 강사를 고르고 분홍 칸을 채우면 강의확인서를 엑셀이나 PDF로 저장할 수 있어요. 강사 이름과 강사료·세금은 위 표에서 자동으로 가져와요.</p>
+    <div class="cgrid">
+      <label class="full">강사 고르기<select id="cWho"></select></label>
+      <label>강의명<input id="cTitle" placeholder="예) 직원 세무 교육" autocomplete="off"></label>
+      <label>일시<input id="cWhen" placeholder="예) 2026. 12. 15. 14:00~16:00" autocomplete="off"></label>
+      <label>장소<input id="cPlace" placeholder="예) 본사 3층 교육장" autocomplete="off"></label>
+      <label>소속 및 직위<input id="cOrg" placeholder="예) ○○대학교 교수" autocomplete="off"></label>
+      <label>연락처<input id="cPhone" inputmode="tel" placeholder="예) 010-0000-0000" autocomplete="off"></label>
+      <label>입금 계좌<input id="cAcct" placeholder="예) ○○은행 000-0000-0000" autocomplete="off"></label>
+      <label>확인하는 사람 (확인자)<input id="cSigner" placeholder="예) 대표 홍길동" autocomplete="off"></label>
+      <label>확인 날짜<input type="date" id="cDate"></label>
+      <div class="full" id="cAmt"></div>
+    </div>
+    <div id="certSave"></div>
+  </section>
 <style>
 .note{color:var(--muted);font-size:13.5px;line-height:1.65}
 .note p{margin:0 0 6px}
@@ -220,7 +246,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     });
     $('sNet').textContent = won(n) + '원'; $('sGross').textContent = won(g); $('sTax').textContent = won(t); $('sLocal').textContent = won(l);
     $('fCnt').textContent = `계 ${cnt}건`; $('fGross').textContent = won(g); $('fTax').textContent = won(t); $('fLocal').textContent = won(l); $('fNet').textContent = won(n);
-    due(); save();
+    due(); certList(); save();
   }
   function dueInfo() {
     const v = $('paid').value; if (!v) return null;
@@ -234,10 +260,10 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     $('due').innerHTML = !i ? '돈 준 날을 넣으면 <b>신고 기한</b>을 알려 드려요.' :
       `원천세 신고·납부 <b>${i.tax}</b>까지` + (i.simple ? ` · 간이지급명세서 <b>${i.simple}</b>까지` : '') + (i.yearly ? ` · 원고료 지급명세서 <b>${i.yearly}</b>까지` : '');
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ rows, biz: $('biz').value, paid: $('paid').value })); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ rows, biz: $('biz').value, paid: $('paid').value, signer: $('cSigner').value, cdate: $('cDate').value })); } catch (e) {} }
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (s) { rows = (s.rows || []).map(r => Object.assign(blank(), r, {kind: KINDS.includes(r.kind) ? r.kind : KINDS[0]})); $('biz').value = s.biz || ''; $('paid').value = s.paid || ''; } } catch (e) {}
+      if (s) { rows = (s.rows || []).map(r => Object.assign(blank(), r, {kind: KINDS.includes(r.kind) ? r.kind : KINDS[0]})); $('biz').value = s.biz || ''; $('paid').value = s.paid || ''; $('cSigner').value = s.signer || ''; $('cDate').value = s.cdate || ''; } } catch (e) {}
     while (rows.length < 5) rows.push(blank());
   }
   $('tb').addEventListener('input', e => {
@@ -280,7 +306,41 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   function alertBox(msg) { const d = $('done'); d.textContent = msg; d.classList.remove('hide'); }
   $('xlsxBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.xlsx(report(), name); alertBox(`엑셀 파일(${name}.xlsx)을 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
   $('pdfBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.pdf(report(), name); alertBox(`PDF 파일(${name}.pdf)을 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
-  load(); render();
+  // ---- 강의확인서 ----
+  const CF = { cTitle: 'title', cWhen: 'when', cPlace: 'place', cOrg: 'org', cPhone: 'phone', cAcct: 'acct' };
+  let who = -1;
+  function certList() {
+    const opts = rows.map((r, i) => [i, r]).filter(([, r]) => r.name.trim() || r.amt);
+    if (!opts.some(([i]) => i === who)) who = opts.length ? opts[0][0] : -1;
+    $('cWho').innerHTML = opts.length ? opts.map(([i, r]) => `<option value="${i}"${i === who ? ' selected' : ''}>${i + 1}번 · ${esc(r.name.trim() || '(이름 없음)')}${r.amt ? ' · ' + won(r.amt) + '원' : ''}</option>`).join('')
+      : '<option value="-1">위 표에 강사를 먼저 적어 주세요</option>';
+    certFill(false);
+  }
+  function certFill(loadInputs) {
+    const r = rows[who], c = r ? (r.cert || {}) : {};
+    if (loadInputs) Object.entries(CF).forEach(([id, k]) => $(id).value = c[k] || '');
+    const x = r && r.amt ? calc(r.amt) : null;
+    $('cAmt').innerHTML = x ? `<div class="auto">강사료(세전) <b>${won(r.amt)}원</b> · 원천징수 ${won(x.tax + x.local)}원 · 실제 지급액 <b>${won(x.net)}원</b></div>` : '';
+  }
+  $('cWho').addEventListener('change', () => { who = +$('cWho').value; certFill(true); });
+  Object.entries(CF).forEach(([id, k]) => $(id).addEventListener('input', () => { const r = rows[who]; if (!r) return; (r.cert = r.cert || {})[k] = $(id).value; save(); }));
+  ['cSigner', 'cDate'].forEach(id => $(id).addEventListener('input', save));
+  const kdate = v => { if (!v) return '        년        월        일'; const [y, m, d] = v.split('-'); return `${y}년 ${+m}월 ${+d}일`; };
+  function certReport() {
+    const r = rows[who]; if (!r || !r.name.trim()) return null;
+    const c = r.cert || {}, x = calc(r.amt);
+    return { kind: 'cert', title: '강 의 확 인 서',
+      rows: [['1. 강 의 명', c.title || ''], ['2. 일    시', c.when || ''], ['3. 장    소', c.place || ''], ['4. 강    사'],
+             ['   가. 성    명', r.name.trim()], ['   나. 소속 및 직위', c.org || ''], ['   다. 연 락 처', c.phone || ''], ['   라. 입금 계좌', c.acct || ''],
+             ['5. 강 사 료'], ['   가. 지급총액 (세전)', r.amt || 0], ['   나. 원천징수 세액 (8.8%)', r.amt ? x.tax + x.local : 0], ['   다. 실제 지급액', r.amt ? x.net : 0]],
+      statement: '위와 같이 강의하였음을 확인합니다.', date: kdate($('cDate').value || $('paid').value),
+      org: $('biz').value.trim(), signer: $('cSigner').value.trim() };
+  }
+  Save.buttons($('certSave'), certReport, () => {
+    const d = new Date(), st = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`, r = rows[who];
+    return [$('biz').value.trim(), r ? r.name.trim() : '', '강의확인서', st].filter(Boolean).join('_');
+  });
+  load(); render(); certFill(true);
 })();
 </script>
 </body>
