@@ -77,7 +77,7 @@ td.memo .free{color:var(--accent);font-weight:500}
 
   <ol class="steps">
     <li><b>분홍색 칸만 적어 주세요.</b> 흰 칸은 자동으로 계산돼요.</li>
-    <li>다 적었으면 아래 <b>엑셀로 저장하기</b>나 <b>PDF로 저장하기</b>를 눌러요.</li>
+    <li>다 적었으면 아래 <b>엑셀로 저장하기</b>나 <b>PDF로 저장하기</b>를 눌러요. 강의확인서도 같은 파일에 함께 들어가요.</li>
     <li>저장된 파일을 담당자에게 카카오톡이나 이메일로 보내 주세요.</li>
   </ol>
 
@@ -153,6 +153,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     </table>
     <div class="acts">
       <button type="button" class="btn" id="add">+ 줄 추가</button>
+      <label class="withc"><input type="checkbox" id="withCert" checked> 강의확인서도 함께 넣기</label>
       <button type="button" class="btn primary" id="xlsxBtn">엑셀로 저장하기</button>
       <button type="button" class="btn" id="pdfBtn">PDF로 저장하기</button>
       <button type="button" class="btn ghost" id="clear">모두 지우기</button>
@@ -170,6 +171,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 .cgrid .full{grid-column:1/-1}
 </style>
 <style>
+.withc{display:flex;align-items:center;gap:6px;font-size:14.5px;padding:0 6px;min-height:44px;cursor:pointer}.withc input{width:18px;height:18px;accent-color:var(--accent)}
 .certwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:900px){.certwrap{grid-template-columns:1fr}}
 .drop{display:block;border:2px dashed var(--pink-line);background:var(--pink);border-radius:12px;padding:18px 14px;text-align:center;cursor:pointer;font-size:15px}
@@ -187,7 +189,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
 <div class="certwrap">
   <section class="card" id="certCard">
     <h2>강의확인서 만들기</h2>
-    <p class="hint">위 표에서 강사를 고르고 분홍 칸을 채우면 강의확인서를 엑셀이나 PDF로 저장할 수 있어요. 강사 이름과 강사료·세금은 위 표에서 자동으로 가져와요.</p>
+    <p class="hint">위 표에서 강사를 고르고 분홍 칸을 채워 주세요. 위의 <b>저장하기</b> 버튼을 누르면 지급 명세와 함께 한 파일로 저장돼요. 한 사람 것만 따로 뽑을 때는 아래 버튼을 쓰세요. 강사 이름과 강사료·세금은 위 표에서 자동으로 가져와요.</p>
     <div class="cgrid">
       <label class="full">강사 고르기<select id="cWho"></select></label>
       <label>강의명<input id="cTitle" placeholder="예) 직원 세무 교육" autocomplete="off"></label>
@@ -332,8 +334,15 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   }
   function guard() { if (!rows.some(r => r.amt)) { alertBox('강사료를 하나 이상 적어 주세요.'); return false; } return true; }
   function alertBox(msg) { const d = $('done'); d.textContent = msg; d.classList.remove('hide'); }
-  $('xlsxBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.xlsx(report(), name); alertBox(`엑셀 파일(${name}.xlsx)을 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
-  $('pdfBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.pdf(report(), name); alertBox(`PDF 파일(${name}.pdf)을 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
+  function full() {
+    const main = Object.assign(report(), { sheet: '지급 명세' });
+    if (!$('withCert').checked) return main;
+    const certs = rows.map((r, i) => r.amt ? certFor(i) : null).filter(Boolean);
+    return certs.length ? { kind: 'bundle', parts: [main, ...certs] } : main;
+  }
+  const what = () => $('withCert').checked && rows.some(r => r.amt && r.name.trim()) ? '지급 명세와 강의확인서를 한 파일에 담아' : '지급 명세를';
+  $('xlsxBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.xlsx(full(), name); alertBox(`${what()} 엑셀 파일(${name}.xlsx)로 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
+  $('pdfBtn').onclick = async () => { if (!guard()) return; try { const name = fileBase(); await Save.pdf(full(), name); alertBox(`${what()} PDF 파일(${name}.pdf)로 저장했어요. 담당자에게 보내 주세요.`); } catch (e) { alertBox('저장하지 못했어요: ' + e.message); } };
   // ---- 강의확인서 ----
   const CF = { cTitle: 'title', cWhen: 'when', cPlace: 'place', cOrg: 'org', cPhone: 'phone', cAcct: 'acct' };
   let who = -1;
@@ -354,15 +363,16 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   Object.entries(CF).forEach(([id, k]) => $(id).addEventListener('input', () => { const r = rows[who]; if (!r) return; (r.cert = r.cert || {})[k] = $(id).value; save(); }));
   ['cSigner', 'cDate'].forEach(id => $(id).addEventListener('input', save));
   const kdate = v => { if (!v) return '        년        월        일'; const [y, m, d] = v.split('-'); return `${y}년 ${+m}월 ${+d}일`; };
-  function certReport() {
-    const r = rows[who]; if (!r || !r.name.trim()) return null;
+  function certReport() { return certFor(who); }
+  function certFor(idx) {
+    const r = rows[idx]; if (!r || !r.name.trim()) return null;
     const c = r.cert || {}, x = calc(r.amt);
     return { kind: 'cert', title: '강 의 확 인 서',
       rows: [['1. 강 의 명', c.title || ''], ['2. 일    시', c.when || ''], ['3. 장    소', c.place || ''], ['4. 강    사'],
              ['   가. 성    명', r.name.trim()], ['   나. 소속 및 직위', c.org || ''], ['   다. 연 락 처', c.phone || ''], ['   라. 입금 계좌', c.acct || ''],
              ['5. 강 사 료'], ['   가. 지급총액 (세전)', r.amt || 0], ['   나. 원천징수 세액 (8.8%)', r.amt ? x.tax + x.local : 0], ['   다. 실제 지급액', r.amt ? x.net : 0]],
       statement: '위와 같이 강의하였음을 확인합니다.', date: kdate($('cDate').value || $('paid').value),
-      org: $('biz').value.trim(), signer: $('cSigner').value.trim() };
+      org: $('biz').value.trim(), signer: $('cSigner').value.trim(), sheet: '확인서_' + r.name.trim() };
   }
   Save.buttons($('certSave'), certReport, () => {
     const d = new Date(), st = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`, r = rows[who];

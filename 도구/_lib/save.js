@@ -18,10 +18,22 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
+  // 여러 문서를 한 파일에: { kind:'bundle', parts:[report, ...] } — 엑셀은 문서마다 탭 하나, PDF는 문서마다 새 쪽
+  const partsOf = r => r.kind === 'bundle' ? r.parts : [r];
   async function xlsx(r, name, opt) {
     if (!window.ExcelJS) await load('exceljs.min.js');
-    if (r.kind === 'cert') return certXlsx(r, name);
-    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('결과');
+    const wb = new ExcelJS.Workbook(), used = new Set();
+    partsOf(r).forEach(p => {
+      let sh = String(p.sheet || (p.kind === 'cert' ? '확인서' : '결과')).replace(/[\[\]:*?\/\\]/g, '').slice(0, 28) || '시트', base = sh, k = 2;
+      while (used.has(sh)) sh = `${base}(${k++})`; used.add(sh);
+      (p.kind === 'cert' ? certSheet : tableSheet)(wb, p, sh);
+    });
+    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    if (opt && opt.blob) return blob;
+    download(blob, safe(name) + '.xlsx');
+  }
+  function tableSheet(wb, r, sheet) {
+    const ws = wb.addWorksheet(sheet);
     const F = { name: '맑은 고딕', size: 10 }, thin = { style: 'thin', color: { argb: 'FFC9D1CE' } }, box = { top: thin, left: thin, bottom: thin, right: thin };
     const ncol = Math.max(2, ...r.tables.map(t => t.head.length));
     ws.columns = Array.from({ length: ncol }, (_, i) => ({ width: i === 0 ? 30 : 17 }));
@@ -49,14 +61,11 @@
     (r.notes || []).forEach(n => { ws.mergeCells(row, 1, row, ncol); const R = put(['※ ' + n]); R.getCell(1).font = { ...F, color: { argb: 'FF5F6B68' } };
       R.getCell(1).alignment = { wrapText: true, vertical: 'top' }; R.height = 15 * Math.max(1, Math.ceil(n.length / 60)); });
     ws.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
-    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    if (opt && opt.blob) return blob;
-    download(blob, safe(name) + '.xlsx');
   }
 
   // 확인서 양식: { kind:'cert', title, rows:[[이름, 값] | [소제목]], statement, date, org, signer }
-  async function certXlsx(r, name) {
-    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('확인서');
+  function certSheet(wb, r, sheet) {
+    const ws = wb.addWorksheet(sheet);
     const F = { name: '맑은 고딕', size: 11 }, line = { bottom: { style: 'thin', color: { argb: 'FF999999' } } };
     ws.columns = [{ width: 4 }, { width: 24 }, { width: 46 }, { width: 4 }];
     let row = 2;
@@ -73,7 +82,6 @@
     const sig = (k, v) => { ws.getCell(row, 2).value = k; ws.getCell(row, 2).alignment = { horizontal: 'right' }; ws.getCell(row, 2).font = F; ws.getCell(row, 3).value = v; ws.getCell(row, 3).font = F; ws.getRow(row).height = 26; row++; };
     sig('사업장명 :', r.org || ''); sig('확인자 :', (r.signer || '') + '        (서명)');
     ws.pageSetup = { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 };
-    download(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), safe(name) + '.xlsx');
   }
   function certHtml(r) {
     return `<div class="rp cert"><h1>${esc(r.title)}</h1>
@@ -98,24 +106,31 @@
     .rp h1{font-size:22px;margin:0 0 4px}.rp .sub{margin:0;color:#5f6b68;font-size:12px}.rp h3{font-size:14px;margin:18px 0 6px}
     .rp table{width:100%;border-collapse:collapse}.rp th,.rp td{border:1px solid #c9d1ce;padding:5px 8px;text-align:left;vertical-align:top}
     .rp thead th{background:#e5f1ed;font-weight:700}.rp .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-    .rp tr.b td{font-weight:700;background:#f6f8f7}.rp table.data td,.rp table.data th{white-space:nowrap}.rp table.data.wide{font-size:11.5px}.rp table.data.wide td,.rp table.data.wide th{padding:5px 6px}.rp table.kv th{width:38%;background:#f1f4f3;font-weight:500}
+    .rp tr.b td{font-weight:700;background:#f6f8f7}.rp table.data td,.rp table.data th{white-space:nowrap}.rp table.data td:last-child:not(.n){white-space:normal;min-width:90px}.rp table.data.wide{font-size:11.5px}.rp table.data.wide td,.rp table.data.wide th{padding:5px 6px}.rp table.kv th{width:38%;background:#f1f4f3;font-weight:500}
     .rp .notes{margin-top:16px;color:#5f6b68;font-size:11.5px}.rp .notes p{margin:0 0 4px}
     .rp.cert{padding:56px 70px 30px;font-size:15px}.rp.cert h1{text-align:center;font-size:34px;letter-spacing:.5em;margin:0 0 30px}
     .rp table.cv th,.rp table.cv td,.rp table.sg th,.rp table.sg td{border:0;padding:9px 6px}.rp table.cv th{width:34%;font-weight:500}.rp table.cv th.sec{font-weight:700;padding-top:16px}
     .rp table.cv td{border-bottom:1px solid #999}.rp .st{text-align:center;font-size:17px;margin:40px 0 22px}.rp .dt{text-align:center;font-size:16px;margin:0 0 34px}
     .rp table.sg{width:60%;margin-left:auto}.rp table.sg th{text-align:right;font-weight:500;width:35%}.rp table.sg td span{float:right;color:#555}`;
 
-  async function pdf(r, name) {
+  async function pdf(r, name, opt) {
     if (!window.html2canvas) await load('html2canvas.min.js');
     if (!window.jspdf) await load('jspdf.umd.min.js');
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    let first = true;
+    for (const p of partsOf(r)) { await addPages(doc, p, first); first = false; }
+    const blob = doc.output('blob');
+    if (opt && opt.blob) return blob;
+    download(blob, safe(name) + '.pdf');
+  }
+  async function addPages(doc, r, first) {
     const host = document.createElement('div');
     host.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1';
     host.innerHTML = `<style>${CSS}</style>` + html(r);
     document.body.appendChild(host);
     try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const canvas = await html2canvas(host.querySelector('.rp'), { scale: 2, backgroundColor: '#ffffff', logging: false });
-      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
       const W = 210, H = 297, M = 12, k = canvas.width / W;          // k: mm → 캔버스 픽셀
       const rp = host.querySelector('.rp'), top = rp.getBoundingClientRect().top, sc = canvas.width / rp.offsetWidth;
       const cuts = [...rp.querySelectorAll('tr, h1, h3, .sub, .notes p')].map(e => Math.round((e.getBoundingClientRect().bottom - top) * sc)).sort((a, b) => a - b);
@@ -126,11 +141,10 @@
         const part = document.createElement('canvas'); part.width = canvas.width; part.height = end - y;
         const g = part.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, part.width, part.height);
         g.drawImage(canvas, 0, y, canvas.width, part.height, 0, 0, canvas.width, part.height);
-        if (page) doc.addPage();
+        if (!(first && page === 0)) doc.addPage();
         doc.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', 0, page ? M : 0, W, part.height / k);
         y = end;
       }
-      download(doc.output('blob'), safe(name) + '.pdf');
     } finally { host.remove(); }
   }
 
