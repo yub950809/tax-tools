@@ -65,9 +65,17 @@ details .grid{margin-top:10px}
 .guide{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}.guide div{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px}.guide div:last-child{background:var(--warn-soft)}.guide b{display:block}.guide b{color:var(--accent)}.guide div:last-child b{color:var(--warn)}@media (max-width:800px){.guide{grid-template-columns:1fr}}
 .note{color:var(--muted);font-size:13.5px;line-height:1.65}
 .note p{margin:0 0 6px}.note b{color:var(--ink)}
-@media (max-width:800px){.grid,.two{grid-template-columns:1fr}.grid .wide{grid-column:auto}.sum{grid-template-columns:1fr 1fr}.sum .big{grid-column:1/-1}.card{padding:14px}
+@media (max-width:800px){.grid,.grid.half,.two{grid-template-columns:1fr}.grid .wide{grid-column:auto}.sum{grid-template-columns:1fr 1fr}.sum .big{grid-column:1/-1}.card{padding:14px}
   .w.in thead{display:none}.w.in tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.w.in td{border:0;padding:0}.w.in td:first-child{grid-column:1/-1}.w.in td:nth-child(4){grid-column:1/-1}.w.in td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted)}}
 .w.in small{display:block;font-size:13px;color:var(--muted);line-height:1.45}.w.in small b{color:var(--accent)}.w.in td{vertical-align:top}.w.in td:first-child{width:34%}@media (max-width:800px){.w.in td:first-child{width:auto}}
+body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin:0 0 2px}.card h2+.todo{margin-top:12px}@media (max-width:800px){.w.in td{align-self:end}}@media (min-width:801px){.grid.half{grid-template-columns:1fr 1fr}}
+.ex{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.ex summary{display:flex;align-items:center;gap:7px;list-style:none;font-size:14px;color:var(--accent);min-height:30px}.ex summary::-webkit-details-marker{display:none}
+.ex summary::before{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(-45deg)}.ex[open] summary::before{transform:rotate(45deg)}
+.ex table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.ex th,.ex td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.ex tr:last-child td{border-bottom:0}
+.ex th{font-size:13px;font-weight:500;color:var(--muted)}.ex th:last-child,.ex td:last-child{width:36%;padding-left:16px}.ex td:last-child{font-weight:500}
+.ex ul{margin:6px 0 0;padding-left:18px;font-size:14px}.ex li{margin:4px 0}
+.note .ex:first-child{margin-top:0;border-top:0;padding-top:0}.note p{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 /* 원천징수영수증: 종이 서식이라 항상 흰 바탕 */
 .sheet{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 #formImg{display:block;width:100%;min-width:640px;max-width:900px;margin:0 auto}
@@ -91,40 +99,60 @@ details .grid{margin-top:10px}
 <header class="top"><div><a href="/#wht">← 자료실</a><h1>퇴직금 계산기 + 퇴직소득 원천징수영수증</h1></div></header>
 <main>
   <section class="card">
-    <h2>1. 언제부터 언제까지 일했나요?</h2>
-    <p class="hint">날짜와 급여명세서 금액만 적으면 예상 퇴직금이 바로 나와요. 분홍색 칸만 적으면 돼요. 날짜는 <b>20261231</b>처럼 숫자만 쳐도 돼요.</p>
+    <h2>1. 일한 기간</h2>
+    <p class="hint">날짜는 20261231처럼 숫자만 적어도 돼요.</p>
     <div class="grid">
       <label>입사일<input type="date" id="hire"></label>
-      <label>마지막 근무일<input type="date" id="last"><small id="leaveMsg">퇴직일은 마지막으로 일한 날의 다음 날이에요.</small></label>
-      <div class="auto" aria-live="polite">퇴직금 받을 기한<b id="payBy">-</b><small>퇴사 후 14일 이내가 원칙이에요. 회사와 합의하면 늦출 수 있어요.</small></div>
+      <label>마지막 근무일<input type="date" id="last"><small id="leaveMsg">마지막으로 일한 날이에요.</small></label>
+      <div class="auto" aria-live="polite">퇴직금 받을 기한<b id="payBy">-</b><small>퇴사 후 14일 이내</small></div>
     </div>
   </section>
 
   <section class="card">
-    <h2>2. 일주일에 며칠, 하루 몇 시간 일했나요?</h2>
-    <p class="hint">근로계약서에 적힌 시간을 적어요. <b>점심시간 같은 쉬는 시간과 연장근무는 빼요.</b> 예) 9시~18시, 점심 1시간 → 8시간 / 9시~17시 30분, 점심 1시간 → 7.5시간</p>
+    <h2>2. 근무시간</h2>
+    <p class="hint">근로계약서에 적힌 시간에서 쉬는 시간과 연장근무는 빼고 적어요.</p>
     <div class="grid">
-      <label>일주일에 일하는 날<input id="weekDays" inputmode="decimal" value="5"><small>예) 월~금이면 5</small></label>
-      <label>하루에 일하는 시간<input id="dayHours" inputmode="decimal" value="8"><small>30분은 0.5로 적어요. 요일마다 다르면 평균을 적어요.</small></label>
+      <label>일주일에 일하는 날<input id="weekDays" inputmode="decimal" value="5"></label>
+      <label>하루에 일하는 시간<input id="dayHours" inputmode="decimal" value="8"></label>
       <div class="auto" aria-live="polite">일주일 근무시간<b id="weekMsg">-</b><small id="weekNote"></small></div>
     </div>
+    <details class="ex"><summary>시간 적는 예시</summary>
+      <table><thead><tr><th>근무시간</th><th>이렇게 적어요</th></tr></thead><tbody>
+        <tr><td>9시~18시, 점심 1시간</td><td>8</td></tr>
+        <tr><td>9시~17시 30분, 점심 1시간</td><td>7.5</td></tr>
+        <tr><td>요일마다 시간이 달라요</td><td>하루 평균</td></tr>
+      </tbody></table>
+    </details>
   </section>
 
   <section class="card">
-    <h2>3. 급여명세서를 보고 그대로 적어 주세요</h2>
-    <p class="hint">필요한 달은 자동으로 골라 드려요. <b>날짜만큼 나누는 계산은 저희가 해요.</b> 명세서에 적힌 세금 떼기 전 금액을 그대로 옮기면 돼요.</p>
-    <table class="w in"><thead><tr><th>급여명세서</th><th>기본급</th><th>매달 똑같은 수당 (식대 등)</th><th>달마다 다른 수당 (연장 등)</th></tr></thead><tbody id="wages"></tbody></table>
-    <div class="acts" style="margin:10px 0 14px"><button type="button" class="btn" id="fillBtn">빈 달은 같은 월급으로 채우기</button><span class="msg" id="fillMsg" role="status"></span></div>
-    <div class="guide">
-      <div><b>매달 똑같은 수당</b><span>식대, 직책·자격·근속수당, 교통비·차량유지비처럼 매달 같은 금액으로 받는 돈. 비과세 식대도 적어요.</span></div>
-      <div><b>달마다 다른 수당</b><span>연장·야간·휴일수당처럼 일한 만큼 받는 돈. 금액이 매달 같아도 연장수당이면 여기에 적어요.</span></div>
-      <div><b>수당 칸에 적지 않는 돈</b><span>상여금과 연차수당은 바로 아래에 적는 칸이 따로 있어요. 출장비처럼 내가 쓴 돈을 돌려받은 것과 축의금·조의금은 아예 적지 않아요.</span></div>
+    <h2>3. 퇴사 전 급여</h2>
+    <p class="hint">급여명세서의 세금 떼기 전 금액을 그대로 적어요. 필요한 날짜만큼 자동으로 나눠요.</p>
+    <table class="w in"><thead><tr><th>급여명세서</th><th>기본급</th><th>매달 똑같은 수당</th><th>달마다 다른 수당</th></tr></thead><tbody id="wages"></tbody></table>
+    <div class="acts"><button type="button" class="btn" id="fillBtn">빈 달은 같은 월급으로 채우기</button><span class="msg" id="fillMsg" role="status"></span></div>
+    <details class="ex"><summary>수당 적는 예시</summary>
+      <table><thead><tr><th>받은 돈</th><th>이렇게 적어요</th></tr></thead><tbody>
+        <tr><td>식대, 직책·자격수당, 교통비</td><td>매달 똑같은 수당</td></tr>
+        <tr><td>연장·야간·휴일수당</td><td>달마다 다른 수당</td></tr>
+        <tr><td>출장비 환급, 축의금·조의금</td><td>적지 않아요</td></tr>
+      </tbody></table>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>4. 상여금과 연차수당</h2>
+    <p class="hint">없으면 비워 두세요. 전체 금액을 적으면 3개월분만 자동으로 계산해요.</p>
+    <div class="grid half">
+      <label>1년 동안 받은 상여금<input class="money" id="bonus" inputmode="numeric" placeholder="0"><small id="bonusN">퇴사 전 1년</small></label>
+      <label>회사 다니는 동안 받은 연차수당<input class="money" id="annual" inputmode="numeric" placeholder="0"><small>퇴사하면서 받은 연차수당은 빼요.</small></label>
     </div>
-    <p class="hint">명세서가 1일~말일 기준이 아니라면 결과가 조금 다를 수 있어요.</p>
-    <div class="grid">
-      <label>1년 동안 받은 상여금 합계<input class="money" id="bonus" inputmode="numeric" placeholder="없으면 비워 두세요"><small><span id="bonusN">퇴사 전 1년</span> 동안 받은 상여금, 명절상여, 정해진 기준대로 받은 성과급을 모두 더해 적어요. 3개월분만 자동으로 넣어요.</small></label>
-      <label>회사 다니는 동안 받은 연차수당<input class="money" id="annual" inputmode="numeric" placeholder="대부분 비워 두면 돼요"><small><b>적어요</b> · 계속 다니면서, 지난해 못 쓴 연차를 돈으로 받았을 때. 3개월분만 자동으로 넣어요.<br>예) 작년에 못 쓴 연차 3일치 30만원을 올해 1월 월급날 받았다 → 300,000<br><b>적지 않아요</b> · 퇴사하면서 남은 연차를 돈으로 받았을 때. 퇴직금과 따로 받는 돈이에요.<br>예) 남은 연차 5일치를 마지막 월급과 함께 받았다 → 비워 두기</small></label>
-    </div>
+    <details class="ex"><summary>상여금·연차수당 적는 예시</summary>
+      <table><thead><tr><th>받은 돈</th><th>이렇게 적어요</th></tr></thead><tbody>
+        <tr><td>명절상여, 정해진 기준대로 받은 성과급</td><td>상여금에 더해요</td></tr>
+        <tr><td>작년에 못 쓴 연차 3일치 30만원을 올해 1월에 받음</td><td>연차수당 300,000</td></tr>
+        <tr><td>퇴사하면서 남은 연차 5일치를 받음</td><td>적지 않아요</td></tr>
+      </tbody></table>
+    </details>
   </section>
 
   <section class="sum" aria-live="polite">
@@ -142,8 +170,7 @@ details .grid{margin-top:10px}
 
   <section class="card" id="formCard">
     <h2>퇴직금 산정내역서로 보기</h2>
-    <p class="hint">위에서 계산한 값이 회사에서 받는 산정내역서와 같은 모양으로 채워져요. 받은 내역서와 나란히 놓고 비교해 보세요.</p>
-    <div class="grid">
+    <div class="grid" style="margin-top:12px">
       <label>이름 (선택)<input id="name" autocomplete="off" placeholder="비워 둬도 돼요"></label>
     </div>
     <div class="acts" style="margin:12px 0"><button type="button" class="btn primary" id="pdfBtn">출력 (PDF로 저장)</button><span class="msg" id="pdfMsg" role="status"></span></div>
@@ -153,21 +180,20 @@ details .grid{margin-top:10px}
 
   <section class="card">
     <h2>퇴사할 때 챙길 것</h2>
-    <p class="hint">하나씩 확인하며 표시해 보세요.</p>
     <ul class="todo">
-      <li><label><input type="checkbox"><span><b>14일 안에 퇴직금과 남은 임금 받기</b><small id="lateMsg">회사와 날짜를 미루기로 합의하지 않았는데 늦어지면 원칙적으로 연 20% 지연이자가 붙어요. 퇴직금을 청구할 수 있는 기간은 3년이에요.</small></span></label></li>
-      <li><label><input type="checkbox"><span><b>퇴직금 받을 계좌 확인하기</b><small>퇴직금이 300만원을 넘고 55세가 되기 전에 퇴사했다면 본인 이름의 IRP(개인형 퇴직연금) 계좌로 받는 것이 원칙이에요. IRP로 받으면 세금을 바로 떼지 않아서, 위 세금은 나중에 돈을 찾을 때 내요.</small></span></label></li>
-      <li><label><input type="checkbox"><span><b>못 쓴 연차수당 확인하기</b><small>남은 연차가 있다면 마지막 급여에 수당이 들어 있는지 봐요.</small></span></label></li>
-      <li><label><input type="checkbox"><span><b>원천징수영수증 두 가지 받기</b><small>퇴직소득 영수증과 근로소득 영수증이에요. 근로소득 영수증은 새 회사 연말정산 때 필요해요.</small></span></label></li>
-      <li><label><input type="checkbox"><span><b>실업급여 대상이면 이직확인서 요청하기</b><small>퇴사 다음 날부터 12개월 안에 받아야 하니 바로 고용센터에 신청해요. 스스로 그만두면 받지 못하는 경우가 많아요.</small></span></label></li>
-      <li><label><input type="checkbox"><span><b>건강보험료 비교하기</b><small>직장가입 기간이 통산 1년 이상이면 임의계속가입을 신청할 수 있어요. 첫 지역보험료 납부기한에서 2개월이 지나기 전까지 국민건강보험공단에 신청해요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>14일 안에 퇴직금과 남은 임금 받기</b><small>합의 없이 늦어지면 연 20% 이자가 붙고, 3년 안에 청구할 수 있어요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>퇴직금 받을 계좌 확인하기</b><small>300만원을 넘고 55세 전에 퇴사했다면 IRP 계좌로 받는 것이 원칙이에요. 이때 세금은 나중에 내요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>남은 연차수당 확인하기</b><small>마지막 급여에 들어 있는지 봐요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>원천징수영수증 두 가지 받기</b><small>퇴직소득용과 근로소득용이에요. 근로소득용은 새 회사 연말정산 때 필요해요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>실업급여 대상이면 이직확인서 요청하기</b><small>퇴사 다음 날부터 12개월 안에 받아야 해요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>건강보험료 비교하기</b><small>직장가입 기간이 1년 이상이면 임의계속가입을 신청할 수 있어요. 기한은 첫 지역보험료 납부기한 후 2개월까지예요.</small></span></label></li>
     </ul>
   </section>
 
   <section class="card">
     <h2>원천징수영수증도 만들어 볼까요?</h2>
-    <p class="hint">금액은 위에서 계산한 대로 자동으로 들어가요. 이름은 위 산정내역서 칸에 적은 것을 써요. 나머지 정보만 적고 출력해 주세요. 주민등록번호는 저장하지 않아요.</p>
-    <details><summary>회사·퇴직자 정보 적기</summary>
+    <p class="hint">금액과 이름은 자동으로 들어가요. 주민등록번호는 저장하지 않아요.</p>
+    <details class="ex" style="border:0;margin:0;padding:0"><summary>회사·퇴직자 정보 적기</summary>
     <div class="grid">
       <label>법인명(상호)<input id="biz" autocomplete="off"></label>
       <label>사업자등록번호<input id="bizNo" inputmode="numeric" autocomplete="off"></label>
@@ -185,18 +211,33 @@ details .grid{margin-top:10px}
       <button type="button" class="btn" id="xlsxBtn">산정 내역과 세금 엑셀로 저장</button>
       <button type="button" class="btn" id="clearBtn">모두 지우기</button>
     </div>
-    <p class="msg">소득세법 시행규칙 별지 제24호서식(2)(2026. 5. 22. 개정) 칸 번호대로 출력돼요. PDF로 저장하려면 인쇄 창에서 프린터를 "PDF로 저장"으로 골라 주세요. 국세청 제출은 홈택스에서 해야 해요.</p>
+    <p class="msg">별지 제24호서식(2)(2026. 5. 22. 개정) 기준이에요. 국세청 제출은 홈택스에서 해야 해요.</p>
     <p class="msg" id="msg" role="status"></p>
   </section>
 
   <!-- 인쇄할 때만 보이는 영수증 -->
   <section class="card" id="receiptCard"><div class="sheet"><div class="paper" id="paper"></div></div></section>
 
-  <section class="note">
-    <p><b>퇴직금</b> · 1일 평균임금 × 30일 × 재직일수 ÷ 365 (근로자퇴직급여 보장법 제8조). 1일 임금은 1전 단위, 퇴직금은 1원 단위로 올려요.</p>
-    <p><b>퇴직소득세</b> · 소득세법 제48조(공제), 제55조(세율), 시행령 제105조(근속연수)를 따라요. 근속연수는 1년이 안 되는 기간도 1년으로 봐요. 지방소득세는 소득세의 10%예요.</p>
-    <p><b>이 계산기에 맞지 않는 경우</b> · 퇴사 전 3개월 안에 육아휴직·출산휴가·산재 휴업·회사 사정으로 쉰 기간·승인받은 병가나 휴직·파업·예비군이나 병역·수습 3개월이 있는 경우(그 기간과 그때 받은 임금은 빼고 평균을 내요. 근로기준법 시행령 제2조), 직원이 4명 이하인 회사에서 2012년 이전부터 일한 경우, 퇴직금을 중간정산 받은 경우, 계약서의 한 달 기준시간이 자동으로 나온 시간과 다른 경우(예: 243시간), 세금을 나중에 내는 퇴직연금계좌(IRP)로 받는 경우, 확정기여형(DC) 퇴직연금, 임원 퇴직금 한도, 같은 해에 다른 퇴직금도 받은 경우, 비거주자, 일용직은 별도로 계산해야 해요.</p>
-    <p>적은 내용은 이 브라우저에만 저장되고 어디로도 보내지 않아요. 참고용 계산이니 실제 지급과 신고 전에 세무사나 노무사에게 확인해 주세요.</p>
+  <section class="card note">
+    <details class="ex"><summary>따로 계산해야 하는 경우</summary>
+      <ul>
+        <li>퇴사 전 3개월 안에 휴직, 출산휴가, 산재·회사 사정 휴업, 승인받은 병가, 파업, 예비군·병역, 수습 기간이 있을 때</li>
+        <li>급여명세서가 1일~말일 기준이 아니거나, 계약서의 한 달 기준시간이 다를 때</li>
+        <li>퇴직금을 중간정산 받았거나, 같은 해에 다른 퇴직금도 받았을 때</li>
+        <li>퇴직금을 IRP 계좌로 받거나, 확정기여형(DC) 퇴직연금일 때</li>
+        <li>직원 4명 이하 회사에서 2012년 이전부터 일했을 때</li>
+        <li>임원, 비거주자, 일용직일 때</li>
+      </ul>
+    </details>
+    <details class="ex"><summary>계산 방법과 근거 법령</summary>
+      <ul>
+        <li>퇴직금 = 1일 임금 × 30일 × 재직일수 ÷ 365 (근로자퇴직급여 보장법 제8조)</li>
+        <li>1일 임금은 평균임금과 통상임금 중 큰 금액 (근로기준법 제2조)</li>
+        <li>퇴직소득세는 소득세법 제48조·제55조, 시행령 제105조. 지방소득세는 소득세의 10%</li>
+        <li>1일 임금은 1전, 퇴직금은 1원 단위로 올려요.</li>
+      </ul>
+    </details>
+    <p>적은 내용은 이 브라우저에만 저장돼요. 참고용 계산이니 실제 지급과 신고 전에 전문가에게 확인해 주세요.</p>
   </section>
 </main>
 <script src="../_lib/save.js"></script>
@@ -315,8 +356,7 @@ details .grid{margin-top:10px}
     if (!h.raw) warns.push('근무시간을 적으면 통상임금과도 비교해 더 큰 금액으로 계산해요.');
     if (h.over) warns.push('하루 8시간, 일주일 40시간을 넘는 시간은 연장근무예요. 통상임금은 그 시간을 빼고 계산했어요. 월급에 연장수당이 섞여 있다면 급여 표에서 "달마다 다른 수당"으로 나눠 적어 주세요.');
     if (short) warns.push('4주 평균 1주 소정근로시간이 15시간 미만이면 법으로 정한 퇴직금 대상이 아니에요. 중간에 근로시간이 바뀌었다면 노무사와 상의해 주세요.');
-    if (ordinary > avg) warns.push('1일 통상임금이 평균임금보다 커서 통상임금으로 계산했어요(근로기준법 제2조 제2항). 회사 내역서가 평균임금으로만 계산했다면 금액이 다를 수 있어요.');
-    if (eligible && i.bonus) warns.push('상여금이 계약서나 회사 규정에 금액과 시기가 정해진 돈이라면 통상임금에도 들어갈 수 있어요(대법원 2020다247190, 2024. 12. 19.). 여기서는 평균임금에만 넣었으니 실제 퇴직금이 더 클 수 있어요.');
+    if (ordinary > avg) warns.push('1일 통상임금이 평균임금보다 커서 통상임금으로 계산했어요(근로기준법 제2조 제2항).');
     const pay = legal, free = 0, taxable = pay;
     if (i.exec) warns.push('임원 퇴직금은 정관이나 주주총회에서 정한 금액을 따르고, 한도(소득세법 제22조 제3항)를 넘는 돈은 근로소득이 돼요. 이 계산기로는 계산할 수 없으니 세무사와 상의해 주세요.');
     const m = months(start, last), years = Math.max(1, Math.ceil(m / 12));
@@ -380,10 +420,10 @@ details .grid{margin-top:10px}
       $('fillBtn').classList.toggle('hide', !ps.length);
     }
     ps.forEach(p => {
-      const sum = pay3m(p), span = `${md(p.from)}~${md(p.to)} ${p.days}일`;
+      const sum = pay3m(p), span = `${md(p.from)}~${md(p.to)} · ${p.days}일`;
       document.querySelector(`[data-note="${p.key}"]`).innerHTML = p.days < p.cover
-        ? `한 달 전체 금액을 적으세요. ${span}치만 자동으로 넣어요.${sum ? ` <b>→ ${won(sum)}원</b>` : ''}`
-        : p.cover < p.monthDays ? `${span} 일하고 받은 금액을 적으세요. 아직 못 받았다면 비우고 아래 버튼을 누르세요.` : `${span} 전체`;
+        ? `${span}치 계산${sum ? ` <b>${won(sum)}원</b>` : ''}`
+        : p.cover < p.monthDays ? `${span} 동안 받은 금액` : span;
     });
   }
   const rowsHtml = rows => rows.map(([k, v, c]) => `<tr class="${c || ''}"><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('');
@@ -440,9 +480,9 @@ details .grid{margin-top:10px}
     drawWages();
     const it = input(), h = Severance.hours(it.weekDays, it.dayHours), n1 = x => +x.toFixed(2);
     $('weekMsg').textContent = h.raw ? `${n1(h.raw)}시간` : '-';
-    $('weekNote').textContent = !h.raw ? '며칠, 몇 시간인지 적어 주세요.' : h.raw < 15 ? '주 15시간 미만이면 법으로 정한 퇴직금 대상이 아니에요.' : `쉬는 날에도 주는 주휴시간까지 더하면 한 달 ${h.month}시간이에요.`;
+    $('weekNote').textContent = !h.raw ? '며칠, 몇 시간인지 적어 주세요.' : h.raw < 15 ? '주 15시간 미만이면 법으로 정한 퇴직금 대상이 아니에요.' : `주휴시간을 더하면 한 달 ${h.month}시간`;
     const r = Severance.calc(it), ok = !r.errors.length; R = ok ? r : null;
-    $('leaveMsg').textContent = ok ? `퇴직일은 그다음 날(${r.leave})이에요.` : '퇴직일은 마지막으로 일한 날의 다음 날이에요.';
+    $('leaveMsg').textContent = ok ? `퇴직일은 다음 날인 ${kd(r.leave)}` : '마지막으로 일한 날이에요.';
     $('bonusN').textContent = ok ? `${kd(r.yearFrom)} ~ ${kd($('last').value)}` : '퇴사 전 1년';
     $('payBy').textContent = ok ? `${r.payBy}까지` : '-';
     $('sPay').textContent = ok ? won(r.pay) + '원' : '0원'; $('sTax').textContent = ok ? won(r.tax.wh + r.tax.whLocal) : '0';
