@@ -569,6 +569,16 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
     });
     line(647, 38, '합계', p => won(pay3m(p)) + ' 원', won(r.wages + r.bonusAdd + r.leaveAdd) + ' 원');
 
+    // 통상임금 산정: 평균임금 표와 따로, 한 달 기준으로 계산한 과정을 보임
+    const os = slip(fullBase(ps)), ob = num($('ordBonus').value), oy = 685, oh = 34;
+    cell(L, oy, 55, oy + oh * 4, '통\n상\n임\n금', H);
+    [['기본급 + 매달 수당', `${won(os.base || 0)} + ${won(os.fixed || 0)}`, won((os.base || 0) + (os.fixed || 0)) + ' 원'],
+     ['정기상여', `${won(ob)} ÷ 12`, won(r.ordBonusMonth) + ' 원'],
+     ['월 통상임금', '기본급 + 매달 수당 + 정기상여 한 달분', won(r.ordMonthTotal) + ' 원'],
+     ['1일 통상임금', r.ordinary ? `${won(r.ordMonthTotal)} ÷ ${r.monthHours}시간 × ${+r.h.day.toFixed(2)}시간` : '근무시간을 적지 않음', r.ordinary ? jeon(r.ordinary) + ' 원' : '-']]
+      .forEach(([k, f, v], i) => { const y = oy + oh * i; cell(55, y, 164, y + oh, k, H); cell(164, y, 747, y + oh, f); cell(747, y, E, y + oh, v, N); });
+    c.translate(0, oh * 4);                                       // 아래 칸은 통상임금 표만큼 내려 그림
+
     const useOrd = r.ordinary > r.avg, t = r.tax;
     cell(L, 685, 164, 725, '평균임금', H); cell(164, 685, 546, 725, jeon(r.avg) + ' 원', useOrd ? N : K);
     cell(546, 685, 664, 725, '통상임금', H); cell(664, 685, E, 725, jeon(r.ordinary) + ' 원', useOrd ? K : N);
