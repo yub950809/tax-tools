@@ -141,21 +141,28 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
 
   <section class="card">
     <h2>4. 상여금과 연차수당</h2>
-    <p class="hint">없으면 비워 두세요. 전체 금액을 적으면 평균임금에는 3개월분, 통상임금에는 한 달분만 자동으로 계산해요.</p>
+    <p class="hint">없으면 비워 두세요. 퇴직금은 <b>실제로 받은 돈</b>으로 한 번, <b>받기로 정해져 있던 돈</b>으로 한 번 계산해서 더 많은 쪽을 받아요. 그래서 상여금을 두 칸에 나눠 적어요.</p>
     <div class="grid">
-      <label>1년 동안 받은 상여금 (모두)<input class="money" id="bonus" inputmode="numeric" placeholder="0"><small id="bonusN">퇴사 전 1년</small><small>평균임금에 넣어요. 명세서 이름이 달라도 실제로 상여였다면 더해요.</small></label>
-      <label>그중 통상임금에 넣는 정기상여<input class="money" id="ordBonus" inputmode="numeric" placeholder="0"><small>계약서에 금액과 지급 시기가 정해진 상여만 1년치로 적어요. 실적·수수료처럼 금액이 달라지는 돈은 빼요.</small></label>
+      <label>① 1년 동안 받은 상여금 전부<input class="money" id="bonus" inputmode="numeric" placeholder="0"><small id="bonusN">퇴사 전 1년</small><small>이 기간에 받은 보너스를 이름과 상관없이 모두 더해요. 명절상여, 성과급, 인센티브 모두 넣어요.</small></label>
+      <label>② 그중 계약서에 정해진 상여<input class="money" id="ordBonus" inputmode="numeric" placeholder="0"><small>①에 적은 돈 중 근로계약서나 회사 규정에 "언제, 얼마"가 미리 정해져 있던 상여만 1년치로 적어요. 잘 모르겠으면 비워 두세요.</small></label>
       <label>회사 다니는 동안 받은 연차수당<input class="money" id="annual" inputmode="numeric" placeholder="0"><small>퇴사하면서 받은 연차수당은 빼요.</small></label>
     </div>
     <details class="ex"><summary>상여금·연차수당 적는 예시</summary>
       <table><thead><tr><th>받은 돈</th><th>이렇게 적어요</th></tr></thead><tbody>
-        <tr><td>계약서에 "연 200만원, 3월·5월 지급"처럼 정해진 상여 200만원</td><td>상여금 (모두)에 더하고, 정기상여에도 2,000,000</td></tr>
-        <tr><td>명세서에 "연장수당"으로 적혔지만 실제로는 위 계약서 상여</td><td>위와 같이 상여로 적어요</td></tr>
-        <tr><td>거래처 수수료의 20%처럼 실적에 따라 달라진 돈 74만원</td><td>상여금 (모두)에만 더해요</td></tr>
-        <tr><td>명절상여, 정해진 기준대로 받은 성과급</td><td>상여금 (모두)에 더해요</td></tr>
+        <tr><td>계약서에 "설·추석에 50만원씩" 정해진 명절상여 100만원</td><td>① 1,000,000<br>② 1,000,000</td></tr>
+        <tr><td>계약서에 "연봉 중 상여 200만원, 6월·12월 지급" 200만원</td><td>① 2,000,000<br>② 2,000,000</td></tr>
+        <tr><td>회사 실적이 좋아서 받은 성과급 100만원 (미리 정해진 금액이 아님)</td><td>① 1,000,000<br>② 적지 않아요</td></tr>
+        <tr><td>내 영업 실적에 따라 금액이 달라진 인센티브 50만원</td><td>① 500,000<br>② 적지 않아요</td></tr>
+        <tr><td>위 예시를 모두 받았다면</td><td>① 4,500,000<br>② 3,000,000</td></tr>
+        <tr><td>명세서에는 "○○수당"이라고 적혔지만 실제로는 상여로 받은 돈</td><td>상여금으로 보고 위와 같이 적어요</td></tr>
         <tr><td>작년에 못 쓴 연차 3일치 30만원을 올해 1월에 받음</td><td>연차수당 300,000</td></tr>
         <tr><td>퇴사하면서 남은 연차 5일치를 받음</td><td>적지 않아요</td></tr>
       </tbody></table>
+      <ul>
+        <li>①은 "실제로 받은 돈" 계산(평균임금)에 3개월분이 들어가요.</li>
+        <li>②는 "받기로 정해져 있던 돈" 계산(통상임금)에 한 달분이 들어가요.</li>
+        <li>②에 적은 돈은 ①에도 꼭 같이 더해 주세요.</li>
+      </ul>
     </details>
   </section>
 
@@ -362,7 +369,7 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
     if (!h.raw) warns.push('근무시간을 적으면 통상임금과도 비교해 더 큰 금액으로 계산해요.');
     if (h.over) warns.push('하루 8시간, 일주일 40시간을 넘는 시간은 연장근무예요. 통상임금은 그 시간을 빼고 계산했어요. 월급에 연장수당이 섞여 있다면 급여 표에서 "달마다 다른 수당"으로 나눠 적어 주세요.');
     if (short) warns.push('4주 평균 1주 소정근로시간이 15시간 미만이면 법으로 정한 퇴직금 대상이 아니에요. 중간에 근로시간이 바뀌었다면 노무사와 상의해 주세요.');
-    if ((i.ordBonus || 0) > (i.bonus || 0)) warns.push('통상임금에 넣는 정기상여가 1년 동안 받은 상여금(모두)보다 커요. 정기상여도 상여금(모두)에 더해 적어 주세요.');
+    if ((i.ordBonus || 0) > (i.bonus || 0)) warns.push('② 계약서에 정해진 상여가 ① 상여금 전부보다 커요. ②에 적은 돈도 ①에 같이 더해 주세요.');
     if (ordinary > avg) warns.push('1일 통상임금이 평균임금보다 커서 통상임금으로 계산했어요(근로기준법 제2조 제2항).');
     const pay = legal, free = 0, taxable = pay;
     if (i.exec) warns.push('임원 퇴직금은 정관이나 주주총회에서 정한 금액을 따르고, 한도(소득세법 제22조 제3항)를 넘는 돈은 근로소득이 돼요. 이 계산기로는 계산할 수 없으니 세무사와 상의해 주세요.');
@@ -436,8 +443,8 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
   const rowsHtml = rows => rows.map(([k, v, c]) => `<tr class="${c || ''}"><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('');
   function payRows(r) {
     return [['계산 시작일 ~ 마지막 근무일', `${r.start} ~ ${$('last').value}`], ['퇴직일 (마지막 근무일 다음 날)', r.leave], ['재직일수', won(r.serviceDays) + '일'],
-      ...r.periods.map(p => [`${ym(p)} 임금 (${p.days}일치)`, won(pay3m(p)) + '원']), ['3개월 임금 합계', won(r.wages) + '원'], ['상여금 3개월분 (× 3/12)', won(r.bonusAdd) + '원'], ['다니는 동안 받은 연차수당 3개월분 (× 3/12)', won(r.leaveAdd) + '원'], ['3개월 날수', r.totalDays + '일'],
-      ['1일 평균임금', jeon(r.avg) + '원'], ...(r.ordBonusMonth ? [['월 기본급 + 매달 똑같은 수당', won(monthOrd(r.periods)) + '원'], ['정기상여 한 달분 (× 1/12)', won(r.ordBonusMonth) + '원']] : []), ['월 통상임금', won(r.ordMonthTotal) + '원'], ['한 달 기준시간 / 하루 시간', `${r.monthHours}시간 / ${+r.h.day.toFixed(2)}시간`], ['1일 통상임금', r.ordinary ? jeon(r.ordinary) + '원' : '입력 안 함'], ['적용한 1일 임금 (큰 금액)', jeon(r.daily) + '원'],
+      ...r.periods.map(p => [`${ym(p)} 임금 (${p.days}일치)`, won(pay3m(p)) + '원']), ['3개월 임금 합계', won(r.wages) + '원'], ['상여금 전부의 3개월분 (× 3/12)', won(r.bonusAdd) + '원'], ['다니는 동안 받은 연차수당 3개월분 (× 3/12)', won(r.leaveAdd) + '원'], ['3개월 날수', r.totalDays + '일'],
+      ['1일 평균임금', jeon(r.avg) + '원'], ...(r.ordBonusMonth ? [['월 기본급 + 매달 똑같은 수당', won(monthOrd(r.periods)) + '원'], ['계약서에 정해진 상여 한 달분 (× 1/12)', won(r.ordBonusMonth) + '원']] : []), ['월 통상임금', won(r.ordMonthTotal) + '원'], ['한 달 기준시간 / 하루 시간', `${r.monthHours}시간 / ${+r.h.day.toFixed(2)}시간`], ['1일 통상임금', r.ordinary ? jeon(r.ordinary) + '원' : '입력 안 함'], ['적용한 1일 임금 (큰 금액)', jeon(r.daily) + '원'],
       ['퇴직금 (세금 떼기 전)', won(r.pay) + '원', 'key']];
   }
   function taxRows(r) {
