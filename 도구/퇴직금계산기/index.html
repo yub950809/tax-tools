@@ -567,7 +567,7 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
     const sum = f => ps.reduce((a, p) => a + f(p), 0);
     const line = (y, h, label, f, total, x0 = 55, o = N) => { cell(x0, y, 164, y + h, label, H); ps.forEach((p, i) => cell(X(i), y, X(i + 1), y + h, f(p), o)); cell(747, y, E, y + h, total, o); };
     line(458, 37, '기간별일수', p => p.days, r.totalDays, L, {});
-    cell(L, 495, 55, 685, '임\n금\n내\n역', H);
+    cell(L, 495, 55, 685, '임금\n내역\n\n(평균\n임금)', H);
     line(495, 38, '기본급', p => won(part(p, 'base')) + ' 원', won(sum(p => part(p, 'base'))) + ' 원');
     const extra = p => part(p, 'fixed') + part(p, 'extra');
     line(533, 38, '제수당', p => won(extra(p)) + ' 원', won(sum(extra)) + ' 원');
