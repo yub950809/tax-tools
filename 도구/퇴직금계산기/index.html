@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퇴직금 계산기 + 퇴직소득 원천징수영수증</title>
+<meta name="description" content="입사일, 마지막 근무일, 퇴직 전 3개월 임금을 넣으면 퇴직금이 얼마인지 알려 드려요. 퇴직금에서 뗄 세금까지 이어서 계산하고, 퇴직소득 원천징수영수증 서식의 칸 번호대로 채워서 보여 드려요.">
+<meta name="features" content="평균임금과 통상임금 중 큰 금액으로 자동 계산해요|급여명세서 금액을 그대로 적으면 날짜만큼 자동으로 나눠요|근속연수공제부터 산출세액까지 풀이 과정을 보여 줘요|세금을 뗀 뒤 실제로 받는 금액까지 알려 줘요|퇴직금 산정내역서를 PDF로 저장해요|원천징수영수증은 인쇄·PDF로, 산정 내역은 엑셀로 저장해요">
+<meta name="tax-category" content="원천세">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f4f6f5;--panel:#fff;--ink:#1b2422;--muted:#5f6b68;--line:#e0e5e3;--accent:#1f6b5c;--on:#fff;--soft:#e5f1ed;--pink:#fdf0f3;--pink-line:#f2c6d1;--warn:#8a5000;--warn-soft:#fff3dc;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1413;--panel:#171e1c;--ink:#e6ebe8;--muted:#9aa8a3;--line:#27302d;--accent:#6fc9b2;--on:#0f1413;--soft:#16302a;--pink:#2c1c21;--pink-line:#5a3440;--warn:#ffc76a;--warn-soft:#38290f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hide{display:none!important}
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top div{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.top a{color:var(--muted);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;margin:0}
+main{max-width:1080px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:18px;margin:0 0 4px}
+.hint{margin:0 0 12px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+.grid label,.fill label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}
+.auto{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500}.auto b{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:10px;background:var(--soft);color:var(--accent);font-size:16px}
+.grid small{font-weight:400;color:var(--muted);line-height:1.4}
+.grid .wide{grid-column:span 2}
+input:not([type=checkbox]),select{width:100%;border:1px solid var(--pink-line);background:var(--pink);border-radius:10px;padding:9px 10px;min-height:44px;font-size:16px}
+input.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.grid .check{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.check input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.fill{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:var(--soft);border-radius:12px;padding:12px;margin-bottom:12px}
+.fill label{flex:1 1 160px}
+table.w{width:100%;border-collapse:collapse;font-size:15px}
+.w th,.w td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.w th{font-size:13px;color:var(--muted);font-weight:500}
+.w .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:420px){#tPay td,#tTax td{white-space:normal;word-break:keep-all}}
+.w tr.tot td{font-weight:700;border-bottom:0}
+.w tr.key td{font-weight:700;color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+details .grid{margin-top:10px}
+.sum{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box .k{font-size:13px;color:var(--muted)}
+.box .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.box.big{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.big .k{color:inherit}
+.big .v{font-size:clamp(26px,4vw,34px)}
+.warns{margin:0;padding:12px 16px 12px 34px;background:var(--warn-soft);color:var(--warn);border-radius:12px;font-size:14.5px}
+.say{margin:0}.say b{color:var(--accent)}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:10px}.todo label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.todo input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}.todo small{display:block;color:var(--muted);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.msg{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.guide{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}.guide div{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px}.guide div:last-child{background:var(--warn-soft)}.guide b{display:block}.guide b{color:var(--accent)}.guide div:last-child b{color:var(--warn)}@media (max-width:800px){.guide{grid-template-columns:1fr}}
+.note{color:var(--muted);font-size:13.5px;line-height:1.65}
+.note p{margin:0 0 6px}.note b{color:var(--ink)}
+@media (max-width:800px){.grid,.two{grid-template-columns:1fr}.grid .wide{grid-column:auto}.sum{grid-template-columns:1fr 1fr}.sum .big{grid-column:1/-1}.card{padding:14px}
+  .w.in thead{display:none}.w.in tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.w.in td{border:0;padding:0}.w.in td:first-child{grid-column:1/-1}.w.in td:nth-child(4){grid-column:1/-1}.w.in td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted)}}
+.w.in small{display:block;font-size:13px;color:var(--muted);line-height:1.45}.w.in small b{color:var(--accent)}.w.in td{vertical-align:top}.w.in td:first-child{width:34%}@media (max-width:800px){.w.in td:first-child{width:auto}}
+/* 원천징수영수증: 종이 서식이라 항상 흰 바탕 */
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+#formImg{display:block;width:100%;min-width:640px;max-width:900px;margin:0 auto}
+.paper{margin:0 auto;padding:18px;background:#fff;color:#111;font-size:11px;line-height:1.35}
+.paper h3{text-align:center;font-size:17px;margin:4px 0 2px}
+.paper p{margin:2px 0}.paper .c{text-align:center}
+.paper table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:-1px}
+.paper th,.paper td{border:1px solid #555;padding:3px 4px;font-weight:400;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.paper th{background:#f1f3f2}
+.paper .s{text-align:center;font-weight:700}
+.paper td.n{text-align:right;font-variant-numeric:tabular-nums}
+.paper tr.b td{font-weight:700}
+.paper .sign{display:flex;justify-content:space-between;margin-top:10px}
+#receiptCard{display:none}
+@page{size:A4 portrait;margin:8mm}
+@media print{body{background:#fff}body *{visibility:hidden}#paper,#paper *{visibility:visible}.sheet{overflow:visible;border:0}
+  header,main>*:not(#receiptCard),#receiptCard>*:not(.sheet){display:none!important}main{display:block;padding:0;max-width:none}#receiptCard{display:block;border:0;padding:0}.paper{width:100%;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top"><div><a href="/#wht">← 자료실</a><h1>퇴직금 계산기 + 퇴직소득 원천징수영수증</h1></div></header>
+<main>
+  <section class="card">
+    <h2>1. 언제부터 언제까지 일했나요?</h2>
+    <p class="hint">날짜와 급여명세서 금액만 적으면 예상 퇴직금이 바로 나와요. 분홍색 칸만 적으면 돼요. 날짜는 <b>20261231</b>처럼 숫자만 쳐도 돼요.</p>
+    <div class="grid">
+      <label>입사일<input type="date" id="hire"></label>
+      <label>마지막 근무일<input type="date" id="last"><small id="leaveMsg">퇴직일은 마지막으로 일한 날의 다음 날이에요.</small></label>
+      <div class="auto" aria-live="polite">퇴직금 받을 기한<b id="payBy">-</b><small>퇴사 후 14일 이내가 원칙이에요. 회사와 합의하면 늦출 수 있어요.</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. 일주일에 며칠, 하루 몇 시간 일했나요?</h2>
+    <p class="hint">근로계약서에 적힌 시간을 적어요. <b>점심시간 같은 쉬는 시간과 연장근무는 빼요.</b> 예) 9시~18시, 점심 1시간 → 8시간 / 9시~17시 30분, 점심 1시간 → 7.5시간</p>
+    <div class="grid">
+      <label>일주일에 일하는 날<input id="weekDays" inputmode="decimal" value="5"><small>예) 월~금이면 5</small></label>
+      <label>하루에 일하는 시간<input id="dayHours" inputmode="decimal" value="8"><small>30분은 0.5로 적어요. 요일마다 다르면 평균을 적어요.</small></label>
+      <div class="auto" aria-live="polite">일주일 근무시간<b id="weekMsg">-</b><small id="weekNote"></small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. 급여명세서를 보고 그대로 적어 주세요</h2>
+    <p class="hint">필요한 달은 자동으로 골라 드려요. <b>날짜만큼 나누는 계산은 저희가 해요.</b> 명세서에 적힌 세금 떼기 전 금액을 그대로 옮기면 돼요.</p>
+    <table class="w in"><thead><tr><th>급여명세서</th><th>기본급</th><th>매달 똑같은 수당 (식대 등)</th><th>달마다 다른 수당 (연장 등)</th></tr></thead><tbody id="wages"></tbody></table>
+    <div class="acts" style="margin:10px 0 14px"><button type="button" class="btn" id="fillBtn">빈 달은 같은 월급으로 채우기</button><span class="msg" id="fillMsg" role="status"></span></div>
+    <div class="guide">
+      <div><b>매달 똑같은 수당</b><span>식대, 직책·자격·근속수당, 교통비·차량유지비처럼 매달 같은 금액으로 받는 돈. 비과세 식대도 적어요.</span></div>
+      <div><b>달마다 다른 수당</b><span>연장·야간·휴일수당처럼 일한 만큼 받는 돈. 금액이 매달 같아도 연장수당이면 여기에 적어요.</span></div>
+      <div><b>수당 칸에 적지 않는 돈</b><span>상여금과 연차수당은 바로 아래에 적는 칸이 따로 있어요. 출장비처럼 내가 쓴 돈을 돌려받은 것과 축의금·조의금은 아예 적지 않아요.</span></div>
+    </div>
+    <p class="hint">명세서가 1일~말일 기준이 아니라면 결과가 조금 다를 수 있어요.</p>
+    <div class="grid">
+      <label>1년 동안 받은 상여금 합계<input class="money" id="bonus" inputmode="numeric" placeholder="없으면 비워 두세요"><small><span id="bonusN">퇴사 전 1년</span> 동안 받은 상여금, 명절상여, 정해진 기준대로 받은 성과급을 모두 더해 적어요. 3개월분만 자동으로 넣어요.</small></label>
+      <label>회사 다니는 동안 받은 연차수당<input class="money" id="annual" inputmode="numeric" placeholder="대부분 비워 두면 돼요"><small><b>적어요</b> · 계속 다니면서, 지난해 못 쓴 연차를 돈으로 받았을 때. 3개월분만 자동으로 넣어요.<br>예) 작년에 못 쓴 연차 3일치 30만원을 올해 1월 월급날 받았다 → 300,000<br><b>적지 않아요</b> · 퇴사하면서 남은 연차를 돈으로 받았을 때. 퇴직금과 따로 받는 돈이에요.<br>예) 남은 연차 5일치를 마지막 월급과 함께 받았다 → 비워 두기</small></label>
+    </div>
+  </section>
+
+  <section class="sum" aria-live="polite">
+    <div class="box big"><div class="k">예상 퇴직금 (세금 떼기 전)</div><div class="v" id="sPay">0원</div></div>
+    <div class="box"><div class="k">떼는 세금</div><div class="v" id="sTax">0</div></div>
+    <div class="box"><div class="k">실제로 받는 금액</div><div class="v" id="sNet">0</div></div>
+  </section>
+  <p class="card say hide" id="say"></p>
+  <ul class="warns hide" id="warns" role="status"></ul>
+
+  <div class="two">
+    <section class="card"><h2>퇴직금 산정 내역</h2><table class="w" id="tPay"></table></section>
+    <section class="card"><h2>퇴직소득세 계산</h2><table class="w" id="tTax"></table></section>
+  </div>
+
+  <section class="card" id="formCard">
+    <h2>퇴직금 산정내역서로 보기</h2>
+    <p class="hint">위에서 계산한 값이 회사에서 받는 산정내역서와 같은 모양으로 채워져요. 받은 내역서와 나란히 놓고 비교해 보세요.</p>
+    <div class="grid">
+      <label>이름 (선택)<input id="name" autocomplete="off" placeholder="비워 둬도 돼요"></label>
+    </div>
+    <div class="acts" style="margin:12px 0"><button type="button" class="btn primary" id="pdfBtn">출력 (PDF로 저장)</button><span class="msg" id="pdfMsg" role="status"></span></div>
+    <p class="hint" id="formHint">날짜와 급여를 적으면 여기에 내역서가 나와요.</p>
+    <div class="sheet hide" id="formSheet"><img id="formImg" alt="퇴직금 산정내역서. 위 퇴직금 산정 내역 표와 같은 내용이에요."></div>
+  </section>
+
+  <section class="card">
+    <h2>퇴사할 때 챙길 것</h2>
+    <p class="hint">하나씩 확인하며 표시해 보세요.</p>
+    <ul class="todo">
+      <li><label><input type="checkbox"><span><b>14일 안에 퇴직금과 남은 임금 받기</b><small id="lateMsg">회사와 날짜를 미루기로 합의하지 않았는데 늦어지면 원칙적으로 연 20% 지연이자가 붙어요. 퇴직금을 청구할 수 있는 기간은 3년이에요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>퇴직금 받을 계좌 확인하기</b><small>퇴직금이 300만원을 넘고 55세가 되기 전에 퇴사했다면 본인 이름의 IRP(개인형 퇴직연금) 계좌로 받는 것이 원칙이에요. IRP로 받으면 세금을 바로 떼지 않아서, 위 세금은 나중에 돈을 찾을 때 내요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>못 쓴 연차수당 확인하기</b><small>남은 연차가 있다면 마지막 급여에 수당이 들어 있는지 봐요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>원천징수영수증 두 가지 받기</b><small>퇴직소득 영수증과 근로소득 영수증이에요. 근로소득 영수증은 새 회사 연말정산 때 필요해요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>실업급여 대상이면 이직확인서 요청하기</b><small>퇴사 다음 날부터 12개월 안에 받아야 하니 바로 고용센터에 신청해요. 스스로 그만두면 받지 못하는 경우가 많아요.</small></span></label></li>
+      <li><label><input type="checkbox"><span><b>건강보험료 비교하기</b><small>직장가입 기간이 통산 1년 이상이면 임의계속가입을 신청할 수 있어요. 첫 지역보험료 납부기한에서 2개월이 지나기 전까지 국민건강보험공단에 신청해요.</small></span></label></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>원천징수영수증도 만들어 볼까요?</h2>
+    <p class="hint">금액은 위에서 계산한 대로 자동으로 들어가요. 이름은 위 산정내역서 칸에 적은 것을 써요. 나머지 정보만 적고 출력해 주세요. 주민등록번호는 저장하지 않아요.</p>
+    <details><summary>회사·퇴직자 정보 적기</summary>
+    <div class="grid">
+      <label>법인명(상호)<input id="biz" autocomplete="off"></label>
+      <label>사업자등록번호<input id="bizNo" inputmode="numeric" autocomplete="off"></label>
+      <label>대표자<input id="ceo" autocomplete="off"></label>
+      <label class="wide">회사 주소<input id="bizAddr" autocomplete="off"></label>
+      <label>퇴직 사유<select id="reason"><option>자발적 퇴직</option><option>정년퇴직</option><option>정리해고</option><option>임원퇴직</option><option>중간정산</option><option>기 타</option></select></label>
+      <label>퇴직금 지급일 (선택)<input type="date" id="paid"><small>영수증의 지급일 칸에 들어가요. 적으면 세금 신고 기한도 알려 드려요.</small></label>
+     <label>주민등록번호<input id="rrn" inputmode="numeric" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" id="exec">임원이에요</label>
+      <label class="wide">퇴직자 주소<input id="addr" autocomplete="off"></label>
+      <label>퇴직연금(DB) 가입일<input type="date" id="dbDate"><small>확정급여형에 가입했을 때만</small></label>
+    </div></details>
+    <div class="acts">
+      <button type="button" class="btn primary" id="printBtn">원천징수영수증 인쇄 · PDF로 저장</button>
+      <button type="button" class="btn" id="xlsxBtn">산정 내역과 세금 엑셀로 저장</button>
+      <button type="button" class="btn" id="clearBtn">모두 지우기</button>
+    </div>
+    <p class="msg">소득세법 시행규칙 별지 제24호서식(2)(2026. 5. 22. 개정) 칸 번호대로 출력돼요. PDF로 저장하려면 인쇄 창에서 프린터를 "PDF로 저장"으로 골라 주세요. 국세청 제출은 홈택스에서 해야 해요.</p>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <!-- 인쇄할 때만 보이는 영수증 -->
+  <section class="card" id="receiptCard"><div class="sheet"><div class="paper" id="paper"></div></div></section>
+
+  <section class="note">
+    <p><b>퇴직금</b> · 1일 평균임금 × 30일 × 재직일수 ÷ 365 (근로자퇴직급여 보장법 제8조). 1일 임금은 1전 단위, 퇴직금은 1원 단위로 올려요.</p>
+    <p><b>퇴직소득세</b> · 소득세법 제48조(공제), 제55조(세율), 시행령 제105조(근속연수)를 따라요. 근속연수는 1년이 안 되는 기간도 1년으로 봐요. 지방소득세는 소득세의 10%예요.</p>
+    <p><b>이 계산기에 맞지 않는 경우</b> · 퇴사 전 3개월 안에 육아휴직·출산휴가·산재 휴업·회사 사정으로 쉰 기간·승인받은 병가나 휴직·파업·예비군이나 병역·수습 3개월이 있는 경우(그 기간과 그때 받은 임금은 빼고 평균을 내요. 근로기준법 시행령 제2조), 직원이 4명 이하인 회사에서 2012년 이전부터 일한 경우, 퇴직금을 중간정산 받은 경우, 계약서의 한 달 기준시간이 자동으로 나온 시간과 다른 경우(예: 243시간), 세금을 나중에 내는 퇴직연금계좌(IRP)로 받는 경우, 확정기여형(DC) 퇴직연금, 임원 퇴직금 한도, 같은 해에 다른 퇴직금도 받은 경우, 비거주자, 일용직은 별도로 계산해야 해요.</p>
+    <p>적은 내용은 이 브라우저에만 저장되고 어디로도 보내지 않아요. 참고용 계산이니 실제 지급과 신고 전에 세무사나 노무사에게 확인해 주세요.</p>
+  </section>
+</main>
+<script src="../_lib/save.js"></script>
+<script>
+// 퇴직금·퇴직소득세 계산 (화면과 분리된 계산식)
+// 근거: 근로자퇴직급여 보장법 제4조·제8조, 근로기준법 제2조, 소득세법 제48조·제55조·제86조·제146조, 같은 법 시행령 제105조·제202조의2
+(function (root) {
+  const DAY = 86400000;
+  const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; };
+  const iso = d => d.toISOString().slice(0, 10);
+  const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+  const diff = (a, b) => Math.round((b - a) / DAY);
+  const lastDay = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  // 같은 날짜가 없는 달은 그 달 말일로 맞춤
+  function addMonths(d, n) {
+    const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
+    return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), Math.min(d.getUTCDate(), lastDay(t.getUTCFullYear(), t.getUTCMonth()))));
+  }
+  const ceil2 = x => Math.max(0, Math.ceil(x * 100 - 1e-6)) / 100;      // 전(1/100원) 단위 올림
+  const floor = x => Math.floor(x + 1e-6);
+  const floor10 = x => Math.floor((x + 1e-6) / 10) * 10;
+
+  // 퇴직 전 3개월을 달력의 달마다 나눔
+  function periods(lastWork, startWork) {
+    const last = parse(lastWork); if (!last) return [];
+    const leave = addDays(last, 1);
+    let s = addMonths(leave, -3);
+    const st = parse(startWork); if (st && st > s) s = st;
+    const out = [];
+    while (s < leave) {
+      const y = s.getUTCFullYear(), m = s.getUTCMonth(), monthEnd = new Date(Date.UTC(y, m, lastDay(y, m)));
+      const e = monthEnd < last ? monthEnd : last;
+      const head = new Date(Date.UTC(y, m, 1)), cs = st && st > head ? st : head;
+      // cover: 그 달 급여명세서가 담고 있는 날수(일한 날), days: 그중 퇴직 전 3개월에 들어가는 날수
+      out.push({ key: iso(s).slice(0, 7), from: iso(s), to: iso(e), days: diff(s, e) + 1, cover: diff(cs, e) + 1, coverFrom: iso(cs), monthDays: lastDay(y, m) });
+      s = addDays(e, 1);
+    }
+    return out;
+  }
+
+  // 시작일부터 마지막 날까지의 개월 수. 한 달이 안 되는 나머지는 1개월로 봄
+  function months(start, last) {
+    const end = addDays(last, 1); let n = 0;
+    while (addMonths(start, n) < end) n++;
+    return n;
+  }
+
+  // 소득세법 제48조 제1항 제1호
+  function serviceDeduction(y) {
+    if (y <= 5) return 1000000 * y;
+    if (y <= 10) return 5000000 + 2000000 * (y - 5);
+    if (y <= 20) return 15000000 + 2500000 * (y - 10);
+    return 40000000 + 3000000 * (y - 20);
+  }
+  // 소득세법 제48조 제1항 제2호
+  function convertedDeduction(v) {
+    if (v <= 8000000) return v;
+    if (v <= 70000000) return floor(8000000 + (v - 8000000) * 0.6);
+    if (v <= 100000000) return floor(45200000 + (v - 70000000) * 0.55);
+    if (v <= 300000000) return floor(61700000 + (v - 100000000) * 0.45);
+    return floor(151700000 + (v - 300000000) * 0.35);
+  }
+  // 소득세법 제55조 제1항
+  function basicTax(b) {
+    const T = [[14e6, 0, 0, .06], [50e6, 14e6, 840000, .15], [88e6, 50e6, 6240000, .24], [150e6, 88e6, 15360000, .35],
+      [300e6, 150e6, 37060000, .38], [500e6, 300e6, 94060000, .40], [1000e6, 500e6, 174060000, .42], [Infinity, 1000e6, 384060000, .45]];
+    const r = T.find(t => b <= t[0]);
+    return floor(r[2] + (b - r[1]) * r[3]);
+  }
+
+  // pay: 과세대상 퇴직급여, years: 근속연수
+  function tax(pay, years) {
+    const ded1 = Math.min(pay, serviceDeduction(years));
+    const conv = floor((pay - ded1) * 12 / years);
+    const ded2 = convertedDeduction(conv);
+    const base = conv - ded2;
+    const convTax = basicTax(base);
+    const calcTax = floor(convTax * years / 12);
+    let wh = floor10(calcTax);
+    const small = wh > 0 && wh < 1000;                     // 소액 부징수 (제86조)
+    if (small) wh = 0;
+    const whLocal = floor10(wh / 10);
+    return { pay, years, ded1, conv, ded2, base, convTax, calcTax,
+      calcLocal: floor(calcTax / 10), wh, whLocal, small };
+  }
+
+  // 근무시간 → 통상임금 기준시간(근로기준법 시행령 제6조, 별표 2)
+  // 법정 한도(1일 8시간, 1주 40시간)까지만 소정근로시간으로 보고, 주 15시간 이상이면 주휴를 더함
+  function hours(days, per) {
+    const raw = days * per, d8 = Math.min(per, 8), week = Math.min(days * d8, 40), rest = week >= 15 ? week / 5 : 0;
+    const month = week ? Math.ceil((week + rest) * 365 / 84 - 1e-6) : 0;
+    // 주 5일보다 적게 일하면 1일 시간 = 4주 소정근로시간 ÷ 통상 근로자의 4주 근무일(주 5일)
+    const day = days * d8 > 40 ? d8 : days ? week / Math.max(5, days) : 0;
+    return { raw, week, rest, month, day, over: per > 8 || raw > 40 };
+  }
+
+  function calc(i) {
+    const errors = [], warns = [];
+    const hire = parse(i.hire), last = parse(i.last);
+    if (!hire || !last) return { errors: ['입사일과 마지막 근무일을 적어 주세요.'], warns };
+    if (last < hire) return { errors: ['마지막 근무일이 입사일보다 빨라요. 날짜를 다시 확인해 주세요.'], warns };
+    const leave = addDays(last, 1), start = hire;
+    const ps = periods(i.last, i.hire);
+    const totalDays = ps.reduce((a, p) => a + p.days, 0);
+    const wages = (i.wages || []).slice(0, ps.length).reduce((a, w) => a + (w.base || 0) + (w.extra || 0), 0);
+    const bonusAdd = (i.bonus || 0) * 3 / 12, leaveAdd = (i.annual || 0) * 3 / 12;
+
+    const avg = ceil2((wages + bonusAdd + leaveAdd) / totalDays);
+    const h = hours(i.weekDays || 0, i.dayHours || 0), monthHours = h.month;
+    const ordinary = i.ordMonth && monthHours && h.day ? ceil2(i.ordMonth / monthHours * h.day) : 0;
+    const daily = Math.max(avg, ordinary);
+    const serviceDays = diff(start, leave);
+    const overYear = leave >= addMonths(hire, 12), short = h.raw > 0 && h.raw < 15, eligible = overYear && !short;
+    const legal = eligible ? Math.max(0, Math.ceil(daily * 30 * serviceDays / 365 - 1e-6)) : 0;
+    if (!overYear) warns.push('일한 기간이 1년이 안 되어 법으로 정한 퇴직금은 없어요.');
+    if (!h.raw) warns.push('근무시간을 적으면 통상임금과도 비교해 더 큰 금액으로 계산해요.');
+    if (h.over) warns.push('하루 8시간, 일주일 40시간을 넘는 시간은 연장근무예요. 통상임금은 그 시간을 빼고 계산했어요. 월급에 연장수당이 섞여 있다면 급여 표에서 "달마다 다른 수당"으로 나눠 적어 주세요.');
+    if (short) warns.push('4주 평균 1주 소정근로시간이 15시간 미만이면 법으로 정한 퇴직금 대상이 아니에요. 중간에 근로시간이 바뀌었다면 노무사와 상의해 주세요.');
+    if (ordinary > avg) warns.push('1일 통상임금이 평균임금보다 커서 통상임금으로 계산했어요(근로기준법 제2조 제2항). 회사 내역서가 평균임금으로만 계산했다면 금액이 다를 수 있어요.');
+    if (eligible && i.bonus) warns.push('상여금이 계약서나 회사 규정에 금액과 시기가 정해진 돈이라면 통상임금에도 들어갈 수 있어요(대법원 2020다247190, 2024. 12. 19.). 여기서는 평균임금에만 넣었으니 실제 퇴직금이 더 클 수 있어요.');
+    const pay = legal, free = 0, taxable = pay;
+    if (i.exec) warns.push('임원 퇴직금은 정관이나 주주총회에서 정한 금액을 따르고, 한도(소득세법 제22조 제3항)를 넘는 돈은 근로소득이 돼요. 이 계산기로는 계산할 수 없으니 세무사와 상의해 주세요.');
+    const m = months(start, last), years = Math.max(1, Math.ceil(m / 12));
+    const t = tax(taxable, years);
+    if (t.small) warns.push('뗄 소득세가 1,000원 미만이라 떼지 않아요(소득세법 제86조).');
+
+    // 지급일과 기한. 늦게 주면 제147조에 따라 정해진 날에 준 것으로 봄
+    const y = last.getUTCFullYear(), paid = parse(i.paid);
+    let due = null;
+    if (paid) {
+      const limit = last.getUTCMonth() < 11 ? new Date(Date.UTC(y, 11, 31)) : new Date(Date.UTC(y + 1, 2, 0));
+      const deemed = paid > limit ? limit : paid;
+      if (paid > limit) warns.push(`세금 계산에서는 ${iso(limit)}에 지급한 것으로 봐요(소득세법 제147조). 원천세 신고 기한도 그날 기준이에요.`);
+      const dy = deemed.getUTCFullYear(), dm = deemed.getUTCMonth();
+      due = { tax: iso(new Date(Date.UTC(dy, dm + 1, 10))), receipt: iso(new Date(Date.UTC(dy, dm + 2, 0))) };
+    }
+    return { errors, warns, h, monthHours, start: iso(start), leave: iso(leave), periods: ps, totalDays, wages, bonusAdd, leaveAdd, avg, ordinary, daily,
+      serviceDays, eligible, legal, pay, free, taxable, months: m, years, tax: t,
+      net: pay - t.wh - t.whLocal, payBy: iso(addDays(last, 14)), yearFrom: iso(new Date(Math.max(hire, addMonths(leave, -12)))), report: `${y + 1}-03-10`, due,
+      taxFrom: start > new Date(Date.UTC(y, 0, 1)) ? iso(start) : `${y}-01-01` };
+  }
+
+  root.Severance = { calc, hours, tax, periods, months, parse, serviceDeduction, convertedDeduction, basicTax };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), KEY = 'severance-v2';
+  const MONEY = ['bonus', 'annual'];
+  const TEXT = ['hire', 'last', 'paid', 'weekDays', 'dayHours', 'reason', 'biz', 'bizNo', 'ceo', 'bizAddr', 'name', 'addr', 'dbDate'];
+  const CHECK = ['exec'], SECRET = ['rrn'];   // SECRET은 저장하지 않음
+  const num = s => parseInt(String(s || '').replace(/[^0-9]/g, ''), 10) || 0;
+  const won = n => Math.round(n).toLocaleString('ko-KR');
+  const jeon = n => n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kd = s => s ? s.replace(/-/g, '. ') + '.' : '';
+  let slips = {}, R = null, shape = '';                            // slips: 달(2026-06)별 급여명세서 금액
+
+  const periods = () => Severance.periods($('last').value, $('hire').value);
+  const slip = p => slips[p.key] || {};
+  const part = (p, k) => Math.round((slip(p)[k] || 0) * p.days / p.cover);      // 명세서 금액 중 3개월에 들어가는 날만큼
+  const pay3m = p => part(p, 'base') + part(p, 'fixed') + part(p, 'extra');
+  const fullBase = ps => (ps.filter(p => p.cover === p.monthDays && slip(p).base).pop() || { key: '' });
+  // 월 통상임금: 한 달을 다 일한 가장 최근 달의 기본급 + 매달 똑같은 수당
+  const monthOrd = ps => { const s = slip(fullBase(ps)); return (s.base || 0) + (s.fixed || 0); };
+  const input = (ps = periods()) => ({ hire: $('hire').value, last: $('last').value, paid: $('paid').value,
+    wages: ps.map(p => ({ base: part(p, 'base'), extra: part(p, 'fixed') + part(p, 'extra') })),
+    bonus: num($('bonus').value), annual: num($('annual').value), ordMonth: monthOrd(ps),
+    weekDays: parseFloat($('weekDays').value) || 0, dayHours: parseFloat($('dayHours').value) || 0,
+    exec: $('exec').checked });
+
+  const md = s => `${+s.slice(5, 7)}/${+s.slice(8)}`, ym = p => `${p.key.slice(0, 4)}년 ${+p.key.slice(5)}월`;
+  const FIELDS = [['base', '기본급'], ['fixed', '매달 똑같은 수당'], ['extra', '달마다 다른 수당']];
+  function drawWages() {
+    const ps = periods(), key = ps.map(p => p.from + p.to + p.cover).join();
+    if (key !== shape || !ps.length) {
+      shape = key;
+      $('wages').innerHTML = ps.length ? ps.map(p => `<tr><td><b>${ym(p)}</b><small data-note="${p.key}"></small></td>${FIELDS.map(([k, l]) =>
+        `<td data-l="${l}"><input class="money" data-m="${p.key}" data-k="${k}" inputmode="numeric" aria-label="${ym(p)} ${l}" placeholder="0" value="${slip(p)[k] ? won(slip(p)[k]) : ''}"></td>`).join('')}</tr>`).join('')
+        : '<tr><td colspan="4">1번에서 날짜를 적으면 필요한 달이 여기에 나와요.</td></tr>';
+      $('fillBtn').classList.toggle('hide', !ps.length);
+    }
+    ps.forEach(p => {
+      const sum = pay3m(p), span = `${md(p.from)}~${md(p.to)} ${p.days}일`;
+      document.querySelector(`[data-note="${p.key}"]`).innerHTML = p.days < p.cover
+        ? `한 달 전체 금액을 적으세요. ${span}치만 자동으로 넣어요.${sum ? ` <b>→ ${won(sum)}원</b>` : ''}`
+        : p.cover < p.monthDays ? `${span} 일하고 받은 금액을 적으세요. 아직 못 받았다면 비우고 아래 버튼을 누르세요.` : `${span} 전체`;
+    });
+  }
+  const rowsHtml = rows => rows.map(([k, v, c]) => `<tr class="${c || ''}"><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('');
+  function payRows(r) {
+    return [['계산 시작일 ~ 마지막 근무일', `${r.start} ~ ${$('last').value}`], ['퇴직일 (마지막 근무일 다음 날)', r.leave], ['재직일수', won(r.serviceDays) + '일'],
+      ...r.periods.map(p => [`${ym(p)} 임금 (${p.days}일치)`, won(pay3m(p)) + '원']), ['3개월 임금 합계', won(r.wages) + '원'], ['상여금 3개월분 (× 3/12)', won(r.bonusAdd) + '원'], ['다니는 동안 받은 연차수당 3개월분 (× 3/12)', won(r.leaveAdd) + '원'], ['3개월 날수', r.totalDays + '일'],
+      ['1일 평균임금', jeon(r.avg) + '원'], ['월 통상임금', won(monthOrd(r.periods)) + '원'], ['한 달 기준시간 / 하루 시간', `${r.monthHours}시간 / ${+r.h.day.toFixed(2)}시간`], ['1일 통상임금', r.ordinary ? jeon(r.ordinary) + '원' : '입력 안 함'], ['적용한 1일 임금 (큰 금액)', jeon(r.daily) + '원'],
+      ['퇴직금 (세금 떼기 전)', won(r.pay) + '원', 'key']];
+  }
+  function taxRows(r) {
+    const t = r.tax;
+    return [['근속연수', `${r.months}개월 → ${r.years}년`], ['과세대상 퇴직급여', won(t.pay) + '원'], ['근속연수공제', won(t.ded1) + '원'], ['환산급여', won(t.conv) + '원'],
+      ['환산급여별공제', won(t.ded2) + '원'], ['퇴직소득 과세표준', won(t.base) + '원'], ['환산산출세액', won(t.convTax) + '원'], ['퇴직소득 산출세액', won(t.calcTax) + '원', 'key'],
+      ['떼는 소득세', won(t.wh) + '원'], ['떼는 지방소득세', won(t.whLocal) + '원'], ['세금 합계', won(t.wh + t.whLocal) + '원', 'key']]
+      .concat(r.due ? [['원천세 신고·납부', r.due.tax + '까지'], ['영수증 발급', r.due.receipt + '까지']] : [], [['지급명세서 제출', r.report + '까지']]);
+  }
+
+  function paper(r) {
+    const v = id => esc($(id).value), t = r && r.tax, w = n => r ? won(n) : '', on = b => b ? '[√]' : '[ ]';
+    const n = x => `<td class="n">${x}</td>`, calcRow = (k, x) => `<tr><td colspan="3">${k}</td>${n(x)}</tr>`;
+    const st = r ? r.start : '', last = v('last');
+    const reasons = ['정년퇴직', '정리해고', '자발적 퇴직', '임원퇴직', '중간정산', '기 타'].map(x => `${on($('reason').value === x)}${x}`).join(' ');
+    const yrs = k => `<tr><td>${k}</td><td>${esc($('hire').value)}</td><td>${st}</td><td>${last}</td><td>${v('paid')}</td>${n(r ? r.months : '')}${n(r ? 0 : '')}${n('')}${n('')}${n(r ? r.years : '')}</tr>`;
+    const payRow = (k, x) => `<tr><td>${k}</td><td></td><td class="n">${x}</td><td class="n">${x}</td></tr>`;
+    const taxRow = (k, a, b, c) => `<tr class="${c || ''}"><td>${k}</td>${n(w(a))}${n(w(b))}${n('')}${n(w(a + b))}</tr>`;
+    $('paper').innerHTML = `
+      <p>■ 소득세법 시행규칙 [별지 제24호서식(2)]</p>
+      <h3>퇴직소득원천징수영수증/지급명세서</h3><p class="c">([√]소득자 보관용 [ ]발행자 보관용 [ ]발행자 보고용)</p>
+      <p style="text-align:right">거주자1 · 내국인1 · 종교관련종사자 미해당2 · 징수의무자 구분 사업장1</p>
+      <table><tr><th rowspan="2" class="s">징수의무자</th><th>① 사업자등록번호</th><td>${v('bizNo')}</td><th>② 법인명(상호)</th><td>${v('biz')}</td><th>③ 대표자(성명)</th><td>${v('ceo')}</td></tr>
+        <tr><th>④ 법인(주민)등록번호</th><td></td><th>⑤ 소재지(주소)</th><td colspan="3">${v('bizAddr')}</td></tr>
+        <tr><th rowspan="3" class="s">소득자</th><th>⑥ 성명</th><td>${v('name')}</td><th>⑦ 주민등록번호</th><td colspan="3">${v('rrn')}</td></tr>
+        <tr><th>⑧ 주소</th><td colspan="3">${v('addr')}</td><th>⑨ 임원 여부</th><td>${on($('exec').checked)}해당 ${on(!$('exec').checked)}미해당</td></tr>
+        <tr><th>⑩ 확정급여형 퇴직연금제도 가입일</th><td colspan="3">${v('dbDate')}</td><th>⑪ 2011.12.31. 퇴직금</th><td></td></tr>
+        <tr><th class="s">귀속연도</th><td colspan="2">${r ? r.taxFrom : ''} 부터<br>${last} 까지</td><th>⑫ 퇴직사유</th><td colspan="3">${reasons}</td></tr></table>
+      <table><tr><th class="s" colspan="4">퇴직급여현황</th></tr><tr><th>근무처구분</th><th>중간지급 등</th><th>최종</th><th>정산</th></tr>
+        <tr><td>⑬ 근무처명</td><td></td><td>${v('biz')}</td><td></td></tr><tr><td>⑭ 사업자등록번호</td><td></td><td>${v('bizNo')}</td><td></td></tr>
+        ${payRow('⑮ 퇴직급여', r ? won(r.pay) : '')}${payRow('⑯ 비과세 퇴직급여', r ? won(r.free) : '')}${payRow('⑰ 과세대상 퇴직급여(⑮-⑯)', r ? won(r.taxable) : '')}<tr><td>⑱ 과세이연 여부</td><td>[ ]해당 [ ]미해당</td><td></td><td></td></tr></table>
+      <table><tr><th>근속연수</th><th>⑲ 입사일</th><th>⑳ 기산일</th><th>㉑ 퇴사일</th><th>㉒ 지급일</th><th>㉓ 근속월수</th><th>㉔ 제외월수</th><th>㉕ 가산월수</th><th>㉖ 중복월수</th><th>㉗ 근속연수</th></tr>
+        <tr><td>중간지급</td>${'<td></td>'.repeat(9)}</tr>${yrs('최종')}${yrs('정산')}</table>
+      <table><tr><th class="s" rowspan="5">과세표준 계산</th>${calcRow('㉘ 퇴직소득(⑰)', t ? won(t.pay) : '').slice(4)}${calcRow('㉙ 근속연수공제', t ? won(t.ded1) : '')}${calcRow('㉚ 환산급여 [(㉘-㉙)×12배/정산근속연수]', t ? won(t.conv) : '')}${calcRow('㉛ 환산급여별공제', t ? won(t.ded2) : '')}${calcRow('㉜ 퇴직소득과세표준(㉚-㉛)', t ? won(t.base) : '')}
+        <tr><th class="s" rowspan="5">퇴직소득 세액계산</th>${calcRow('㉝ 환산산출세액(㉜×세율)', t ? won(t.convTax) : '').slice(4)}${calcRow('㉞ 퇴직소득 산출세액(㉝×정산근속연수/12배)', t ? won(t.calcTax) : '')}${calcRow('㉟ 세액공제', t ? '0' : '')}${calcRow('㊱ 기납부(또는 기과세이연)세액', t ? '0' : '')}${calcRow('㊲ 신고대상세액(㉞-㉟-㊱)', t ? won(t.calcTax) : '')}</table>
+      <table><tr><th class="s" colspan="8">이연퇴직소득세액계산</th></tr><tr><th>㊳ 신고대상세액(㊲)</th><th>연금계좌취급자</th><th>사업자등록번호</th><th>계좌번호</th><th>입금일</th><th>㊴ 계좌입금금액</th><th>㊵ 퇴직급여(⑰)</th><th>㊶ 이연퇴직소득세 (㊳×㊴/㊵)</th></tr>
+        <tr>${'<td>&nbsp;</td>'.repeat(8)}</tr>
+        <tr><td colspan="5">㊷ 합계</td><td></td><td></td><td></td></tr></table>
+      <table><tr><th>납부명세</th><th>소득세</th><th>지방소득세</th><th>농어촌특별세</th><th>계</th></tr>
+        ${t ? taxRow('㊸ 신고대상세액(㊲)', t.calcTax, t.calcLocal) + taxRow('㊹ 이연퇴직소득세(㊶)', 0, 0) + taxRow('㊺ 기납부원천징수세액', 0, 0) + taxRow('㊻ 차감원천징수세액', t.wh, t.whLocal, 'b') : ''}</table>
+      <p style="margin-top:8px">위의 원천징수세액(퇴직소득)을 정히 영수(지급)합니다.</p><p class="c">${kd($('paid').value) || '년 월 일'}</p>
+      <div class="sign"><span>세무서장 귀하</span><span>징수(보고)의무자 ${v('biz')} (서명 또는 인)</span></div>
+`;
+  }
+
+  function update() {
+    drawWages();
+    const it = input(), h = Severance.hours(it.weekDays, it.dayHours), n1 = x => +x.toFixed(2);
+    $('weekMsg').textContent = h.raw ? `${n1(h.raw)}시간` : '-';
+    $('weekNote').textContent = !h.raw ? '며칠, 몇 시간인지 적어 주세요.' : h.raw < 15 ? '주 15시간 미만이면 법으로 정한 퇴직금 대상이 아니에요.' : `쉬는 날에도 주는 주휴시간까지 더하면 한 달 ${h.month}시간이에요.`;
+    const r = Severance.calc(it), ok = !r.errors.length; R = ok ? r : null;
+    $('leaveMsg').textContent = ok ? `퇴직일은 그다음 날(${r.leave})이에요.` : '퇴직일은 마지막으로 일한 날의 다음 날이에요.';
+    $('bonusN').textContent = ok ? `${kd(r.yearFrom)} ~ ${kd($('last').value)}` : '퇴사 전 1년';
+    $('payBy').textContent = ok ? `${r.payBy}까지` : '-';
+    $('sPay').textContent = ok ? won(r.pay) + '원' : '0원'; $('sTax').textContent = ok ? won(r.tax.wh + r.tax.whLocal) : '0';
+    $('sNet').textContent = ok ? won(r.net) : '0';
+    const blank = ok ? r.periods.filter(p => !slip(p).base) : [], some = ok && blank.length < r.periods.length;
+    const ws = ok ? (some && blank.length ? [`${blank.map(ym).join(', ')} 급여가 비어 있어서 퇴직금이 실제보다 적게 나올 수 있어요. 급여명세서 금액을 적거나 "빈 달은 같은 월급으로 채우기"를 눌러 주세요.`] : []).concat(r.warns) : r.errors;
+    $('warns').innerHTML = ws.map(x => `<li>${esc(x)}</li>`).join(''); $('warns').classList.toggle('hide', !ws.length);
+    $('tPay').innerHTML = ok ? rowsHtml(payRows(r)) : ''; $('tTax').innerHTML = ok ? rowsHtml(taxRows(r)) : '';
+    const has = ok && r.pay > 0, t = ok && r.tax;
+    $('say').classList.toggle('hide', !has);
+    if (has) $('say').innerHTML = `${r.legal && r.pay === r.legal ? `하루치 임금 <b>${won(r.daily)}원</b>의 30일분을 일한 기간(<b>${won(r.serviceDays)}일</b>)에 맞춰 계산했어요. ` : ''}세금 <b>${won(t.wh + t.whLocal)}원</b>을 떼면 실제로 받는 돈은 약 <b>${won(r.net)}원</b>이에요.`;
+    paper(R); form(R); save();
+  }
+  function save() { try { const s = { slips }; [...MONEY, ...TEXT].forEach(k => s[k] = $(k).value); CHECK.forEach(k => s[k] = $(k).checked); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return;
+    [...MONEY, ...TEXT].forEach(k => { if (s[k] != null) $(k).value = s[k]; }); CHECK.forEach(k => $(k).checked = !!s[k]); slips = s.slips && typeof s.slips === 'object' ? s.slips : {}; } catch (e) {} }
+  const fmt = el => { const v = num(el.value), p = el.value.length - el.selectionStart; el.value = v ? won(v) : ''; const q = Math.max(0, el.value.length - p); el.setSelectionRange(q, q); return v; };
+
+  document.querySelector('main').addEventListener('input', e => {
+    const el = e.target;
+    if (el.classList.contains('money')) { const v = fmt(el); if (el.dataset.m) (slips[el.dataset.m] = slips[el.dataset.m] || {})[el.dataset.k] = v; }
+    update();
+  });
+  // 비어 있는 달만, 한 달을 다 채운 명세서와 같은 월급으로 채움. 일부만 일한 달은 일한 날만큼
+  $('fillBtn').onclick = () => {
+    const ps = periods(), src = slip(fullBase(ps));
+    if (!src.base) { $('fillMsg').textContent = '한 달을 다 일한 달의 기본급을 먼저 적어 주세요.'; return; }
+    $('fillMsg').textContent = '기본급과 매달 똑같은 수당을 채웠어요. 달마다 다른 수당은 직접 적어 주세요.';
+    ps.forEach(p => { const s = slip(p); if (s.base) return; slips[p.key] = { ...s, base: Math.round(src.base * p.cover / p.monthDays), fixed: s.fixed || Math.round((src.fixed || 0) * p.cover / p.monthDays) }; });
+    shape = ''; update();
+  };
+  // 퇴직금 산정내역서: A4 한 장을 그림으로 그려 화면에 보이고, 같은 그림을 PDF에 넣음
+  const A4 = [922, 1304], SCALE = 2.6, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const sheet = document.createElement('canvas'); let formTimer = 0;
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function drawForm(r) {
+    sheet.width = Math.round(A4[0] * SCALE); sheet.height = Math.round(A4[1] * SCALE);
+    const c = sheet.getContext('2d'); c.scale(SCALE, SCALE);
+    c.fillStyle = '#fff'; c.fillRect(0, 0, ...A4); c.strokeStyle = c.fillStyle = '#111'; c.lineWidth = 1.2; c.textBaseline = 'middle';
+    // 칸에 맞춰 글자를 씀. 길면 글자를 줄임
+    const text = (s, x1, y1, x2, y2, align = 'center', size = 13, bold = false) => {
+      const lines = String(s == null ? '' : s).split('\n'), max = x2 - x1 - 10; c.textAlign = align;
+      let z = size; const set = () => c.font = `${bold ? 700 : 500} ${z}px ${FONT}`; set();
+      while (z > 7 && lines.some(l => c.measureText(l).width > max)) { z -= .5; set(); }
+      const x = align === 'right' ? x2 - 6 : align === 'left' ? x1 + 7 : (x1 + x2) / 2, mid = (y1 + y2) / 2, gap = z * 1.4;
+      lines.forEach((l, i) => c.fillText(l, x, mid + (i - (lines.length - 1) / 2) * gap));
+    };
+    const cell = (x1, y1, x2, y2, s, o = {}) => {
+      if (o.fill) { c.fillStyle = o.fill; c.fillRect(x1, y1, x2 - x1, y2 - y1); c.fillStyle = '#111'; }
+      c.strokeRect(x1, y1, x2 - x1, y2 - y1); text(s, x1, y1, x2, y2, o.a, o.s, o.b);
+    };
+    const H = { fill: '#f3f5f4', b: true }, N = { a: 'right' }, K = { a: 'right', b: true, s: 14, fill: '#fff6d6' }, L = 20, E = 902;
+    const name = $('name').value.trim(), lastDay = $('last').value;
+
+    text('퇴 직 금 산 정 내 역 서', 0, 70, A4[0], 125, 'center', 28, true);
+    [[20, 87, '근로자명'], [189, 242, '사번'], [320, 396, '주민번호'], [514, 565, '부서'], [735, 787, '직위']].forEach(([a, b, s]) => cell(a, 207, b, 237, s, H));
+    [[87, 189, name], [242, 320], [396, 514], [565, 735], [787, 902]].forEach(([a, b, s]) => cell(a, 207, b, 237, s));
+    cell(L, 237, 87, 269, '주소', H); cell(87, 237, E, 269, '');
+    [['입사일자', $('hire').value, '퇴직금 기산일자', r.start], ['퇴사일자', lastDay, '퇴직금 산정일자', lastDay]].forEach((v, i) => {
+      const y = 269 + i * 34; cell(L, y, 164, y + 34, v[0], H); cell(164, y, 334, y + 34, v[1]); cell(334, y, 490, y + 34, v[2], H); cell(490, y, 667, y + 34, v[3]);
+    });
+    cell(667, 269, 808, 337, '퇴직금\n산정일수', H); cell(808, 269, E, 337, won(r.serviceDays) + ' 일');
+
+    text('산      정      내      역', 0, 346, A4[0], 382, 'center', 17, true);
+    const ps = r.periods, w = (747 - 164) / ps.length, X = i => 164 + w * i;
+    cell(L, 386, 164, 458, '평균임금\n산정기간', H); cell(747, 386, E, 458, '합   계', H);
+    ps.forEach((p, i) => { cell(X(i), 386, X(i + 1), 422, p.from + ' 부터'); cell(X(i), 422, X(i + 1), 458, p.to + ' 까지'); });
+    const sum = f => ps.reduce((a, p) => a + f(p), 0);
+    const line = (y, h, label, f, total, x0 = 55, o = N) => { cell(x0, y, 164, y + h, label, H); ps.forEach((p, i) => cell(X(i), y, X(i + 1), y + h, f(p), o)); cell(747, y, E, y + h, total, o); };
+    line(458, 37, '기간별일수', p => p.days, r.totalDays, L, {});
+    cell(L, 495, 55, 685, '임\n금\n내\n역', H);
+    line(495, 38, '기본급', p => won(part(p, 'base')) + ' 원', won(sum(p => part(p, 'base'))) + ' 원');
+    const extra = p => part(p, 'fixed') + part(p, 'extra');
+    line(533, 38, '제수당', p => won(extra(p)) + ' 원', won(sum(extra)) + ' 원');
+    [['상여금', num($('bonus').value), r.bonusAdd], ['연차수당', num($('annual').value), r.leaveAdd]].forEach(([s, v, add], i) => {
+      const y = 571 + i * 38; cell(55, y, 164, y + 38, s, H); cell(164, y, 747, y + 38, `${won(v)} ÷ 12 × 3`); cell(747, y, E, y + 38, won(add) + ' 원', N);
+    });
+    line(647, 38, '합계', p => won(pay3m(p)) + ' 원', won(r.wages + r.bonusAdd + r.leaveAdd) + ' 원');
+
+    const useOrd = r.ordinary > r.avg, t = r.tax;
+    cell(L, 685, 164, 725, '평균임금', H); cell(164, 685, 546, 725, jeon(r.avg) + ' 원', useOrd ? N : K);
+    cell(546, 685, 664, 725, '통상임금', H); cell(664, 685, E, 725, jeon(r.ordinary) + ' 원', useOrd ? K : N);
+    cell(L, 725, 164, 915, '퇴직금\n\n산 정', H);
+    c.strokeRect(164, 725, 382, 113);
+    text(`① 퇴직금 (${useOrd ? '통상임금' : '평균임금'}으로 계산)`, 164, 732, 546, 760, 'left', 13, true);
+    text(r.eligible ? `${jeon(r.daily)}  ×  30  ×  ${won(r.serviceDays)}  ÷  365` : '법으로 정한 퇴직금 대상이 아님', 164, 764, 540, 792, 'right', 13);
+    text(`=   ${won(r.legal)} 원`, 164, 798, 540, 830, 'right', 14, true);
+    cell(164, 838, 546, 877, ''); text('② 퇴직위로금등', 164, 838, 400, 877, 'left'); text('0 원', 400, 838, 546, 877, 'right');
+    cell(164, 877, 546, 915, '', { fill: '#fff6d6' }); text('③ 퇴직금 총액', 164, 877, 360, 915, 'left', 13, true); text(won(r.pay) + ' 원', 340, 877, 546, 915, 'right', 14, true);
+    [['소 득 세', t.wh, 725, 762], ['지방소득세', t.whLocal, 762, 800], ['기타공제', 0, 800, 838], ['단체퇴직보험', 0, 838, 877], ['소   계', t.wh + t.whLocal, 877, 915]].forEach(([s, v, a, b]) => { cell(546, a, 664, b, s, H); cell(664, a, E, b, won(v) + ' 원', N); });
+    cell(L, 915, 164, 953, '계좌번호', H); cell(164, 915, 546, 953, ''); cell(546, 915, 664, 953, '차인지급액', H); cell(664, 915, E, 953, won(r.net) + ' 원', K);
+    cell(L, 953, 164, 991, '퇴직금 지급 예정일', H); cell(164, 953, E, 991, `퇴사 후 14일 이내 (${r.payBy}까지)`, { a: 'left' });
+    cell(L, 991, 164, 1027, '비   고', H);
+    cell(164, 991, E, 1027, useOrd ? '통상임금이 평균임금보다 커서 통상임금으로 계산 (근로기준법 제2조 제2항)' : '평균임금이 통상임금 이상이어서 평균임금으로 계산', { a: 'left' });
+
+    text('본인이 퇴직금 계산기로 계산한 참고용 자료이며, 회사가 발급한 문서가 아닙니다.', 0, 1050, A4[0], 1080, 'center', 14, true);
+    text('작성일 : ' + today() + (name ? '      작성자 : ' + name : ''), 0, 1086, A4[0], 1112, 'center', 13);
+  }
+  function form(r) {
+    clearTimeout(formTimer); const ok = !!r && r.wages > 0;
+    $('formSheet').classList.toggle('hide', !ok); $('formHint').classList.toggle('hide', ok); $('pdfMsg').textContent = '';
+    if (ok) formTimer = setTimeout(() => { drawForm(r); $('formImg').src = sheet.toDataURL('image/png'); }, 150);
+  }
+  // 그림 한 장짜리 A4 PDF
+  async function formPdf() {
+    const jpg = new Uint8Array(await (await new Promise(ok => sheet.toBlob(ok, 'image/jpeg', .95))).arrayBuffer());
+    const enc = new TextEncoder(), out = [], at = []; let pos = 0;
+    const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; out.push(b); pos += b.length; };
+    const obj = (n, s) => { at[n] = pos; put(`${n} 0 obj\n${s}\nendobj\n`); };
+    const draw = 'q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    put('%PDF-1.4\n');
+    obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>');
+    obj(3, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>');
+    obj(4, `<</Length ${draw.length}>>\nstream\n${draw}\nendstream`);
+    at[5] = pos; put(`5 0 obj\n<</Type/XObject/Subtype/Image/Width ${sheet.width}/Height ${sheet.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`); put(jpg); put('\nendstream\nendobj\n');
+    const x = pos; put(`xref\n0 6\n0000000000 65535 f \n${at.slice(1).map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+    return new Blob(out, { type: 'application/pdf' });
+  }
+  // claude.ai 링크에서는 저장 기능을 빌려 쓰고, 그 밖에서는 바로 내려받음
+  const host = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : null;
+  const IMG_TIP = '이 링크에서는 PDF 저장이 막혀 있어요. 아래 내역서 그림을 길게 누르거나(휴대폰) 마우스 오른쪽 버튼으로 눌러 이미지로 저장해 주세요.';
+  $('pdfBtn').onclick = async () => {
+    if (!R || !R.wages) { $('pdfMsg').textContent = '먼저 날짜와 급여를 적어 주세요.'; return; }
+    const r = R; $('pdfMsg').textContent = 'PDF를 만들고 있어요.';
+    try {
+      drawForm(r);
+      const data = await formPdf(), filename = ['퇴직금산정내역서', $('name').value.trim().replace(/[\\/:*?"<>|]/g, '')].filter(Boolean).join('_') + '.pdf';
+      if (host) {
+        const d = await Promise.race([host, new Promise(ok => setTimeout(ok, 5000, null))]);
+        if (!d) { $('pdfMsg').textContent = IMG_TIP; return; }
+        await d.save({ filename, data });
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      $('pdfMsg').textContent = `${filename} 파일로 저장했어요.`;
+    } catch (e) { $('pdfMsg').textContent = e && e.code === 'declined' ? '저장을 취소했어요.' : e && e.code === 'rate_limited' ? '잠시 뒤 다시 눌러 주세요.' : IMG_TIP; }
+  };
+  if (document.fonts && document.fonts.load) Promise.all([500, 700].map(w => document.fonts.load(`${w} 13px "IBM Plex Sans KR"`, '퇴직금 산정내역서 근로자명 통상임금 0123456789'))).then(() => form(R)).catch(() => {});
+  const ready = () => { if (R && R.pay) return true; $('msg').textContent = '먼저 날짜와 임금을 적어 퇴직금을 계산해 주세요.'; return false; };
+  $('printBtn').onclick = () => { if (ready()) window.print(); };
+  $('xlsxBtn').onclick = async () => {
+    if (!ready()) return;
+    const tbl = (heading, rows) => ({ heading, head: ['항목', '내용'], rows: rows.map(x => [x[0], x[1]]), bold: rows.map((x, i) => x[2] ? i : -1).filter(i => i >= 0) });
+    const name = [$('biz').value.trim(), $('name').value.trim(), '퇴직금계산'].filter(Boolean).join('_');
+    try { await Save.xlsx({ title: '퇴직금 산정 내역과 퇴직소득세', sheet: '퇴직금', subtitle: '참고용 계산이니 지급·신고 전 다시 확인해 주세요.',
+      meta: [['회사', $('biz').value || '-'], ['퇴직자', $('name').value || '-'], ['입사일', $('hire').value], ['퇴직금 받을 기한', R.payBy], ['지급일', $('paid').value || '-']],
+      tables: [tbl('퇴직금 산정 내역', payRows(R)), tbl('퇴직소득세 계산', taxRows(R))], notes: R.warns }, name); $('msg').textContent = `${name}.xlsx 파일로 저장했어요.`; }
+    catch (e) { $('msg').textContent = '저장하지 못했어요: ' + e.message; }
+  };
+  $('clearBtn').onclick = () => { if (!confirm('적은 내용을 모두 지울까요?')) return; try { localStorage.removeItem(KEY); } catch (e) {} [...MONEY, ...TEXT, ...SECRET].forEach(k => { const el = $(k); if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = el.defaultValue; }); CHECK.forEach(k => $(k).checked = false); slips = {}; shape = ''; document.querySelectorAll('.todo input').forEach(c => c.checked = false); update(); };
+  load(); update();
+})();
+</script>
+<script>
+// 날짜 칸에 숫자만 쳐도 되게 하기: 20261231 → 2026-12-31, 연월 칸은 202612 → 2026-12
+// 원래 날짜 칸(type=date/month)은 그대로 두고 앞에 글자 칸을 놓아 값을 맞춰 줌. 그래서 각 도구의 코드는 고치지 않아도 됨
+(function () {
+  if (window.DateTyping) return; window.DateTyping = true;
+  const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), done = new WeakSet();
+  const SEL = 'input[type=date],input[type=month]';
+
+  // 치는 도중 모양 맞추기. "2026.1.5"처럼 구분 기호를 써도 알아들음
+  function format(text, month) {
+    const d = text.replace(/^\s*(\d{4})\D*(\d)\D+/, '$1-0$2-').replace(/\D/g, '').slice(0, month ? 6 : 8);
+    return [d.slice(0, 4), d.slice(4, 6), d.slice(6)].filter(Boolean).join('-');
+  }
+  // 다 쳤고 실제로 있는 날짜면 값, 아니면 빈 값
+  function valid(text, month) {
+    const m = (month ? /^(\d{4})-(\d\d)$/ : /^(\d{4})-(\d\d)-(\d\d)$/).exec(text); if (!m) return '';
+    const y = +m[1], mo = +m[2], d = month ? 1 : +m[3];
+    return y >= 1900 && mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(y, mo, 0).getDate() ? text : '';
+  }
+
+  function enhance(orig) {
+    if (done.has(orig)) return; done.add(orig);
+    const month = orig.type === 'month', full = month ? 7 : 10;
+    const wrap = document.createElement('span'), box = document.createElement('input'), btn = document.createElement('button'), err = document.createElement('span');
+    wrap.className = 'dt-wrap'; err.className = 'dt-err'; err.setAttribute('role', 'alert'); err.hidden = true;
+    box.type = 'text'; box.inputMode = 'numeric'; box.autocomplete = 'off'; box.placeholder = month ? '예) 202612' : '예) 20261231';
+    box.className = orig.className + ' dt-box'; box.style.cssText = orig.style.cssText; box.disabled = orig.disabled;
+    const name = () => { const l = orig.closest('label') || (orig.labels && orig.labels[0]); box.setAttribute('aria-label', orig.getAttribute('aria-label') || (l && l.firstChild && l.firstChild.textContent.trim()) || '날짜'); };
+    btn.type = 'button'; btn.className = 'dt-btn'; btn.setAttribute('aria-label', '달력에서 고르기'); btn.title = '달력에서 고르기';
+    btn.innerHTML = '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13" rx="2"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4"/></svg>';
+    name(); orig.before(wrap); wrap.append(box, btn, orig, err);
+    orig.classList.add('dt-orig'); orig.tabIndex = -1;
+
+    const fail = t => { err.textContent = t; err.hidden = !t; box.setAttribute('aria-invalid', t ? 'true' : 'false'); };
+    const sync = () => { box.value = native.get.call(orig); fail(''); };
+    const push = v => { if (native.get.call(orig) === v) return; native.set.call(orig, v); ['input', 'change'].forEach(t => orig.dispatchEvent(new Event(t, { bubbles: true }))); };
+    // 도구 코드가 값을 넣을 때(저장한 내용 불러오기, 모두 지우기)도 글자 칸에 보이게 함
+    Object.defineProperty(orig, 'value', { configurable: true, get() { return native.get.call(this); }, set(v) { native.set.call(this, v); sync(); } });
+
+    box.addEventListener('input', e => {
+      e.stopPropagation();
+      const end = box.selectionStart === box.value.length, n = box.value.slice(0, box.selectionStart).replace(/\D/g, '').length;
+      const t = box.value = format(box.value, month);
+      if (!end) { let p = 0, k = 0; while (p < t.length && k < n) { if (/\d/.test(t[p])) k++; p++; } box.setSelectionRange(p, p); }
+      const v = valid(t, month);
+      fail(t.length === full && !v ? '없는 날짜예요. 다시 확인해 주세요.' : '');
+      if (v || !t || t.length === full) push(v);                             // 치는 도중에는 빈 값을 보내지 않음(칸을 떠날 때 확인)
+    });
+    box.addEventListener('change', e => e.stopPropagation());
+    box.addEventListener('focus', () => { name(); orig.dispatchEvent(new Event('focus')); if (box.value.length === full) box.select(); });
+    box.addEventListener('blur', () => {
+      const m = /^(\d{4}-)(\d\d-)?(\d)$/.exec(box.value);                     // 마지막 한 자리(2026-12-5)는 0을 붙여 줌
+      if (m && +m[3] && !!m[2] !== month) box.value = m[1] + (m[2] || '') + '0' + m[3];
+      const v = valid(box.value, month);
+      fail(box.value && !v ? (month ? '연월을 숫자 6자리로 적어 주세요. 예) 202612' : '날짜를 숫자 8자리로 적어 주세요. 예) 20261231') : ''); push(v); orig.dispatchEvent(new Event('blur'));
+    });
+    orig.addEventListener('input', e => { if (native.get.call(orig) !== valid(box.value, month)) sync(); });   // 달력에서 골랐을 때
+    orig.addEventListener('focus', () => box.focus());
+    btn.addEventListener('click', e => { e.preventDefault(); try { orig.showPicker(); } catch (_) { box.focus(); } });
+    if (native.get.call(orig)) sync();
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `.dt-wrap{position:relative;display:inline-block;width:100%;max-width:100%}.when .dt-wrap{width:11.5em}
+    .dt-wrap input.dt-box{width:100%;max-width:none;padding-right:42px;font-variant-numeric:tabular-nums}.dt-wrap input.dt-box[aria-invalid=true]{border-color:#c0392b}
+    .dt-btn{position:absolute;right:2px;top:2px;width:40px;height:40px;display:grid;place-items:center;border:0;background:transparent;color:inherit;opacity:.7;cursor:pointer;border-radius:8px;padding:0}.dt-btn:hover{opacity:1}
+    .dt-wrap input.dt-orig{position:absolute;right:0;top:0;width:40px;min-width:0;height:40px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+    .dt-err{display:block;font-size:13px;font-weight:400;color:#c0392b;line-height:1.4;margin-top:2px}.dt-err[hidden]{display:none}
+    @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dt-err{color:#ff9c8f}}`;
+  document.head.appendChild(css);
+  document.querySelectorAll(SEL).forEach(enhance);
+  new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches(SEL)) enhance(n); n.querySelectorAll(SEL).forEach(enhance); })))
+    .observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>

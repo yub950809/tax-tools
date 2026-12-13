@@ -91,6 +91,17 @@ for (const it of items) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const d of ['자료', '도구']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
+// 모든 도구에 숫자 날짜 입력(도구/_lib/date.js)을 넣음. 이미 들어 있는 도구는 건너뜀
+const OUT_TOOLS = path.join(OUT, '도구');
+if (fs.existsSync(path.join(OUT_TOOLS, '_lib', 'date.js'))) {
+  for (const d of fs.readdirSync(OUT_TOOLS)) {
+    const f = path.join(OUT_TOOLS, d, 'index.html');
+    if (!fs.existsSync(f)) continue;
+    const h = fs.readFileSync(f, 'utf8'), at = h.lastIndexOf('</body>');
+    if (at < 0 || h.includes('DateTyping')) continue;
+    fs.writeFileSync(f, h.slice(0, at) + '<script src="../_lib/date.js"></script>\n' + h.slice(at));
+  }
+}
 const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '', guide: g['안내'] || null })) })), items, built: new Date().toISOString() };
 const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');

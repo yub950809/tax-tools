@@ -53,7 +53,7 @@ main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-colu
 .f input,.f select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
 .seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;flex-wrap:wrap}
 .seg label{flex:1 1 auto;text-align:center;padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:center;font-size:14.5px;color:var(--muted)}
-.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{position:relative}.seg input{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .seg label:has(input:checked){background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .seg label:has(input:focus-visible){outline:3px solid var(--accent)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -62,7 +62,10 @@ details{border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
 .items{display:grid;gap:8px}
 .it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) auto auto;gap:6px;align-items:center}
-.it.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto auto}
+/* 급여 변경: 윗줄 항목·종류, 아랫줄 바뀌기 전·바뀐 뒤 (금액이 잘리지 않게) */
+.it.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
+.it.two>:nth-child(1){grid-area:1/1}.it.two>:nth-child(2){grid-area:2/1}.it.two>:nth-child(3){grid-area:2/2}.it.two>:nth-child(4){grid-area:1/2}.it.two>:nth-child(5){grid-area:1/3}
+.items .it.two{padding-bottom:10px;border-bottom:1px solid var(--line)}
 .it input,.it select{width:100%;font-size:15px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);min-height:42px}
 .it input.money{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .it .del{border:0;background:transparent;color:var(--muted);min-width:36px;min-height:40px;border-radius:8px;cursor:pointer;font-size:17px}
@@ -156,6 +159,7 @@ thead th{font-size:13px;color:var(--muted);font-weight:500;vertical-align:bottom
 thead th small{display:block;font-size:11.5px;font-weight:400}
 tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
 td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+@media (max-width:520px){main{padding:14px}.card{padding:14px;overflow-x:auto}.it{gap:5px}.it input,.it select{padding:8px 6px}.it input.money{font-size:14px}table{font-size:13.5px}th,td{padding:8px 3px}thead th{font-size:12px}thead th small{white-space:normal}}
 .msg{border-radius:12px;padding:11px 14px;font-size:14.5px}
 .msg.ok{background:var(--soft)}
 .msg.warn{background:var(--warn-soft)}
