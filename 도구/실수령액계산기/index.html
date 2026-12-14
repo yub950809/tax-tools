@@ -162,8 +162,8 @@ tr.sub td{color:var(--muted);font-size:14px}
     return {base:num($('base').value),target:num($('target').value),meal:num($('meal').value),fam:+$('fam').value,kids:+$('kids').value,
       sanjae:ind[1],duru:$('duru').checked?0.8:0,ratio:+$('ratio').value,unit:+$('unit').value,year:+$('year').value};
   }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,year:$('year').value,coName:$('coName').value,empName:$('empName').value,base:$('base').value,target:$('target').value,meal:$('meal').value,fam:$('fam').value,kids:$('kids').value,ind:$('ind').value,duru:$('duru').checked,ratio:$('ratio').value,unit:$('unit').value}))}catch(_){}}
-  function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
+  function save(){try{((k, v) => {})(KEY,JSON.stringify({mode,year:$('year').value,coName:$('coName').value,empName:$('empName').value,base:$('base').value,target:$('target').value,meal:$('meal').value,fam:$('fam').value,kids:$('kids').value,ind:$('ind').value,duru:$('duru').checked,ratio:$('ratio').value,unit:$('unit').value}))}catch(_){}}
+  function load(){try{const s=JSON.parse((localStorage.removeItem(KEY), null)||'null');if(!s)return;
     ['coName','empName','year','base','target','meal','fam','kids','ind','ratio','unit'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$('duru').checked=!!s.duru;if(s.mode)mode=s.mode}catch(_){}}
 
   // 적용 연도 안내 (요율 확인일 2026-12-11)

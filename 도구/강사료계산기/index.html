@@ -158,7 +158,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
       <button type="button" class="btn" id="pdfBtn">PDF로 저장하기</button>
       <button type="button" class="btn ghost" id="clear">모두 지우기</button>
     </div>
-    <p class="saved" id="saved" role="status">적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요.</p>
+    <p class="saved" id="saved" role="status">적은 내용은 어디에도 저장되지 않아요. 페이지를 다시 열거나 새로고침하면 빈 화면이 되니, 다 적었으면 꼭 파일로 저장해 두세요.</p>
     <div class="done hide" id="done" role="status"></div>
   </section>
 
@@ -226,7 +226,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     <p><b>세금이 없는 경우</b> · 한 번(1건)에 준 강사료가 125,000원 이하면 소득금액이 5만원 이하라서 세금을 떼지 않아요(소득세법 제84조). 그래도 신고 자료에는 들어가요.</p>
     <p><b>내야 하는 서류</b> · 강연·강의·자문·심사 대가는 <b>간이지급명세서를 매월</b>(지급한 달의 다음 달 말일까지) 내요. 늦으면 지급액의 0.25% 가산세가 있어요.</p>
     <p><b>신고 기한</b> · 뗀 세금은 돈을 준 달의 다음 달 10일까지 원천세 신고·납부해요. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
-    <p>적은 내용(주민등록번호 포함)은 이 컴퓨터의 브라우저에만 임시로 저장되고 어디로도 보내지 않아요. 여러 사람이 함께 쓰는 컴퓨터라면 저장한 뒤 <b>모두 지우기</b>를 눌러 주세요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
+    <p>적은 내용(주민등록번호 포함)은 어디로도 보내지 않고 저장하지도 않아요. 페이지를 다시 열면 항상 빈 화면으로 시작해요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
   </section>
 </main>
 <script src="../_lib/save.js"></script>
@@ -289,9 +289,9 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     $('due').innerHTML = !i ? '돈 준 날을 넣으면 <b>신고 기한</b>을 알려 드려요.' :
       `원천세 신고·납부 <b>${i.tax}</b>까지` + (i.simple ? ` · 간이지급명세서 <b>${i.simple}</b>까지` : '');
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ rows, biz: $('biz').value, paid: $('paid').value, signer: $('cSigner').value, cdate: $('cDate').value })); } catch (e) {} }
+  function save() { try { ((k, v) => {})(KEY, JSON.stringify({ rows, biz: $('biz').value, paid: $('paid').value, signer: $('cSigner').value, cdate: $('cDate').value })); } catch (e) {} }
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    try { const s = JSON.parse((localStorage.removeItem(KEY), null) || 'null');
       if (s) { rows = (s.rows || []).map(r => Object.assign(blank(), r, {kind: KINDS.includes(r.kind) ? r.kind : KINDS[0]})); $('biz').value = s.biz || ''; $('paid').value = s.paid || ''; $('cSigner').value = s.signer || ''; $('cDate').value = s.cdate || ''; } } catch (e) {}
     while (rows.length < 5) rows.push(blank());
   }

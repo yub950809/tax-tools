@@ -158,7 +158,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
       <button type="button" class="btn" id="pdfBtn">PDF로 저장하기</button>
       <button type="button" class="btn ghost" id="clear">모두 지우기</button>
     </div>
-    <p class="saved" id="saved" role="status">적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요.</p>
+    <p class="saved" id="saved" role="status">적은 내용은 어디에도 저장되지 않아요. 페이지를 다시 열거나 새로고침하면 빈 화면이 되니, 다 적었으면 꼭 파일로 저장해 두세요.</p>
     <div class="done hide" id="done" role="status"></div>
   </section>
 
@@ -173,7 +173,7 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
     <p><b>세후 금액을 알 때</b> · 총 지급액 = 세후 금액 ÷ 96.7% (10원 미만 버림)로 거꾸로 계산해요. 10원 단위로 버리는 과정 때문에 실제 차인지급액이 적은 금액과 몇십 원 다를 수 있어요. 그럴 땐 칸 아래에 차이를 표시해 드려요.</p>
     <p><b>귀속월과 지급월</b> · 귀속월은 일을 한 달, 지급월은 실제로 돈을 준 달이에요. 예) 11월에 한 일의 대가를 12월 5일에 줬다면 귀속월 11월, 지급월 12월이에요.</p>
     <p><b>신고 기한</b> · 원천세는 돈을 준 달(지급월)의 다음 달 10일까지 신고·납부해요. 예) 8월 30일에 줬다면 9월 10일까지. 그날이 주말·공휴일이면 다음 평일까지예요.</p>
-    <p>적은 내용(주민등록번호 포함)은 이 컴퓨터의 브라우저에만 임시로 저장되고 어디로도 보내지 않아요. 여러 사람이 함께 쓰는 컴퓨터라면 엑셀로 저장한 뒤 <b>모두 지우기</b>를 눌러 주세요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
+    <p>적은 내용(주민등록번호 포함)은 어디로도 보내지 않고 저장하지도 않아요. 페이지를 다시 열면 항상 빈 화면으로 시작해요. 참고용 계산이니 실제 신고 전에는 다시 확인해 주세요.</p>
   </section>
 </main>
 
@@ -319,12 +319,12 @@ tfoot td{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
   $('paid').addEventListener('change', () => { due(); save(); });
 
   function save() {
-    const t = new Date(); $('saved').textContent = `적은 내용은 이 컴퓨터에 자동으로 임시 저장돼요 · 마지막 저장 ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`;
-    try { localStorage.setItem(KEY, JSON.stringify({ mode, biz: $('biz').value, attr: $('attr').value, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, rrn: r.rrn, ym: r.ym, days: r.days, amtG: r.amtG, amtN: r.amtN })) })); } catch (_) {}
+    const t = new Date(); 
+    try { ((k, v) => {})(KEY, JSON.stringify({ mode, biz: $('biz').value, attr: $('attr').value, paid: $('paid').value, rows: rows.map(r => ({ name: r.name, rrn: r.rrn, ym: r.ym, days: r.days, amtG: r.amtG, amtN: r.amtN })) })); } catch (_) {}
   }
   function load() {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return false;
+      const s = JSON.parse((localStorage.removeItem(KEY), null) || 'null'); if (!s) return false;
       mode = s.mode || 'G'; if (s.paid) $('paid').value = s.paid; if (s.biz) $('biz').value = s.biz; if (s.attr) $('attr').value = s.attr;
       rows = (s.rows || []).map(r => {
         if (r.amt != null && r.amtG == null && r.amtN == null) { r[mode === 'G' ? 'amtG' : 'amtN'] = r.amt; }   // 예전 저장 형식

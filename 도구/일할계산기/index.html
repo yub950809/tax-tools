@@ -376,9 +376,9 @@ td small{display:block;color:var(--muted);font-size:12px;font-weight:400}
   Save.buttons($('saveBox'), report, () => pre() + '급여일할계산기_' + stamp());
   function fail(t) { $('bigV').textContent = '-'; $('bigS').textContent = t; $('tbd').innerHTML = ''; $('msgs').innerHTML = ''; }
 
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ tab, S, coName: $('coName').value, empName: $('empName').value, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }
+  function save() { try { ((k, v) => {})(KEY, JSON.stringify({ tab, S, coName: $('coName').value, empName: $('empName').value, sd: $('sd').value, jm: val('jm'), am: val('am'), weekH: $('weekH').value })); } catch (_) {} }
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const s = JSON.parse((localStorage.removeItem(KEY), null) || 'null');
     if (s) { if (s.S) S = s.S; if (s.sd) $('sd').value = s.sd; if (s.weekH) $('weekH').value = s.weekH; if (s.coName) $('coName').value = s.coName; if (s.empName) $('empName').value = s.empName;
       ['jm', 'am'].forEach(n => { const r = s[n] && document.querySelector(`input[name=${n}][value="${s[n]}"]`); if (r) r.checked = true; });
       if (s.tab) tab = s.tab; }

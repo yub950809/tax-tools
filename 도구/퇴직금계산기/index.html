@@ -259,7 +259,7 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
         <li>1일 임금은 1전, 퇴직금은 1원 단위로 올려요.</li>
       </ul>
     </details>
-    <p>적은 내용은 이 브라우저에만 저장돼요. 참고용 계산이니 실제 지급과 신고 전에 전문가에게 확인해 주세요.</p>
+    <p>적은 내용은 어디에도 저장되지 않아요. 페이지를 다시 열면 항상 빈 화면으로 시작해요. 참고용 계산이니 실제 지급과 신고 전에 전문가에게 확인해 주세요.</p>
   </section>
 </main>
 <script src="../_lib/save.js"></script>
@@ -521,8 +521,8 @@ body{word-break:keep-all;overflow-wrap:break-word}.card h2{font-size:18px;margin
     if (has) $('say').innerHTML = `${r.legal && r.pay === r.legal ? `하루치 임금 <b>${won(r.daily)}원</b>의 30일분을 일한 기간(<b>${won(r.serviceDays)}일</b>)에 맞춰 계산했어요. ` : ''}세금 <b>${won(t.wh + t.whLocal)}원</b>을 떼면 실제로 받는 돈은 약 <b>${won(r.net)}원</b>이에요.`;
     paper(R); form(R); save();
   }
-  function save() { try { const s = { slips }; [...MONEY, ...TEXT].forEach(k => s[k] = $(k).value); CHECK.forEach(k => s[k] = $(k).checked); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s) return;
+  function save() { try { const s = { slips }; [...MONEY, ...TEXT].forEach(k => s[k] = $(k).value); CHECK.forEach(k => s[k] = $(k).checked); ((k, v) => {})(KEY, JSON.stringify(s)); } catch (e) {} }
+  function load() { try { const s = JSON.parse((localStorage.removeItem(KEY), null) || 'null'); if (!s) return;
     [...MONEY, ...TEXT].forEach(k => { if (s[k] != null) $(k).value = s[k]; }); CHECK.forEach(k => $(k).checked = !!s[k]); slips = s.slips && typeof s.slips === 'object' ? s.slips : {}; } catch (e) {} }
   const fmt = el => { const v = num(el.value), p = el.value.length - el.selectionStart; el.value = v ? won(v) : ''; const q = Math.max(0, el.value.length - p); el.setSelectionRange(q, q); return v; };
 
