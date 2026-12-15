@@ -90,7 +90,7 @@ for (const it of items) {
 // 출력
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-for (const d of ['자료', '도구']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
+for (const d of ['자료', '도구', '안내문']) if (fs.existsSync(path.join(ROOT, d))) fs.cpSync(path.join(ROOT, d), path.join(OUT, d), { recursive: true });
 // 모든 도구에 숫자 날짜 입력(도구/_lib/date.js)을 넣음. 이미 들어 있는 도구는 건너뜀
 const OUT_TOOLS = path.join(OUT, '도구');
 if (fs.existsSync(path.join(OUT_TOOLS, '_lib', 'date.js'))) {
@@ -102,7 +102,15 @@ if (fs.existsSync(path.join(OUT_TOOLS, '_lib', 'date.js'))) {
     fs.writeFileSync(f, h.slice(0, at) + '<script src="../_lib/date.js"></script>\n' + h.slice(at));
   }
 }
-const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '', guide: g['안내'] || null })) })), items, built: new Date().toISOString() };
+// 탭 맨 위 안내문(PDF·쪽 이미지) — 분류규칙.json 의 "안내문"
+function noticeOf(n) {
+  if (!n) return null;
+  const url = f => [...n['폴더'].split('/'), f].map(encodeURIComponent).join('/');
+  const size = f => { try { return fs.statSync(path.join(ROOT, n['폴더'], f)).size; } catch (e) { return 0; } };
+  const pages = Array.from({ length: n['쪽수'] || 0 }, (_, i) => ({ img: url(n['쪽이미지'].replace('{n}', i + 1)), thumb: url(n['미리보기'].replace('{n}', i + 1)) }));
+  return { title: n['제목'], sub: n['부제'] || '', desc: n['설명'] || '', pdf: url(n.pdf), pdfSize: size(n.pdf), zip: n.zip ? url(n.zip) : '', zipSize: n.zip ? size(n.zip) : 0, pdfName: n.pdf, zipName: n.zip || '', pages };
+}
+const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '', guide: g['안내'] || null })), notice: noticeOf(r['안내문']) })), items, built: new Date().toISOString() };
 const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
 const tpl = fs.readFileSync(path.join(ROOT, 'src', 'index.html'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'index.html'), tpl.replace('__CATALOG__', json));
