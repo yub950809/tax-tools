@@ -70,6 +70,25 @@ ol.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;
 ul.dots{margin:6px 0 0;padding-left:20px}
 ul.dots li{margin:4px 0}
 .foot{color:var(--muted);font-size:13.5px;text-align:center;margin:4px 0 0}
+
+/* 예시 그림 */
+.mock{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);max-width:620px}
+.mock .bar{display:flex;align-items:center;gap:6px;background:var(--soft);padding:8px 12px;font-size:12.5px;color:var(--muted)}
+.mock .bar i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+.mock .bar span{margin-left:6px;background:var(--panel);border-radius:6px;padding:1px 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock .body{display:grid;grid-template-columns:170px 1fr;min-height:170px}
+.mock .side{border-right:1px solid var(--line);padding:10px 8px;display:grid;align-content:start;gap:4px}
+.mock .side div{font-size:13px;padding:6px 8px;border-radius:6px;color:var(--muted);position:relative}
+.mock .side .ghost{height:10px;background:var(--line);opacity:.55;border-radius:4px;padding:0;margin:6px 8px}
+.mock .side .on{color:var(--ink);font-weight:700;outline:2px solid #d64545;outline-offset:-2px;background:var(--soft)}
+.mock .side .sub{margin-left:12px}
+.mock .main{padding:14px;display:grid;align-content:start;gap:10px}
+.mock .main .ghost{height:10px;background:var(--line);opacity:.55;border-radius:4px}
+.mock .acts{display:flex;flex-wrap:wrap;gap:8px}
+.mock .act{font-size:13px;border:2px solid #d64545;border-radius:8px;padding:5px 10px;font-weight:700;position:relative;background:var(--panel)}
+.mock .num{position:absolute;top:-9px;right:-9px;width:19px;height:19px;border-radius:50%;background:#d64545;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;outline:none}
+.mock .cap{font-size:12px;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line);background:var(--soft)}
+@media (max-width:560px){.mock .body{grid-template-columns:120px 1fr}.mock .side div{font-size:12px}}
 </style>
 </head>
 <body>
@@ -154,61 +173,72 @@ ul.dots li{margin:4px 0}
   // gen: true 는 사이트마다 메뉴가 달라 일반적인 찾는 방법만 안내
   const CATS = [
     { id: 'delivery', name: '배달앱', ex: '배민·요기요·쿠팡이츠', sites: [
-      { name: '배달의민족', url: 'https://ceo.baemin.com', where: '배민 사장님광장',
+      { name: '배달의민족', n0: 2, nav: ["배민셀프서비스", "부가세신고내역"], act: ["기간 선택", "거름 설정: 만나서결제 ✔", "부가세신고 자료 받기"], url: 'https://ceo.baemin.com', where: '배민 사장님광장',
         steps: ['배민 사장님광장에 로그인해요.', '[배민셀프서비스]를 눌러요.', '[부가세신고내역]으로 들어가요.', '위 1번의 받을 기간을 골라요.', '거름 설정에서 <b>「만나서결제」도 함께 선택</b>해요.', '[부가세신고 자료 받기]를 눌러 이메일로 엑셀을 받아요.'],
         tips: ['처음에는 「바로결제」만 선택되어 있어요. 「만나서결제」를 켜지 않으면 그 매출이 빠져요.', '받은 엑셀에 암호가 걸려 있을 수 있어요.'] },
-      { name: '요기요', url: 'https://owner.yogiyo.co.kr', where: '요기요 사장님 사이트',
+      { name: '요기요', n0: 2, nav: ["내 업소 관리", "부가가치세 신고자료"], act: ["조회기준·기간 → 조회", "상세 다운로드"], url: 'https://owner.yogiyo.co.kr', where: '요기요 사장님 사이트',
         steps: ['요기요 사장님 사이트에 로그인해요.', '[내 업소 관리] 또는 [매출관리]로 들어가요.', '[부가가치세 신고자료]를 눌러요.', '조회기준(월·분기·반기)과 기간을 골라 조회해요.', '[상세 다운로드]로 엑셀을 받아요.'],
         tips: ['만나서 카드·현금으로 받은 현장결제는 홈택스에도 잡혀요. 결제수단별로 나뉜 파일 그대로 보내 주세요.'] },
-      { name: '쿠팡이츠', where: '쿠팡이츠 사장님 사이트(또는 사장님 앱)', gen: true,
+      { name: '쿠팡이츠', n0: 2, nav: ["부가세 신고자료"], act: ["기간 선택 → 조회", "엑셀 다운로드"], where: '쿠팡이츠 사장님 사이트(또는 사장님 앱)', gen: true,
         steps: ['쿠팡이츠 사장님 사이트에 로그인해요.', '[부가세 신고자료] 메뉴를 찾아 들어가요.', '받을 기간을 골라 조회해요.', '엑셀로 내려받아요.'],
         tips: ['쿠팡(판매자센터·윙)에서 물건을 파신다면 그 자료는 "오픈마켓·쇼핑몰"에서 따로 받아 주세요.'] },
-      { name: '땡겨요', where: '땡겨요 사장님 사이트', gen: true,
+      { name: '땡겨요', n0: 2, nav: ["정산 › 부가세 자료"], act: ["기간 선택 → 조회", "엑셀 다운로드"], where: '땡겨요 사장님 사이트', gen: true,
         steps: ['땡겨요 사장님 사이트에 로그인해요.', '[정산] 또는 [매출] 메뉴에서 "부가세" 자료를 찾아요.', '받을 기간을 골라 조회해요.', '엑셀로 내려받아요.'],
         tips: ['메뉴를 찾을 수 없으면 땡겨요 고객센터에 "부가세 신고용 매출자료"를 요청해 주세요.'] }
     ] },
     { id: 'market', name: '오픈마켓·쇼핑몰', ex: '스마트스토어·쿠팡 등', sites: [
-      { name: '네이버 스마트스토어', url: 'https://sell.smartstore.naver.com', where: '스마트스토어센터',
+      { name: '네이버 스마트스토어', n0: 2, nav: ["정산관리", "부가세신고 내역"], act: ["기간 설정 → 조회", "정산관리 엑셀 다운로드 목록"], url: 'https://sell.smartstore.naver.com', where: '스마트스토어센터',
         steps: ['스마트스토어센터에 로그인해요.', '[정산관리]를 눌러요.', '[부가세신고 내역]으로 들어가요.', '받을 기간을 정해 조회해요.', '[정산관리 엑셀 다운로드 목록]에서 엑셀을 받아요.'],
         tips: ['화면에 "참고용"이라고 나오고 홈택스 금액과 다를 수 있어요. 고치지 말고 받은 그대로 보내 주세요.'] },
-      { name: '쿠팡 (윙)', url: 'https://wing.coupang.com', where: '쿠팡 판매자센터(윙)',
+      { name: '쿠팡 (윙)', n0: 2, nav: ["정산", "부가세 신고내역"], act: ["월별 기간 → 조회", "정산관리 엑셀 다운로드 목록"], url: 'https://wing.coupang.com', where: '쿠팡 판매자센터(윙)',
         steps: ['쿠팡 윙에 로그인해요.', '[정산]을 눌러요.', '[부가세 신고내역]으로 들어가요.', '월별로 받을 기간을 맞춰 조회해요.', '[정산관리 엑셀 다운로드 목록]에서 엑셀을 받아요.'],
         tips: ['로켓그로스를 쓰셔도 같은 메뉴에서 받을 수 있어요.', '정산으로 들어온 돈은 수수료를 뺀 금액이라 매출과 달라요. 부가세 신고내역 파일을 보내 주세요.'] },
-      { name: 'G마켓·옥션', url: 'https://www.esmplus.com', where: 'ESM PLUS(판매자센터)',
+      { name: 'G마켓·옥션', n0: 2, nav: ["정산관리", "부가가치세 신고 내역"], act: ["기간 선택 → 조회", "엑셀 다운로드"], url: 'https://www.esmplus.com', where: 'ESM PLUS(판매자센터)',
         steps: ['ESM PLUS에 로그인해요.', '[정산관리]를 눌러요.', '[부가가치세 신고 내역]으로 들어가요.', '기간을 골라 조회해요.', '엑셀로 내려받아요.'],
         tips: ['G마켓과 옥션 계정이 따로 있으면 각각 받아 주세요.'] },
-      { name: '11번가', url: 'https://soffice.11st.co.kr', where: '11번가 셀러오피스',
+      { name: '11번가', n0: 2, nav: ["정산관리", "부가세신고내역"], act: ["조회기간 → 검색", "엑셀 다운로드"], url: 'https://soffice.11st.co.kr', where: '11번가 셀러오피스',
         steps: ['셀러오피스에 로그인해요.', '[정산관리]를 눌러요.', '[부가세신고내역]으로 들어가요.', '조회기간을 정해 검색해요.', '엑셀로 내려받아요.'], tips: [] },
       { name: '자사 홈페이지 쇼핑몰', where: '카페24·아임웹 등에서 만든 내 쇼핑몰',
         steps: ['내 쇼핑몰의 결제를 맡은 결제대행사(PG사)를 확인해요. 쇼핑몰 관리자 화면의 결제 설정에서 볼 수 있어요.', '위 "결제대행·간편결제"에서 그 PG사를 골라 안내대로 받아요.'],
         tips: ['무통장입금으로 받은 매출은 PG사 자료에 없어요. 입금 내역을 따로 정리해 주세요.'] }
     ] },
     { id: 'pg', name: '결제대행·간편결제', ex: '토스페이먼츠·이니시스 등', sites: [
-      { name: '토스페이먼츠', url: 'https://app.tosspayments.com', where: '토스페이먼츠 상점관리자',
+      { name: '토스페이먼츠', n0: 2, nav: ["부가세 신고자료"], act: ["상점아이디·기간", "엑셀 다운로드"], url: 'https://app.tosspayments.com', where: '토스페이먼츠 상점관리자',
         steps: ['토스페이먼츠에 로그인하고 [내 상점]을 눌러 상점관리자로 들어가요.', '[부가세 신고자료] 메뉴로 들어가요.', '상점아이디가 맞는지 보고 받을 기간을 골라요.', '전체 매출내역을 확인하고 엑셀로 내려받아요.'],
         tips: ['매출은 결제일·취소일 기준으로 나와요.'] },
-      { name: 'KG이니시스', where: 'KG이니시스 가맹점관리자',
+      { name: 'KG이니시스', n0: 3, nav: ["정산/세금계산서 › 세무신고조회"], act: ["날짜 입력 → 내역조회", "엑셀 다운로드"], where: 'KG이니시스 가맹점관리자',
         steps: ['KG이니시스 홈페이지에서 [가맹점관리자]를 골라요.', '로그인하고 2차 인증을 해요.', '[정산/세금계산서] → [세무신고조회]를 눌러요.', '날짜를 넣고 [내역조회]를 눌러요.', '엑셀로 내려받아요.'], tips: [] },
-      { name: '제로페이', where: '제로페이 가맹점 사이트', gen: true,
+      { name: '제로페이', n0: 2, nav: ["매출관리 › 부가세내역조회"], act: ["가맹점·기간 → 조회", "내려받기"], where: '제로페이 가맹점 사이트', gen: true,
         steps: ['제로페이 가맹점 사이트에 로그인해요.', '[매출관리] → [부가세내역조회]로 들어가요.', '가맹점과 기간을 골라 조회해요.', '내려받아요.'], tips: [] },
-      { name: '그 밖의 PG·간편결제', where: 'NHN KCP·나이스페이·카카오페이·네이버페이 가맹점 등', gen: true,
+      { name: '그 밖의 PG·간편결제', n0: 2, nav: ["정산 › 부가세 신고자료"], act: ["기간 선택 → 조회", "엑셀 다운로드"], where: 'NHN KCP·나이스페이·카카오페이·네이버페이 가맹점 등', gen: true,
         steps: ['쓰시는 회사의 가맹점(상점) 관리자 사이트에 로그인해요.', '[정산] 또는 [세무] 메뉴에서 "부가세 신고자료", "부가세 참고자료", "세무신고조회" 같은 메뉴를 찾아요.', '받을 기간을 골라 조회해요.', '엑셀로 내려받아요.'],
         tips: ['메뉴를 찾을 수 없으면 그 회사 고객센터에 "부가세 신고용 매출자료"를 요청해 주세요.', '매장 카드 단말기로 받은 카드 매출은 여기가 아니라 홈택스·여신금융협회에서 확인돼요.'] }
     ] },
     { id: 'etc', name: '예약·숙박·재능마켓', ex: '크몽·에어비앤비 등', sites: [
-      { name: '크몽', url: 'https://kmong.com', where: '크몽(PC 화면)',
+      { name: '크몽', n0: 2, nav: ["주문 관리 › 판매 관리 › 수익 관리"], act: ["월별 수수료 세금계산서", "엑셀 내려받기"], url: 'https://kmong.com', where: '크몽(PC 화면)',
         steps: ['PC에서 크몽에 로그인해요.', '[주문 관리] → [판매 관리] → [수익 관리]로 들어가요.', '[월별 수수료 세금계산서]를 눌러요.', '월별 상세 내역을 보고 [엑셀 내려받기]를 눌러요.'],
         tips: ['크몽 수수료를 빼기 전 <b>판매금액 전체</b>가 매출이에요. 받은 파일을 그대로 보내 주세요.'] },
-      { name: '에어비앤비', where: '에어비앤비 호스트 메뉴', gen: true,
+      { name: '에어비앤비', n0: 2, nav: ["메뉴 › 수입"], act: ["기간 맞추기", "파일(CSV) 내려받기"], where: '에어비앤비 호스트 메뉴', gen: true,
         steps: ['에어비앤비에 호스트로 로그인해요.', '[메뉴] → [수입] (수입 내역)으로 들어가요.', '받을 기간을 맞춰요.', '수입 내역을 파일(CSV)로 내려받아요.'], tips: [] },
-      { name: '야놀자·여기어때', where: '각 사이트 파트너센터', gen: true,
+      { name: '야놀자·여기어때', n0: 2, nav: ["정산"], act: ["기간 선택 → 조회", "엑셀 다운로드"], where: '각 사이트 파트너센터', gen: true,
         steps: ['파트너센터에 로그인해요.', '[정산] 메뉴에서 기간별 정산·매출 내역을 찾아요.', '받을 기간을 골라 조회해요.', '엑셀로 내려받아요.'],
         tips: ['현장에서 따로 받은 카드·현금 결제는 이 자료에 없을 수 있어요.'] },
-      { name: '네이버 예약', where: '네이버 스마트플레이스', gen: true,
+      { name: '네이버 예약', n0: 2, nav: ["정산 내역"], act: ["기간 선택 → 내려받기"], where: '네이버 스마트플레이스', gen: true,
         steps: ['스마트플레이스에 로그인해요.', '예약 결제를 네이버페이로 받았다면 정산 내역에서 기간별 매출을 찾아요.', '받을 기간을 골라 내려받아요.'],
         tips: ['현장에서 받은 결제는 매장 카드 매출로 홈택스에서 확인돼요.'] }
     ] }
   ];
+
+  function mock(st) {
+    let n = (st.n0 || 1) - 1;
+    const side = ['<div class="ghost"></div>'].concat(st.nav.map((m, i) => `<div class="on${i ? ' sub' : ''}">${esc(m)}<span class="num">${++n}</span></div>`), ['<div class="ghost"></div>', '<div class="ghost"></div>']).join('');
+    const acts = st.act.map(a => `<span class="act">${esc(a)}<span class="num">${++n}</span></span>`).join('');
+    return `<figure class="mock" aria-label="${esc(st.name)} 메뉴 위치 예시 그림">
+      <div class="bar"><i></i><i></i><i></i><span>${esc(st.where)}</span></div>
+      <div class="body"><div class="side">${side}</div>
+      <div class="main"><div class="ghost" style="width:45%"></div><div class="acts">${acts}</div><div class="ghost"></div><div class="ghost" style="width:80%"></div><div class="ghost" style="width:60%"></div></div></div>
+      <figcaption class="cap">예시 그림 · 실제 화면과 모양이 다를 수 있어요. 빨간 번호는 위 순서 번호와 같아요.</figcaption></figure>`;
+  }
   let cat = CATS[0], site = cat.sites[0];
   function render() {
     $('cats').innerHTML = CATS.map(c => `<button class="cat" data-c="${c.id}" aria-pressed="${c === cat}">${esc(c.name)}<small>${esc(c.ex)}</small></button>`).join('');
@@ -217,6 +247,7 @@ ul.dots li{margin:4px 0}
       <p class="muted">${esc(site.where)}</p>
       ${site.url ? `<a class="go" href="${esc(site.url)}" target="_blank" rel="noopener">사이트 열기 ↗</a>` : ''}
       <ol class="steps">${site.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>
+      ${site.nav ? mock(site) : ''}
       ${site.tips.length ? `<div class="tip">${site.tips.map(t => `<div>• ${t}</div>`).join('')}</div>` : ''}`;
     $('cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { cat = CATS.find(c => c.id === b.dataset.c); site = cat.sites[0]; render(); });
     $('sites').querySelectorAll('.site').forEach(b => b.onclick = () => { site = cat.sites[+b.dataset.i]; render(); });
