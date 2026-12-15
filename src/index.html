@@ -11,12 +11,12 @@
 /* VOICE 정돈된 자료실 / IDEA 세목별 서류철 탭 / PICTURE 세목마다 색 띠가 있는 큰 칸 / COLOUR 세목별 고유색, 흰 바탕 / LAYOUT 상단 탭 → 세목 화면(묶음 제목 + 도구·파일 목록) */
 :root{
   --bg:#f4f5f7;--panel:#fff;--ink:#1c2230;--muted:#5f6878;--line:#e1e4ea;
-  --corp:#1f3f73;--income:#8a4b0f;--vat:#6b2a7a;--wht:#1f6b5c;--etc:#3b46a8;
+  --corp:#1f3f73;--income:#8a4b0f;--vat:#3a6d8c;--wht:#1f6b5c;--etc:#3b46a8;
   --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--panel:#181b21;--ink:#e7e9ee;--muted:#9aa2b0;--line:#292e37;
-  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--wht:#6fc9b2;--etc:#9aa5ff}}
+  --corp:#8fb2ec;--income:#f0b06a;--vat:#8fc1dc;--wht:#6fc9b2;--etc:#9aa5ff}}
 :root[data-theme=dark]{--bg:#0f1115;--panel:#181b21;--ink:#e7e9ee;--muted:#9aa2b0;--line:#292e37;
-  --corp:#8fb2ec;--income:#f0b06a;--vat:#d79be6;--wht:#6fc9b2;--etc:#9aa5ff}
+  --corp:#8fb2ec;--income:#f0b06a;--vat:#8fc1dc;--wht:#6fc9b2;--etc:#9aa5ff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
@@ -97,6 +97,17 @@ a:focus-visible,button:focus-visible{outline:3px solid #f2c14e;outline-offset:2p
 .pages a{scroll-snap-align:start;display:block;text-decoration:none;color:var(--muted);font-size:12.5px;text-align:center}
 .pages img{display:block;width:100%;aspect-ratio:210/297;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:#fff;margin-bottom:4px}
 .pages a:hover img{border-color:var(--c)}
+.notice h2{margin:8px 0 0}.notice .sub{font-weight:500!important;color:var(--muted)!important;margin-top:4px!important}
+.notice .badge{background:none!important;color:var(--c)!important;border:1px solid var(--c);padding:1px 9px!important;margin:0!important}
+.toc{list-style:none;margin:16px 0 16px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid var(--line)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc a{display:flex;align-items:center;gap:12px;padding:12px 4px;text-decoration:none;color:var(--ink);min-height:48px}
+.toc a:hover{background:var(--bg)}.toc a:hover .tx{color:var(--c)}
+.toc .pn{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--c);border:1.5px solid var(--c)}
+.toc .tx{flex:1;font-weight:500}.toc .ar{color:var(--muted);font-size:20px;line-height:1}
+@media(max-width:640px){.toc{grid-template-columns:1fr}}
+.notice .btns{align-items:center}
+.notice .btns a.lk{border:none;min-height:44px;padding:0 6px;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .notice .tip{margin:2px 0 0;font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);font-size:13.5px}
 </style>
@@ -142,11 +153,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     const groups = c.groups && c.groups.length ? c.groups.concat({ name: '그 밖의 자료' }).map(g => [g.name, g.desc, it.filter(i => i.group === g.name)])
       : [['도구', '', it.filter(i => i.kind !== 'file')], ['실습 자료', '', it.filter(i => i.kind === 'file')]];
     const n = c.notice, notice = !n ? '' : `<section class="notice" aria-label="${esc(n.title)}">
-        <div class="nh"><div><span class="badge">안내문</span><h2>${esc(n.title)}</h2>${n.sub ? `<p class="sub">${esc(n.sub)}</p>` : ''}</div>
-        <div class="btns">${n.web ? `<a class="p" href="${esc(n.web)}">안내문 보기</a>` : ''}<a class="${n.web ? '' : 'p'}" href="${esc(n.pdf)}" download="${esc(n.pdfName)}">PDF 내려받기 <small>${kb(n.pdfSize)}</small></a>${n.zip ? `<a href="${esc(n.zip)}" download="${esc(n.zipName)}">이미지 내려받기 <small>${n.pages.length}장 · ${kb(n.zipSize)}</small></a>` : ''}</div></div>
+        <span class="badge">안내문</span><h2>${esc(n.title)}</h2>${n.sub ? `<p class="sub">${esc(n.sub)}</p>` : ''}
         ${n.desc ? `<p class="ds">${esc(n.desc)}</p>` : ''}
-        <div class="pages">${n.pages.map((p, i) => `<a href="${esc(n.web ? n.web + '#p' + (i + 1) : p.img)}"${n.web ? '' : ' target="_blank" rel="noopener"'}><img src="${esc(p.thumb)}" alt="${esc(n.title)} ${i + 1}쪽" loading="lazy">${i + 1}쪽</a>`).join('')}</div>
-        <p class="tip">${n.web ? '쪽을 누르면 그 내용부터 바로 읽을 수 있어요. 따로 보관하시려면 PDF를 내려받아 주세요.' : '쪽을 누르면 크게 볼 수 있어요.'}</p>
+        ${n.web && n.toc.length ? `<ol class="toc">${n.toc.map((t, i) => `<li><a href="${esc(n.web)}#p${i + 1}"><span class="pn">${i + 1}</span><span class="tx">${esc(t)}</span><span class="ar" aria-hidden="true">›</span></a></li>`).join('')}</ol>`
+          : `<div class="pages">${n.pages.map((p, i) => `<a href="${esc(p.img)}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="${esc(n.title)} ${i + 1}쪽" loading="lazy">${i + 1}쪽</a>`).join('')}</div>`}
+        <div class="btns">${n.web ? `<a class="p" href="${esc(n.web)}">안내문 보기</a>` : ''}<a class="${n.web ? '' : 'p'}" href="${esc(n.pdf)}" download="${esc(n.pdfName)}">PDF 내려받기</a>${n.zip ? `<a class="lk" href="${esc(n.zip)}" download="${esc(n.zipName)}">쪽별 이미지 받기</a>` : ''}</div>
       </section>`;
     $('cBody').innerHTML = notice + (it.length ? groups.filter(g => g[2].length).map(g => sec(...g)).join('') : notice ? '' : `<div class="empty">${esc(c.name)} 자료는 준비하고 있어요.</div>`);
   }  function show() {
