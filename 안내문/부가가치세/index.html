@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta property="og:title" content="부가가치세 신고 안내문"><meta property="og:description" content="신고 유의사항 · 매입세액공제 범위 · 신고 준비 자료 · 체크리스트"><title>부가가치세 신고 안내문</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--green:#2e7d32;--green-soft:#e9f5ea;--green-ink:#1b5e20;--red2:#c62828;--red2-soft:#fdeeed;--red-ink:#a4231a;--navy:#1e3a5f;--navy2:#2b5285;--teal:#1f7a6d;--sky:#edf3fa;--ink:#1b2430;--muted:#5b6676;--line:#d9e0ea;--amber-soft:#fff5e0;--bg:#f6f8fb}
+html,body{margin:0}
+body{font-family:"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);font-size:13.4px;line-height:1.7;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all}
+html,body{background:#c9d2dc}
+.page{width:210mm;height:297mm;margin:0 auto 12px;background:#fff;position:relative;overflow:hidden;padding:15mm 15mm 16mm}
+@media print{html,body{background:#fff}.page{margin:0}}
+.foot{position:absolute;left:15mm;right:15mm;bottom:7mm;display:flex;justify-content:space-between;font-size:10px;color:#8a95a3}
+b{font-weight:700}.rd{color:var(--red2);font-weight:700}
+.law{color:#7b8696;font-size:11px;white-space:nowrap;margin-left:4px}
+/* 머리 */
+.chip{display:inline-block;background:var(--teal);color:#fff;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:700}
+h1{margin:10px 0 4px;font-size:34px;line-height:1.2;color:var(--navy);letter-spacing:-.02em}
+.sub{margin:0 0 18px;color:var(--muted);font-size:14.5px}
+.sched{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sched div{border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;background:var(--bg)}
+.sched small{display:block;color:var(--muted);font-size:11.5px;line-height:1.45}
+.sched b{display:block;color:var(--navy);font-size:18px;line-height:1.35}
+.sched .k{background:var(--navy);border-color:var(--navy)}.sched .k small,.sched .k b{color:#fff}
+.schednote{font-size:11.8px;color:var(--muted);margin:8px 0 0}
+.intro{margin:18px 0 24px;padding:16px 20px;background:var(--bg);border-radius:12px;font-size:14px}
+/* 제목 */
+.part{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;margin:0 0 16px;font-size:17px;font-weight:700;break-after:avoid}
+.part i{font-style:normal;color:#9fd6cb;font-size:19px}
+h2{display:flex;align-items:center;gap:9px;font-size:16.5px;margin:0 0 10px;color:var(--navy);break-after:avoid}
+h2 .n{flex:none;width:25px;height:25px;border-radius:7px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:13px}
+.sec{margin:0 0 24px}
+.keep{break-inside:avoid}
+p{margin:0 0 10px}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;break-inside:avoid}
+.card h3{margin:0 0 4px;font-size:14.5px;color:var(--navy)}
+.card p{margin:0;color:#3a4554}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.6}
+th,td{border:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+thead th{background:#eef2f7;color:var(--navy)}
+tr{break-inside:avoid}
+td.c,th.c{text-align:center;white-space:nowrap}
+.tag{display:inline-block;border-radius:5px;padding:0 7px;font-size:11.5px;font-weight:700;line-height:1.75;white-space:nowrap}
+.tag.y{background:var(--green);color:#fff}.tag.n{background:var(--red2);color:#fff}.tag.a{background:#fff;color:var(--red2);border:1px solid var(--red2)}
+tr.y td:first-child{color:var(--green-ink)}tr.n td:first-child{color:var(--red-ink)}
+.note{border-radius:10px;padding:12px 16px;margin:14px 0 0;break-inside:avoid}
+.note .t{font-weight:700;display:block;margin-bottom:3px}
+.note.warn{background:var(--amber-soft);border-left:4px solid #d48a00}
+.note.danger{background:var(--red2-soft);border-left:4px solid var(--red2)}
+.note.info{background:var(--sky);border-left:4px solid var(--navy2)}
+.note.ok{background:#e6f3f0;border-left:4px solid var(--teal)}
+.chk{list-style:none;padding:0}
+.chk li{padding-left:28px;position:relative;margin:10px 0}
+.chk li::before{content:"";position:absolute;left:2px;top:5px;width:15px;height:15px;border:2px solid var(--navy2);border-radius:3px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.three div{background:var(--green-soft);border-left:4px solid var(--green);border-radius:8px;padding:10px 12px}
+.three b{display:block;color:var(--green-ink);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;break-inside:avoid}
+.pair div{border-radius:10px;padding:12px 14px}
+.pair .g{background:var(--green-soft);border-left:4px solid var(--green)}.pair .r{background:var(--red2-soft);border-left:4px solid var(--red2)}
+.pair b{display:block;margin-bottom:2px}.pair .g b{color:var(--green-ink)}.pair .r b{color:var(--red-ink)}
+.lh{display:flex;align-items:baseline;gap:10px;border-radius:10px 10px 0 0;padding:10px 14px;color:#fff;font-weight:700;font-size:15.5px;break-after:avoid}
+.lh.y{background:var(--green)}.lh.n{background:var(--red2)}
+.lh small{font-weight:400;opacity:.92;font-size:12px}
+table.lst{font-size:13px}
+table.lst td:first-child{width:28%;font-weight:700}
+table.lst.y td{border-color:#d3e8d4}table.lst.y td:first-child{background:var(--green-soft);color:var(--green-ink)}
+table.lst.n td{border-color:#f2d3d0}table.lst.n td:first-child{background:var(--red2-soft);color:var(--red-ink)}
+.lst td{padding:7px 12px}
+.brk{break-before:page}
+.fine{font-size:11.5px;color:#7a8595;margin-top:10px;line-height:1.65}
+
+.p1 h1{font-size:31px;margin:8px 0 4px;text-align:center}.p1 .sub{text-align:center}.p1 .sub{margin:0 0 10px;font-size:13px}
+.p1 .sched div{padding:6px 6px}.p1 .sched b{font-size:16px}
+.p1 .schednote{margin:6px 0 0;font-size:11.2px}
+.p1 .intro{margin:12px 0 14px;padding:11px 16px;font-size:13.2px}
+.p1 .part{margin-bottom:12px;padding:8px 14px}
+.p1 .sec{margin-bottom:14px}
+.p1 table th,.p1 table td{padding:5px 10px}
+.p1 ul li{margin:3px 0}
+.p1 .chk li{margin:5px 0}
+.p1{font-size:14.2px;line-height:1.75}.p1 table{font-size:12.6px;line-height:1.55}.p1 h2{margin-bottom:7px}
+.big table.lst{font-size:14.4px;line-height:1.65}.big .lst td{padding:11px 14px}.big .p3x{}.big .lh{font-size:17px;padding:12px 16px}
+.txt h3{font-size:14.5px;color:var(--navy);margin:16px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.txt h3:first-child{margin-top:4px}
+.txt ul{padding-left:18px}.txt li{margin:5px 0;line-height:1.72}
+.rule{border:1.5px solid var(--navy);border-radius:8px;overflow:hidden;margin:10px 0 4px}
+.rule .rh{background:var(--navy);color:#fff;font-weight:700;font-size:14px;padding:7px 14px;letter-spacing:.02em}
+.rule .rr{display:grid;grid-template-columns:30px 120px 1fr;align-items:baseline;gap:0 8px;padding:9px 14px;border-top:1px solid var(--line)}
+.rule .rr:first-of-type{border-top:0}
+.rule .rn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy);color:var(--navy);font-weight:700;font-size:12px;line-height:1}
+.rule .rr b{color:var(--navy);font-size:14px}
+.vt td:first-child{width:20%;font-weight:700;color:var(--navy);background:#f8fafc}
+
+/* ── 색 정리: 초록=공제, 빨강=불공제, 노랑=예시·주의, 나머지는 검정·회색 ── */
+.part{background:none!important;color:var(--navy)!important;border-radius:0!important;padding:0 0 6px!important;border-bottom:2px solid var(--navy);font-size:18px!important}
+.part i{color:var(--navy)!important}
+h2 .n{background:none!important;color:var(--navy)!important;width:auto!important;height:auto!important;font-size:inherit!important;display:inline!important}
+h2 .n::after{content:"."}
+.sched div,.sched .k{background:#fff!important;border:1px solid #c9d1dc!important}
+.sched .k small,.sched .k b{color:inherit!important}.sched .k b{color:var(--navy)!important}.sched .k small{color:var(--muted)!important}
+.rule{border:1px solid #c9d1dc!important}
+.rule .rh{background:#f3f5f8!important;color:var(--navy)!important;border-bottom:1px solid #c9d1dc}
+.rule .rn{border-color:#8a96a8!important}
+.note.warn,.note.danger,.note.ok,.note.info{background:#fff6dc!important;border-left:4px solid #e0a800!important}
+.intro{background:none!important;border:1px solid #e1e6ee;padding-left:16px!important}
+
+.prep{width:100%;border-collapse:collapse;font-size:13.2px;line-height:1.6}
+.prep th,.prep td{border:1px solid #d5dce6;padding:9px 11px;vertical-align:top}
+.prep thead th{background:#f3f5f8;color:var(--navy);text-align:left}
+.prep td:first-child{width:17%;font-weight:700;color:var(--navy)}
+.prep td:nth-child(2){width:23%}
+.prep td.auto{width:27%}
+.prep td.self{background:#fffbea}
+.prep small{display:block;color:var(--muted);font-weight:400;font-size:11.8px;line-height:1.45}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid #d5dce6;margin-right:5px;vertical-align:-1px}
+.legend .s::before{background:#fffbea}
+.cl h3{font-size:15px;color:var(--navy);margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid #d5dce6}
+.cl h3:first-of-type{margin-top:6px}
+.cl ul{list-style:none;padding:0;margin:0}
+.cl li{position:relative;padding:6px 0 6px 28px;font-size:14px;line-height:1.6;border-bottom:1px dashed #e3e8ef}
+.cl li::before{content:"";position:absolute;left:2px;top:9px;width:15px;height:15px;border:1.6px solid #5b6676;border-radius:3px}
+
+.dl{width:100%;border-collapse:collapse;font-size:13.4px;line-height:1.62;margin-top:2px}
+.dl th,.dl td{border:1px solid #d5dce6;padding:8px 11px;vertical-align:top;text-align:left}
+.dl th{background:#f3f5f8;color:var(--navy);width:21%}
+.dl td.self{background:#fffbea}
+.dl small{display:block;color:var(--muted);font-size:11.8px}
+.dl ul{margin:0;padding-left:16px}.dl li{margin:1px 0}
+.sec{margin-top:16px}
+.ind{width:100%;border-collapse:collapse;font-size:13.4px;line-height:1.6}
+.ind th,.ind td{border:1px solid #d5dce6;padding:8px 11px;vertical-align:top;text-align:left}
+.ind thead th{background:#f3f5f8;color:var(--navy)}
+.ind td:first-child{width:26%;font-weight:700;color:var(--navy)}
+.ind small{display:block;color:var(--muted);font-weight:400;font-size:11.8px}
+
+.lead5{font-size:14.5px;line-height:1.8;margin:2px 0 16px}
+.prep2{width:100%;border-collapse:collapse;font-size:14.2px;line-height:1.6}
+.prep2 th{background:#f3f5f8;color:var(--navy);text-align:left;padding:11px 14px;border-top:2px solid var(--navy);border-bottom:1px solid #c9d1dc}
+.prep2 td{padding:13px 14px;border-bottom:1px solid #dfe4ea;vertical-align:top}
+.prep2 td:first-child{width:20%;font-weight:700;color:var(--navy)}
+.prep2 td:nth-child(2){width:32%}
+.prep2 td.no{color:#b5bcc6}
+.prep2 small{display:block;color:var(--muted);font-size:12.3px;font-weight:400;line-height:1.5;margin-top:2px}
+.prep2 .gap{display:block;height:8px}
+
+.ind{font-size:14px!important;line-height:1.6!important}
+.ind th,.ind td{border:none!important;border-bottom:1px solid #dfe4ea!important;padding:11px 14px!important}
+.ind thead th{border-top:2px solid var(--navy)!important;border-bottom:1px solid #c9d1dc!important}
+.ind small{font-size:12.3px!important}
+
+.prep2 tr.grp td{background:#f3f5f8;color:var(--navy);font-weight:700;font-size:13px;padding:7px 14px;border-bottom:1px solid #c9d1dc}
+.prep2 td{padding:7px 14px!important}
+.prep2{font-size:13.6px!important;line-height:1.5!important}
+.prep2 small{font-size:12px!important;margin-top:1px!important}
+.lead5{margin-bottom:10px!important;line-height:1.7!important}
+
+.prep2 tr.grp td{padding:5px 14px!important}
+
+.h2s{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px}
+h2.mt{margin-top:22px}
+.hx{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.hx div{border:1px solid #d5dce6;border-radius:8px;padding:9px 14px}
+.hx b{display:block;color:var(--navy);font-size:13.8px}
+.hx span{display:block;color:var(--muted);font-size:12.4px;line-height:1.5}
+.send{list-style:none;margin:0;padding:0;counter-reset:s;border-top:2px solid var(--navy)}
+.send li{display:grid;grid-template-columns:24px 37% 1fr;gap:0 12px;padding:10px 4px;border-bottom:1px solid #dfe4ea;align-items:start;font-size:14px;line-height:1.6}
+.send li::before{counter-increment:s;content:counter(s);width:21px;height:21px;border:1.5px solid var(--navy);border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--navy);margin-top:1px}
+.send b{color:var(--navy)}
+.send small{display:block;color:var(--muted);font-size:12.2px;line-height:1.5}
+.ind2{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;border-top:2px solid var(--navy)}
+.ind2 th,.ind2 td{padding:10px 14px;border-bottom:1px solid #dfe4ea;vertical-align:top;text-align:left}
+.ind2 th{width:30%;color:var(--navy);background:#f6f8fa}
+.ind2 small{display:block;color:var(--muted);font-size:12.2px;font-weight:400;line-height:1.5}
+
+h2.mt{margin-top:28px!important}.hx{margin-bottom:4px}.lead5{margin-bottom:16px!important}
+
+.p1 .txt{font-size:15px}
+.p1 .txt h3{font-size:15.5px;margin:26px 0 8px;padding-bottom:5px}
+.p1 .txt h3:first-child{margin-top:8px}
+.p1 .txt li{margin:9px 0;line-height:1.8}
+.p1 .intro{margin-bottom:26px}
+
+@media screen{
+  html,body{background:#eef1f5}
+  .bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #d9e0ea}
+  .bar .in{max-width:210mm;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .bar .home{color:#5b6676;text-decoration:none;font-size:13.5px;white-space:nowrap}
+  .bar .home:hover{color:var(--navy)}
+  .bar .tt{font-weight:700;color:var(--navy);font-size:15px;flex:1;min-width:140px}
+  .bar .bt{display:flex;gap:6px;flex-wrap:wrap}
+  .bar .bt a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:9px;font-weight:700;font-size:13.5px;text-decoration:none;border:1px solid var(--navy);color:var(--navy);background:#fff}
+  .bar .bt a.p{background:var(--navy);color:#fff}
+  .page{width:auto;max-width:210mm;height:auto;overflow:visible;margin:18px auto;padding:44px 48px 40px;border-radius:12px;box-shadow:0 1px 4px rgba(20,30,50,.08);scroll-margin-top:70px}
+  .foot{position:static;margin-top:28px;padding-top:10px;border-top:1px solid #edf0f4}
+  .endnote{max-width:210mm;margin:0 auto 40px;padding:0 16px;text-align:center;color:#5b6676;font-size:13px}
+}
+@media screen and (max-width:760px){
+  body{font-size:14px}
+  .page{margin:10px 8px;padding:24px 16px 20px;border-radius:10px}
+  h1{font-size:24px!important}
+  .sched{grid-template-columns:1fr 1fr!important}
+  .hx{grid-template-columns:1fr!important}
+  .send li{grid-template-columns:24px 1fr!important}
+  .send li>span{grid-column:2}
+  .rule .rr{grid-template-columns:28px 1fr!important}
+  .rule .rr>span:last-child{grid-column:2}
+  .part{font-size:17px!important}
+  .part{flex-wrap:wrap!important}
+  .part small{flex-basis:100%;margin:2px 0 0 0}
+  table{font-size:13.2px!important}
+  td,th{padding:8px 10px!important}
+  .lh{font-size:15px!important}
+  .p1 .txt{font-size:14.5px}
+  .cl li{font-size:14px}
+}
+@media print{.bar,.endnote{display:none}}
+</style></head><body>
+<div class="bar"><div class="in">
+<a class="home" href="/">← 세무 실습 자료실</a>
+<span class="tt">부가가치세 신고 안내문</span>
+<span class="bt"><a class="p" href="부가가치세_신고_안내문.pdf" download>PDF 내려받기</a><a href="부가가치세_신고_안내문_이미지.zip" download>이미지 내려받기</a></span>
+</div></div>
+
+<section id="p1" class="page p1">
+
+
+
+<h1>부가가치세 신고 안내문</h1>
+<p class="sub">국세청 신고 유의사항 · 매입세액공제 범위 · 신고 준비 자료</p>
+<div class="sched">
+  <div><small>1기 예정</small><b>4월 25일</b><small>법인 1~3월분</small></div>
+  <div class="k"><small>1기 확정</small><b>7월 25일</b><small>개인 1~6월 · 법인 4~6월</small></div>
+  <div><small>2기 예정</small><b>10월 25일</b><small>법인 7~9월분</small></div>
+  <div class="k"><small>2기 확정</small><b>다음 해 1월 25일</b><small>개인 7~12월 · 법인 10~12월</small></div>
+</div>
+<p class="schednote">개인·소규모 법인(직전 공급가액 1억5천만원 미만)은 예정신고 대신 고지 납부 · 간이과세자는 1년치를 1월 25일 · 기한이 휴일이면 다음 평일</p>
+<p class="intro">귀사의 무궁한 발전을 기원합니다. 이번 부가가치세 신고와 관련하여 <b>국세청 유의사항</b>, <b>매입세액공제 범위</b>(세금계산서·신용카드·현금영수증), <b>신고 준비 자료</b>를 안내드리오니 참고하여 주시기 바랍니다.</p>
+
+<div class="part"><i>Ⅰ</i>부가가치세 신고 시 유의사항 (국세청 안내)</div>
+
+<div class="txt">
+  <h3>1. 신고·납부기한 엄수</h3>
+  <ul>
+    <li>신고기한 내 미신고 시 <b>무신고가산세(납부세액의 20%)</b>와 <b>납부지연가산세(1일당 0.022%)</b>가 중복으로 부과될 수 있으므로, 반드시 기한 내 신고·납부하여 주시기 바랍니다.</li>
+    <li>기한을 넘긴 경우에도 1개월 이내에 기한 후 신고를 하면 무신고가산세의 50%가 감면되므로, 최대한 빨리 신고하시기 바랍니다.</li>
+    <li>매출이 없는 경우에도 <b>무실적 신고</b>를 하여야 합니다. 신고하지 않으면 가산세 부과, 직권 폐업 등 불이익을 받을 수 있고 매입세액 환급도 받을 수 없으니 유의하시기 바랍니다.</li>
+  </ul>
+
+  <h3>2. 국세청 신고내용 검증 강화 항목</h3>
+  <ul>
+    <li>해외 플랫폼 매출자료 등 국세청 교차 분석이 강화되고 있어, <b>공유숙박·배달앱·오픈마켓 등 플랫폼 매출</b> 누락이 없도록 유의하시기 바랍니다.</li>
+    <li>신고 자료는 기한에 임박해서 보내시면 누락이 생기기 쉬우니, <b>여유 있게 담당 세무대리인에게 전달</b>하여 주시기 바랍니다.</li>
+  </ul>
+
+</div>
+<div class="foot"><span>부가가치세 신고 안내문</span><span>1 / 7</span></div>
+</section>
+<section id="p2" class="page">
+<div class="part"><i>Ⅱ</i>매입세액공제 범위 안내 <small style="font-size:13px;font-weight:500;color:var(--muted)">세금계산서 · 신용카드(체크카드 포함) · 현금영수증</small></div>
+
+<div class="sec keep">
+  <h2><span class="n">1</span>기본 원칙</h2>
+  <p>업무(사업) 목적으로 사용된 금액은 원칙적으로 매입세액공제가 가능합니다. 다만, 아래 세 가지 요건을 <b>모두</b> 갖추어야 합니다.</p>
+  <div class="rule">
+    <div class="rh">기본 원칙 · 매입세액공제 3가지 요건</div>
+    <div class="rr"><span class="rn">1</span><b>사업 관련성</b><span>해당 지출이 사업(업무) 목적으로 사용된 것이어야 합니다.</span></div>
+    <div class="rr"><span class="rn">2</span><b>적격증빙 수취</b><span>부가가치세액이 별도로 구분 표시된 세금계산서, 신용카드매출전표, 현금영수증(지출증빙용)을 받아야 합니다. 간이영수증이나 계좌이체 내역만으로는 공제되지 않습니다.</span></div>
+    <div class="rr"><span class="rn">3</span><b>공급자 요건</b><span>공급자가 일반과세자 또는 세금계산서를 발급하는 간이과세자여야 하며, 영수증만 발급하는 간이과세자와 면세사업자로부터 받은 것은 제외됩니다.</span></div>
+  </div>
+  <div class="note warn"><span class="t">⚠ 법인 대표님께 — 사업 관련 지출은 법인카드로 결제해 주세요</span>
+<ul style="margin:4px 0 0;padding-left:18px">
+<li><b>대표자 개인카드 사용분</b> — 현행법상 매입세액공제를 법인 명의 카드로 한정하는 규정은 없지만, 법인 사업과의 관련성을 입증하기 어려워 매입세액공제가 부인되는 경우가 많습니다.</li>
+<li><b>거래처 접대비(기업업무추진비)</b> — 한 번에 3만원을 넘으면 <b>법인 명의 카드</b> 등 적격증빙이어야 법인세 비용으로 인정됩니다.</li>
+</ul></div>
+</div>
+
+<div class="sec">
+  <h2><span class="n">2</span>식대(직원·대표자 식사비용) 관련 유의사항</h2>
+      <p>직원 식대는 공제되고 1인사업자 대표자 본인 식대와 거래처 식사는 공제되지 않습니다(3·4쪽 표 참고). 특히 아래 사항을 주의해 주세요.</p>
+  <div class="note danger"><span class="t">⚠ 실제 적발 사례가 있는 항목입니다 — 비과세 식대와 법인카드 식사, 둘 중 하나만</span>
+  <ul style="margin:4px 0 0;padding-left:0;list-style:none">
+  <li><span style="color:#2e7d32;font-weight:800">●</span> <b>괜찮아요</b> — 급여에 식대 비과세(월 20만원)만 주거나, 회사가 법인카드로 식사를 제공하는 경우</li>
+  <li><span style="color:#c62828;font-weight:800">✕</span> <b>문제가 돼요</b> — 급여에 비과세 식대를 넣고, 같은 직원의 식사도 법인카드로 제공하는 경우</li>
+  </ul>
+  <p style="margin:6px 0 0">식사를 제공받는 직원의 식대는 비과세가 되지 않습니다. 중복 반영 시 세무조사에서 가산세와 함께 추징될 수 있으니, 비과세 식대 반영 직원분의 카드 식대는 별도로 구분하여 관리하여 주시기 바랍니다.</p></div>
+</div>
+
+
+<div class="foot"><span>부가가치세 신고 안내문</span><span>2 / 7</span></div>
+</section>
+<section id="p3" class="page big">
+<div class="sec">
+  <h2><span class="n">3</span>공제·불공제 항목 정리</h2>
+  <div class="lh y">○ 가. 매입세액공제 가능 항목 <small>부가세가 구분된 적격증빙이 있어야 해요</small></div>
+  <table class="lst y"><tbody>
+        <tr><td>사무용품·소모품비</td><td>문구류, 사무용 비품, 사무실 소모품, 청소용품, 인쇄용지 구입비</td></tr>
+        <tr><td>통신비</td><td>휴대전화 요금, 인터넷·전용회선 사용료, 사무실 유선전화 요금</td></tr>
+        <tr><td>임차료·관리비</td><td>사무실·매장·창고 임차료, 건물관리비, 공용관리비 (부가세 별도 표시분)</td></tr>
+        <tr><td>광고선전비</td><td>홈페이지 제작·유지비, 온라인(포털·SNS) 광고비, 현수막·전단지 등 인쇄물 제작비</td></tr>
+        <tr><td>소프트웨어 구입비</td><td>회계·업무용 소프트웨어(라이선스) 구입·구독료<br><span style="color:var(--muted)">※ 도서·간행물은 면세라 매입세액이 없습니다</span></td></tr>
+        <tr><td>영업용 차량 관련비</td><td>화물차·9인승 이상 승합차·경차(1,000cc 이하) 등 공제 대상 차량의 유류비, 정비·수리비, 소모품 교체비</td></tr>
+        <tr><td>직원 복리후생비</td><td>직원 회식비(경조사비 제외), 직원 교육·연수비, 사무실 다과·비품 구입비</td></tr>
+        <tr><td>설비·인테리어</td><td>매장 인테리어 공사, 기계장치, 컴퓨터·복합기 등 업무용 자산 구입</td></tr>
+        <tr><td>법인카드 / 사업용 신용카드</td><td>법인 명의 카드(자동 등록) 및 홈택스에 등록한 개인사업자 사업용 신용카드 사용분</td></tr>
+        <tr><td>직원·임직원 명의 카드</td><td>업무 관련 지출을 직원 명의 카드로 결제한 뒤 회사가 실비로 정산해 준 금액</td></tr>
+        <tr><td>직원 식대 (요건 충족 시)</td><td>4대보험 가입 직원의 업무 관련 식대로, 급여명세서상 비과세 식대와 중복되지 않는 범위</td></tr>
+      </tbody></table>
+</div>
+
+<div class="foot"><span>부가가치세 신고 안내문</span><span>3 / 7</span></div>
+</section>
+<section id="p4" class="page big">
+<div class="sec">
+  <div class="lh n">✕ 나. 매입세액 불공제 항목 <small>카드로 결제해도 공제되지 않아요</small></div>
+  <table class="lst n"><tbody>
+        <tr><td>1인사업자 대표자 식대</td><td>직원이 없는 1인사업자의 대표자 본인 식대 (소득세 비용처리만 가능)</td></tr>
+                <tr><td>기업업무추진비 (접대비)</td><td>거래처 접대비, 경조사비(축의금·조의금), 명절·기념일 선물, 골프 접대비, 유흥주점 이용료 등 — 카드 결제분도 접대비 성격이면 불공제</td></tr>
+        <tr><td>비영업용 소형승용차</td><td>개별소비세 과세대상 승용차(8인승 이하, 경차 제외)의 구입비, 리스료, 렌트비, 유류비, 수리·정비비</td></tr>
+        <tr><td>사업과 무관한 지출</td><td>대표자·직원 개인 경조사비, 가정용품·생활용품, 개인 의료비, 가사도우미 비용 등</td></tr>
+        <tr><td>상품권·기프티콘</td><td>재화·용역의 공급이 아니어서 카드 결제해도 공제 불가</td></tr>
+                <tr><td>간이과세자·면세사업자 수취분</td><td>직전연도 공급대가 4,800만원 미만 간이과세자(영수증 발급), 면세사업자(병·의원, 학원 등)로부터 받은 신용카드매출전표 등</td></tr>
+        <tr><td>카드전표로는 공제가 안 되는 업종</td><td>택시·버스·KTX·항공(여객운송), 미용실·이발소·목욕탕, 영화관 등 입장권 판매처, 미용 목적 성형 등에서 받은 신용카드매출전표</td></tr>
+        <tr><td>잘못된 세금계산서</td><td>꼭 적어야 할 내용(공급자·금액 등)이 빠졌거나 사실과 다르게 적힌 세금계산서</td></tr>
+        <tr><td>사업자등록 전 매입세액</td><td>사업자등록 신청 전에 산 것은 원칙적으로 공제되지 않습니다. 단, 산 날이 속한 반기(1~6월 또는 7~12월)가 끝나고 <b>20일 안에</b> 등록을 신청했다면 그 반기 동안 산 것은 공제됩니다.</td></tr>
+              </tbody></table>
+  <div class="note ok"><span class="t">부가세 공제가 안 되어도 비용으로는 인정될 수 있습니다</span>기업업무추진비, 승용차 비용, 대표자 본인 식대 등은 부가가치세 매입세액공제는 되지 않지만 법인세·종합소득세 계산 시 한도 내에서 비용처리가 가능하므로 증빙은 함께 보관하여 주시기 바랍니다.</div>
+  <p class="fine">※ 본 안내문은 일반적인 기준을 안내드리는 자료로, 개별 거래의 세부 사실관계에 따라 결론이 달라질 수 있습니다. 정확한 판단은 담당 세무대리인과 사전에 상의하여 주시기 바랍니다.</p>
+</div>
+
+<div class="foot"><span>부가가치세 신고 안내문</span><span>4 / 7</span></div>
+</section>
+
+<section id="p5" class="page">
+<div class="part"><i>Ⅲ</i>부가가치세 신고 준비 자료</div>
+<p class="lead5">전자로 발급된 자료는 <b>홈택스에서 확인</b>되므로 따로 보내지 않으셔도 됩니다.<br>종이(수기)로 주고받은 자료와 홈택스에 없는 자료만 <b>직접 보내 주세요.</b></p>
+
+<h2><span class="n">1</span>홈택스에서 확인되는 자료 <span class="h2s">보내지 않으셔도 돼요</span></h2>
+<div class="hx">
+<div><b>전자세금계산서 · 전자계산서</b><span>발급한 것, 받은 것 모두</span></div>
+<div><b>현금영수증</b><span>발급분, 지출증빙용으로 받은 매입분</span></div>
+<div><b>법인카드 · 사업용 카드</b><span>홈택스에 등록한 개인사업자 카드</span></div>
+<div><b>수입세금계산서</b><span>세관에서 발급한 것</span></div>
+<div><b>수출신고 자료</b><span>전자 발급된 내국신용장·구매확인서 포함</span></div>
+<div><b>법인 통장</b><span>빠른등록조회 서비스에 등록한 통장 (세무대리인 조회)</span></div>
+</div>
+
+<h2 class="mt"><span class="n">2</span>직접 보내 주셔야 할 자료</h2>
+<ol class="send">
+<li><b>종이(수기) 세금계산서 · 계산서</b><span>원본 또는 사본<small>발급한 것, 받은 것 모두</small></span></li>
+<li><b>카드 매출 조회 정보</b><span>카드단말기(VAN)사 연락처 또는<br>여신금융협회 카드매출조회서비스 이용 정보</span></li>
+<li><b>홈택스에 등록하지 않은 카드</b><span>카드사에서 받은 '부가세 신고용' 사용내역 (엑셀)<small>새로 만들거나 재발급한 카드도 포함</small></span></li>
+<li><b>간편결제 구매내역</b><span>네이버페이·쿠팡 등에서 사업용으로 산 내역</span></li>
+<li><b>현금 매출 내역</b><span>현금영수증을 발급하지 않은 현금·계좌이체 매출<small>포스(POS) 매출 내역 등</small></span></li>
+<li><b>법인 통장 거래내역</b><span>새로 개설했거나 빠른등록조회 미등록 통장 (엑셀)<small>법인사업자만</small></span></li>
+</ol>
+
+
+<div class="foot"><span>부가가치세 신고 안내문</span><span>5 / 7</span></div>
+</section>
+
+<section id="p6" class="page">
+<h2><span class="n">3</span>업종별로 추가로 보내 주실 자료</h2>
+<table class="ind2">
+<tbody>
+<tr><th>온라인쇼핑몰<small>오픈마켓·소셜커머스</small></th><td>각 사이트에서 내려받은 <b>부가세 신고용 매출내역</b></td></tr>
+<tr><th>자사 홈페이지 쇼핑몰</th><td>결제대행사(PG사)의 <b>부가세 신고용 매출내역</b></td></tr>
+<tr><th>배달앱<small>배달의민족·쿠팡이츠 등</small></th><td>각 배달앱의 <b>매출(정산) 내역</b></td></tr>
+<tr><th>수출 (영세율)</th><td>수출신고필증, 수출계약서, 인보이스, <b>외화입금증명서</b><small>EMS 영수증·소포수령증, 선하증권(B/L) 등</small></td></tr>
+<tr><th>해외 용역 (영세율)</th><td>용역 계약서 사본, <b>외화입금증명서</b></td></tr>
+<tr><th>수입</th><td>수입신고필증, 수입대행사 정산서, 인보이스, 해외송금증</td></tr>
+<tr><th>부동산임대</th><td><b>임대차계약서 사본</b><small>새로 계약했거나 갱신·보증금·월세가 바뀐 경우</small></td></tr>
+</tbody></table>
+<div class="note warn"><span class="t">꼭 알아 두세요</span>
+<ul style="margin:4px 0 0;padding-left:18px">
+<li>세금계산서 위쪽에 <b>'전자세금계산서'</b>라고 적혀 있고 승인번호가 있으면 전자 발급분이에요.</li>
+<li>세금계산서를 받고 <b>카드로도 결제</b>했다면 알려 주세요. 같은 거래가 두 번 공제되는 것을 막기 위해서예요.</li>
+<li>새로 만든 개인사업자 카드(<b>분실로 재발급한 카드 포함</b>)는 홈택스에 사업용 카드로 등록해 주시고, <b>카드 사용내역(부가세용)</b>으로 보내 주세요.</li>
+<li><b>차량·기계·비품</b> 등 사업용 자산을 사거나 팔았다면 계약서와 함께 알려 주세요. 따로 구분해서 신고해야 해요.</li>
+</ul></div>
+<div class="note warn"><span class="t">영세율 매출은 서류가 있어야 인정됩니다</span>영세율(0%) 매출은 <b>첨부서류를 함께 제출해야</b> 영세율 신고로 인정됩니다. 서류가 빠지면 그 부분은 신고하지 않은 것으로 보아 가산세가 부과될 수 있어요.</div>
+
+<div class="note warn"><span class="t">자료가 빠지면 이런 불이익이 있어요</span><ul style="margin:4px 0 0;padding-left:18px"><li><b>매출 누락</b> — 부가가치세는 물론 종합소득세(법인세)까지 추가로 내야 하고, 신고·납부 관련 가산세가 붙어요</li><li><b>세금계산서 누락</b> — 매출·매입 세금계산서를 빠뜨리면 가산세가 있어요</li><li><b>실제 거래 없는 세금계산서</b>(가짜·다른 사람 명의) — 세무조사와 큰 추징으로 이어질 수 있으니 특히 주의해 주세요</li></ul></div>
+<div class="foot"><span>부가가치세 신고 안내문</span><span>6 / 7</span></div>
+</section>
+
+<section id="p7" class="page">
+<div class="part"><i>✓</i>부가가치세 신고 체크리스트</div>
+<p>신고 자료를 보내 주시기 전에 아래 항목을 한 번 확인해 주세요.</p>
+<div class="cl">
+<h3>매출 자료</h3>
+<ul>
+<li>종이(수기)로 발급한 세금계산서·계산서 원본 또는 사본을 챙겼나요?</li>
+<li>카드 매출 조회 방법(단말기사 연락처 또는 카드매출조회서비스)을 알려 주었나요?</li>
+<li>현금영수증을 발급하지 않은 현금·계좌이체 매출(포스 매출 등)을 정리했나요?</li>
+<li>오픈마켓·자사몰(PG사)·배달앱 매출내역을 내려받았나요?</li>
+</ul>
+<h3>매입 자료</h3>
+<ul>
+<li>종이(수기)로 받은 세금계산서·계산서 원본 또는 사본을 챙겼나요?</li>
+<li>홈택스에 등록하지 않은 카드의 '부가세 신고용' 이용내역(엑셀)을 받았나요?</li>
+<li>네이버페이·쿠팡 등 온라인 결제 구매내역을 챙겼나요?</li>
+<li>새로 만들거나 재발급한 개인사업자 카드를 홈택스에 등록하고, 사용내역(부가세용)을 보냈나요?</li>
+<li>세금계산서를 받고 카드로 결제한 건을 담당자에게 알려 주었나요?</li>
+<li>사업용 카드에 개인적으로 쓴 지출이 섞여 있다면 담당자에게 알려 주었나요?</li>
+</ul>
+<h3>해당하는 경우</h3>
+<ul>
+<li>수출·해외 용역 매출의 영세율 서류(수출신고필증, 외화입금증명서 등)를 준비했나요?</li>
+<li>차량·기계·비품 등 고정자산을 사거나 판 거래를 알려 주었나요?</li>
+<li>임대차계약이 새로 생기거나 바뀌었다면 계약서 사본을 챙겼나요?</li>
+<li>법인사업자라면 새로 개설했거나 빠른등록조회 서비스에 등록하지 않은 통장의 거래내역(엑셀)을 준비했나요?</li>
+<li>직원 비과세 식대와 법인카드 식대가 겹치지 않는지 확인했나요?</li>
+</ul>
+</div>
+<div class="foot"><span>부가가치세 신고 안내문</span><span>7 / 7</span></div>
+</section>
+<p class="endnote">이 안내문을 따로 보관하시려면 위의 <b>PDF 내려받기</b>를 눌러 주세요.</p>
+</body></html>

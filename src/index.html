@@ -143,10 +143,10 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
       : [['도구', '', it.filter(i => i.kind !== 'file')], ['실습 자료', '', it.filter(i => i.kind === 'file')]];
     const n = c.notice, notice = !n ? '' : `<section class="notice" aria-label="${esc(n.title)}">
         <div class="nh"><div><span class="badge">안내문</span><h2>${esc(n.title)}</h2>${n.sub ? `<p class="sub">${esc(n.sub)}</p>` : ''}</div>
-        <div class="btns"><a class="p" href="${esc(n.pdf)}" download="${esc(n.pdfName)}">PDF 내려받기 <small>${kb(n.pdfSize)}</small></a>${n.zip ? `<a href="${esc(n.zip)}" download="${esc(n.zipName)}">이미지 내려받기 <small>${n.pages.length}장 · ${kb(n.zipSize)}</small></a>` : ''}</div></div>
+        <div class="btns">${n.web ? `<a class="p" href="${esc(n.web)}">안내문 보기</a>` : ''}<a class="${n.web ? '' : 'p'}" href="${esc(n.pdf)}" download="${esc(n.pdfName)}">PDF 내려받기 <small>${kb(n.pdfSize)}</small></a>${n.zip ? `<a href="${esc(n.zip)}" download="${esc(n.zipName)}">이미지 내려받기 <small>${n.pages.length}장 · ${kb(n.zipSize)}</small></a>` : ''}</div></div>
         ${n.desc ? `<p class="ds">${esc(n.desc)}</p>` : ''}
-        <div class="pages">${n.pages.map((p, i) => `<a href="${esc(p.img)}" target="_blank" rel="noopener"><img src="${esc(p.thumb)}" alt="${esc(n.title)} ${i + 1}쪽" loading="lazy">${i + 1}쪽</a>`).join('')}</div>
-        <p class="tip">쪽을 누르면 크게 볼 수 있어요. 휴대폰에서는 길게 눌러 사진으로 저장하거나 카카오톡으로 바로 보낼 수 있어요.</p>
+        <div class="pages">${n.pages.map((p, i) => `<a href="${esc(n.web ? n.web + '#p' + (i + 1) : p.img)}"${n.web ? '' : ' target="_blank" rel="noopener"'}><img src="${esc(p.thumb)}" alt="${esc(n.title)} ${i + 1}쪽" loading="lazy">${i + 1}쪽</a>`).join('')}</div>
+        <p class="tip">${n.web ? '쪽을 누르면 그 내용부터 바로 읽을 수 있어요. 따로 보관하시려면 PDF를 내려받아 주세요.' : '쪽을 누르면 크게 볼 수 있어요.'}</p>
       </section>`;
     $('cBody').innerHTML = notice + (it.length ? groups.filter(g => g[2].length).map(g => sec(...g)).join('') : notice ? '' : `<div class="empty">${esc(c.name)} 자료는 준비하고 있어요.</div>`);
   }  function show() {
