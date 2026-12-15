@@ -247,7 +247,6 @@ ul.dots li{margin:4px 0}
       <p class="muted">${esc(site.where)}</p>
       ${site.url ? `<a class="go" href="${esc(site.url)}" target="_blank" rel="noopener">사이트 열기 ↗</a>` : ''}
       <ol class="steps">${site.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>
-      ${site.nav ? mock(site) : ''}
       ${site.tips.length ? `<div class="tip">${site.tips.map(t => `<div>• ${t}</div>`).join('')}</div>` : ''}`;
     $('cats').querySelectorAll('.cat').forEach(b => b.onclick = () => { cat = CATS.find(c => c.id === b.dataset.c); site = cat.sites[0]; render(); });
     $('sites').querySelectorAll('.site').forEach(b => b.onclick = () => { site = cat.sites[+b.dataset.i]; render(); });
