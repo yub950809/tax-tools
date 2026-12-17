@@ -37,8 +37,7 @@ a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
 <header class="top"><div class="in"><a href="/#wht">← 자료실</a><h1>연말정산 모의계산기</h1></div></header>
 <div class="intro">
-  <p>2026년 귀속 근로소득 연말정산을 미리 계산해 봐요. 총급여와 1년 지출을 넣으면 근로소득 원천징수영수증 순서대로 세금이 나옵니다. 처음에는 예시(김부장) 값이 들어 있어요.</p>
-  <div class="demo"><b>예시 값 입력됨</b><span>내 값으로 바꾸거나 아래 버튼으로 비우세요</span></div>
+  <p>2026년 귀속 근로소득 연말정산을 미리 계산해 봐요. 노란 칸을 채우고 간소화 PDF를 넣으면(또는 1년 지출을 직접 넣으면) 예상 환급액이 나옵니다.</p>
 </div>
 
 <style>
@@ -109,13 +108,15 @@ button:hover{border-color:var(--accent)}
   <fieldset>
     <legend><span class="step">2</span>급여와 이미 낸 세금</legend>
     <p class="sub">비과세를 뺀 총급여입니다. 근로소득 원천징수영수증의 ㉑ 금액입니다.</p>
-    <label class="field"><span class="lb">총급여<span class="tag need">직접 입력</span></span>
+    <label class="field"><span class="lb">총급여</span>
       <span class="box need"><input class="money" id="gross" inputmode="numeric" placeholder="0"><span class="u">원</span></span>
       <span class="hint" id="h-gross"></span></label>
-    <label class="field"><span class="lb">이미 낸 소득세 (기납부세액)<span class="tag need">직접 입력</span></span>
+    <label class="field"><span class="lb">이미 낸 소득세 (기납부세액)</span>
       <span class="box need"><input class="money" id="paid" inputmode="numeric" placeholder="넣으면 환급·추가 납부액이 나와요"><span class="u">원</span></span><span class="hint" id="h-paid"></span></label>
+    <p class="paidguide"><b>근로소득 원천징수영수증 1쪽 맨 아래</b> "Ⅲ. 세액명세" 표에서 <b>(73) 주(현)근무지</b> 줄의 <b>소득세</b> 금액을 넣으세요.</p>
     <style>
-    .where{margin:-4px 0 12px;font-size:13.5px}
+    .paidguide{margin:-2px 0 6px;font-size:13.5px;background:var(--bg);border-left:3px solid var(--needline);border-radius:6px;padding:8px 10px}
+    .where{margin:0 0 12px;font-size:13.5px}
     .where summary{font-weight:600;color:var(--accent);margin:0;font-size:13.5px}
     .where .wb{margin-top:8px;background:var(--bg);border-radius:8px;padding:10px 12px}
     .where p{margin:0 0 8px}
@@ -126,7 +127,7 @@ button:hover{border-color:var(--accent)}
     .form .dim{color:var(--muted)}
     </style>
     <details class="where">
-      <summary>이미 낸 소득세는 어디서 찾나요?</summary>
+      <summary>표 모양으로 보기</summary>
       <div class="wb">
         <p><b>근로소득 원천징수영수증 1쪽 맨 아래</b> "Ⅲ. 세액명세" 표에서 <b>(73) 주(현)근무지</b> 줄과 <b>(77) 소득세</b> 칸이 만나는 금액이에요.</p>
         <div style="overflow-x:auto"><table class="form" aria-label="원천징수영수증 세액명세 표에서 넣을 칸">
@@ -170,14 +171,14 @@ button:hover{border-color:var(--accent)}
     <p class="sub">나와 가족 1명당 150만 원씩 세금 매길 소득에서 빼 줍니다. 주민등록번호 앞 6자리(생년월일)를 넣으면 나이를 따져 공제되는지 알아서 판단해요. 뒷자리는 넣지 않아요.</p>
     <div class="person">
       <div class="ph"><b>본인</b><span class="pst ok" id="st-self">공제 150만 원</span></div>
-      <label class="field"><span class="lb">주민등록번호 앞 6자리<span class="tag need">직접 입력</span></span>
+      <label class="field"><span class="lb">주민등록번호 앞 6자리</span>
         <span class="box need"><input class="birth" id="bd-self" inputmode="numeric" maxlength="6" placeholder="예) 800101"></span>
         <span class="hint left birthinfo" id="bi-self"></span></label>
     </div>
     <label class="chk"><input type="checkbox" id="hasSp"> 배우자가 있어요 (혼인신고 기준)</label>
     <div class="person" id="p-sp" hidden>
       <div class="ph"><b>배우자</b><span class="pst" id="st-sp"></span></div>
-      <label class="field"><span class="lb">주민등록번호 앞 6자리<span class="tag need">직접 입력</span></span>
+      <label class="field"><span class="lb">주민등록번호 앞 6자리</span>
         <span class="box need"><input class="birth" id="bd-sp" inputmode="numeric" maxlength="6" placeholder="예) 820315"></span>
         <span class="hint left birthinfo" id="bi-sp"></span></label>
       <div id="inc-sp"></div>
@@ -233,7 +234,7 @@ button:hover{border-color:var(--accent)}
       <span class="box"><select id="std"><option value="item">보험료 세액공제 (기본)</option><option value="std">표준세액공제 13만 원</option></select></span></label>
   </details>
   <div class="btns">
-    <button type="button" id="b-demo">예시 값 넣기</button>
+    <button type="button" id="b-demo">예시로 채워 보기</button>
     <button type="button" id="b-clear">모두 비우기</button>
   </div>
 </form>
@@ -267,7 +268,7 @@ button:hover{border-color:var(--accent)}
 .kv span:nth-child(even){text-align:right}
 .tips ul{margin:0;padding-left:18px;font-size:13.5px}
 .tips li{margin:4px 0}
-.tips:empty,.tips[hidden]{display:none}
+.tips:empty,.tips[hidden],.receipt[hidden],.card[hidden]{display:none}
 </style>
 <section class="out" id="result" aria-live="polite">
   <div class="hero" id="hero"></div>
@@ -435,7 +436,7 @@ function calc(i){
     var r=calc(inp), hero=$('hero'), L=[];
     if(!inp.gross){
       hero.className='hero';hero.innerHTML='<div class="k">예상 결과</div><div class="v mono">-</div><div class="s">총급여를 입력하면 계산이 시작됩니다.</div>';
-      $('ledger').innerHTML='';$('cardbox').innerHTML='';$('tips').hidden=true;$('mt').textContent='예상 결과';$('ma').textContent='-';last='';return;
+      $('ledger').innerHTML='';$('cardbox').innerHTML='';document.querySelector('.receipt').hidden=true;$('cardbox').hidden=true;$('tips').hidden=true;$('mt').textContent='예상 결과';$('ma').textContent='-';last='';return;
     }
     var title,amt,cls='',sub;
     if(r.paid===null){
@@ -485,6 +486,7 @@ function calc(i){
       L.push(row('','(75)','차감징수세액 · 지방소득세',sg(r.diffL)));
       L.push(row('key','','합계',sg(r.diff)));
     }
+    document.querySelector('.receipt').hidden=false;$('cardbox').hidden=false;
     $('ledger').innerHTML=L.join('');
     var c=r.card, under=c.total<=c.min;
     $('cardbox').innerHTML='<h3>카드 등 소득공제 계산 과정</h3><div class="kv">'+
@@ -535,7 +537,7 @@ function calc(i){
   function addKid(birth){
     var i=kidSeq++, d=document.createElement('div');d.className='person kid';d.dataset.k=i;
     d.innerHTML='<div class="ph"><b class="kn">자녀</b><span class="pst" id="st-k'+i+'"></span><button type="button" class="rm" data-rm="'+i+'">빼기</button></div>'+
-      '<label class="field"><span class="lb">주민등록번호 앞 6자리<span class="tag need">직접 입력</span></span><span class="box need"><input class="birth" id="bd-k'+i+'" inputmode="numeric" maxlength="6" placeholder="예) 150520"></span><span class="hint left birthinfo" id="bi-k'+i+'"></span></label>'+
+      '<label class="field"><span class="lb">주민등록번호 앞 6자리</span><span class="box need"><input class="birth" id="bd-k'+i+'" inputmode="numeric" maxlength="6" placeholder="예) 150520"></span><span class="hint left birthinfo" id="bi-k'+i+'"></span></label>'+
       incHtml('k'+i,'이 자녀');
     $('kidlist').appendChild(d); if(birth)$('bd-k'+i).value=birth;
     return d;
@@ -656,8 +658,6 @@ function calc(i){
     var done=function(ok){$('copied').textContent=ok?'복사했습니다':'복사하지 못했습니다. 화면을 길게 눌러 직접 복사하세요.';setTimeout(function(){$('copied').textContent=''},2500)};
     try{navigator.clipboard.writeText(last).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
   });
-  Object.keys(DEMO).forEach(function(k){var el=$(k);if(el.classList.contains('money'))setMoney(k,DEMO[k]);else el.value=DEMO[k]});
-  $('bd-self').value='800101';
   render();
 })();
 </script>
