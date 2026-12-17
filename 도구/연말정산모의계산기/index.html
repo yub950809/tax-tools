@@ -91,11 +91,39 @@ button:hover{border-color:var(--accent)}
     <div class="pdfmsg" id="pdfmsg" aria-live="polite"></div>
   </div>
   <fieldset>
-    <legend>급여</legend>
+    <legend>급여와 이미 낸 세금</legend>
     <p class="sub">비과세를 뺀 총급여입니다. 근로소득 원천징수영수증의 ㉑ 금액입니다.</p>
     <label class="field"><span class="lb">총급여</span>
       <span class="box"><input class="money" id="gross" inputmode="numeric" placeholder="0"><span class="u">원</span></span>
       <span class="hint" id="h-gross"></span></label>
+    <label class="field"><span class="lb">이미 낸 소득세 (기납부세액)</span>
+      <span class="box"><input class="money" id="paid" inputmode="numeric" placeholder="넣으면 환급·추가 납부액이 나와요"><span class="u">원</span></span><span class="hint" id="h-paid"></span></label>
+    <style>
+    .where{margin:-4px 0 12px;font-size:13.5px}
+    .where summary{font-weight:600;color:var(--accent);margin:0;font-size:13.5px}
+    .where .wb{margin-top:8px;background:var(--bg);border-radius:8px;padding:10px 12px}
+    .where p{margin:0 0 8px}
+    .form{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--paper);margin:4px 0 8px}
+    .form td,.form th{border:1px solid var(--line);padding:5px 6px;text-align:left;font-weight:400}
+    .form th{background:var(--soft);font-weight:600}
+    .form .hit{background:color-mix(in srgb,var(--good) 18%,transparent);border:2px solid var(--good);font-weight:700;color:var(--good);text-align:center}
+    .form .dim{color:var(--muted)}
+    </style>
+    <details class="where">
+      <summary>이미 낸 소득세는 어디서 찾나요?</summary>
+      <div class="wb">
+        <p><b>근로소득 원천징수영수증 1쪽 맨 아래</b> "Ⅲ. 세액명세" 표에서 <b>(73) 주(현)근무지</b> 줄과 <b>(77) 소득세</b> 칸이 만나는 금액이에요.</p>
+        <div style="overflow-x:auto"><table class="form" aria-label="원천징수영수증 세액명세 표에서 넣을 칸">
+          <tr><th>Ⅲ. 세액명세</th><th>(77) 소득세</th><th class="dim">(78) 지방소득세</th></tr>
+          <tr><td class="dim">(71) 결정세액</td><td></td><td></td></tr>
+          <tr><td>(72) 종(전)근무지</td><td style="text-align:center">회사를 옮겼다면 더하기</td><td></td></tr>
+          <tr><td><b>(73) 주(현)근무지</b></td><td class="hit">여기 금액</td><td></td></tr>
+          <tr><td class="dim">(75) 차감징수세액</td><td></td><td></td></tr>
+        </table></div>
+        <p>지방소득세 (78) 칸는 넣지 않아도 돼요. 소득세의 10%로 자동 계산합니다. 올해 회사를 옮겼다면 (72) 종(전)근무지 금액도 더해서 넣으세요.</p>
+        <p style="margin:0">아직 원천징수영수증이 없으면 1월~12월 급여명세서의 <b>"소득세"</b> 금액을 모두 더하면 됩니다(지방소득세 제외).</p>
+      </div>
+    </details>
   </fieldset>
   <style>
   .person{border:1px solid var(--line);border-radius:10px;padding:12px 12px 4px;margin-bottom:10px;background:var(--paper)}
@@ -181,8 +209,6 @@ button:hover{border-color:var(--accent)}
   <details open>
     <summary>선택 설정</summary>
     <p class="sub">비워 두면 기본값으로 계산합니다.</p>
-    <label class="field"><span class="lb">이미 낸 소득세 (매월 원천징수 합계)</span>
-      <span class="box"><input class="money" id="paid" inputmode="numeric" placeholder="입력하면 환급·추가납부 계산"><span class="u">원</span></span><span class="hint" id="h-paid"></span></label>
     <label class="field"><span class="lb">세액공제 방식</span>
       <span class="box"><select id="std"><option value="item">보험료 세액공제 (기본)</option><option value="std">표준세액공제 13만 원</option></select></span></label>
   </details>
