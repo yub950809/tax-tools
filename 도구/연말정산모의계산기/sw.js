@@ -1,5 +1,5 @@
 /* 연말정산 모의계산기 서비스 워커: 오프라인에서도 열리게 저장 */
-const CACHE='yearend-v2';
+const CACHE='yearend-v3';
 const SHELL=['/yearend','/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/icon-192.png','/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('yearend-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
