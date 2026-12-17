@@ -4,6 +4,14 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/yearend-sw.js",
+      "destination": "/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/sw.js"
+    },
+    {
+      "source": "/yearend.webmanifest",
+      "destination": "/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/manifest.webmanifest"
+    },
+    {
       "source": "/yearend",
       "destination": "/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/index.html"
     },
@@ -14,6 +22,30 @@
     {
       "source": "/_lib/:path*",
       "destination": "/%EB%8F%84%EA%B5%AC/_lib/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/yearend-sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/javascript; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/yearend.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        }
+      ]
     }
   ]
 }

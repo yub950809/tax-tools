@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>연말정산 모의계산기</title>
+<link rel="manifest" href="/yearend.webmanifest">
+<meta name="theme-color" content="#3b46a8">
+<link rel="apple-touch-icon" href="/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="연말정산">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%227%22%20y%3D%224%22%20width%3D%2222%22%20height%3D%2230%22%20rx%3D%223%22%20fill%3D%22%23eceefb%22%20stroke%3D%22%233b46a8%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M12%2011h12M12%2016h12M12%2021h7%22%20stroke%3D%22%233b46a8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%229%22%20fill%3D%22%233b46a8%22/%3E%3Cpath%20d%3D%22M23.6%2024.5l2.2%207%202.2-5.4%202.2%205.4%202.2-7M23%2027.6h10%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <meta name="description" content="총급여와 카드·연금·보험 지출을 넣으면 근로소득 원천징수영수증 순서로 세금을 계산해 예상 환급액을 보여줘요.">
 <meta name="features" content="간소화 PDF 넣으면 자동 입력|원천징수영수증 순서로 계산 과정 보기|카드 공제 계산 과정 표시|생년월일로 가족 공제 자동 판단">
@@ -728,6 +734,58 @@ function calc(i){
     try{navigator.clipboard.writeText(last).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
   });
   render();
+})();
+</script>
+<style>
+.inst{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;max-width:520px;margin:0 auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(20,24,40,.18);padding:12px 14px;display:flex;gap:12px;align-items:center;animation:instUp .25s ease-out}
+.inst[hidden]{display:none}
+@media (min-width:900px){.inst{bottom:20px}}
+@keyframes instUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.inst img{width:44px;height:44px;border-radius:10px;flex:none}
+.inst .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.45}
+.inst .tx b{display:block;font-size:14.5px}
+.inst .tx span{color:var(--muted)}
+.inst .go{background:var(--accent);color:var(--paper);border-color:var(--accent);white-space:nowrap}
+.inst .x{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;padding:6px;min-width:32px}
+.ios-share{display:inline-block;width:14px;height:16px;vertical-align:-2px;margin:0 2px}
+</style>
+<div class="inst" id="inst" role="dialog" aria-label="앱 설치 안내" hidden>
+  <img src="/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/icon-192.png" alt="">
+  <div class="tx"><b>홈 화면에 앱으로 설치하세요</b><span id="instMsg">한 번 설치하면 주소를 몰라도 바로 열 수 있어요.</span></div>
+  <button type="button" class="go" id="instGo">설치</button>
+  <button type="button" class="x" id="instX" aria-label="닫기">×</button>
+</div>
+<script>
+(function(){
+  var KEY='yearend-install-hide', box=document.getElementById('inst'), go=document.getElementById('instGo'), msg=document.getElementById('instMsg'), deferred=null;
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('/yearend-sw.js',{scope:'/yearend'}).catch(function(){})});
+  }
+  function installed(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function hiddenByUser(){try{var t=+localStorage.getItem(KEY);return t&&Date.now()-t<7*864e5}catch(e){return false}}
+  function show(){if(installed()||hiddenByUser())return;box.hidden=false}
+  function hide(remember){box.hidden=true;if(remember){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}}
+  document.getElementById('instX').addEventListener('click',function(){hide(true)});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;go.hidden=false;setTimeout(show,1500)});
+  go.addEventListener('click',function(){
+    if(deferred){deferred.prompt();deferred.userChoice.then(function(c){deferred=null;hide(c&&c.outcome!=='accepted')});return}
+    hide(true);
+  });
+  window.addEventListener('appinstalled',function(){hide(false)});
+  var ua0=navigator.userAgent||'';
+  if(/KAKAOTALK/i.test(ua0)&&!installed()){
+    msg.textContent='카톡 안에서는 설치가 안 돼요. 기본 브라우저로 열어서 설치하세요.';
+    go.textContent='브라우저로 열기'; go.hidden=false;
+    go.onclick=function(ev){ev.stopImmediatePropagation();location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+    setTimeout(show,1500); return;
+  }
+  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&!installed()){
+    var share='<svg class="ios-share" viewBox="0 0 14 16" aria-label="공유"><path d="M7 1v9M4 4l3-3 3 3M2 7v7h10V7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var safari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|KAKAOTALK|NAVER|Instagram|FBAN/.test(ua);
+    msg.innerHTML=safari?'아래 '+share+'공유 버튼을 누르고 <b style="display:inline;font-size:inherit">홈 화면에 추가</b>를 고르세요.':'Safari로 이 주소를 연 다음 '+share+'공유 → <b style="display:inline;font-size:inherit">홈 화면에 추가</b>를 고르세요.';
+    go.hidden=true; setTimeout(show,1500);
+  }
 })();
 </script>
 </body>

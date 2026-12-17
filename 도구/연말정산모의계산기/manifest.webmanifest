@@ -1,0 +1,17 @@
+{
+  "name": "연말정산 모의계산기",
+  "short_name": "연말정산",
+  "description": "간소화 PDF만 넣으면 2026년 귀속 연말정산 예상 환급액을 계산해 줘요.",
+  "lang": "ko",
+  "id": "/yearend",
+  "start_url": "/yearend",
+  "scope": "/yearend",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#3b46a8",
+  "icons": [
+    {"src": "/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/%EB%8F%84%EA%B5%AC/%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%EB%AA%A8%EC%9D%98%EA%B3%84%EC%82%B0%EA%B8%B0/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
