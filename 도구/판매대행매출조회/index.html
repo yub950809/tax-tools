@@ -89,6 +89,8 @@ ul.dots li{margin:4px 0}
 .mock .num{position:absolute;top:-9px;right:-9px;width:19px;height:19px;border-radius:50%;background:#d64545;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;outline:none}
 .mock .cap{font-size:12px;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line);background:var(--soft)}
 @media (max-width:560px){.mock .body{grid-template-columns:120px 1fr}.mock .side div{font-size:12px}}
+.pextra{list-style:none;margin:8px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;font-size:13.8px;color:var(--muted);display:grid;gap:4px}
+.pextra b{color:var(--ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -112,6 +114,7 @@ ul.dots li{margin:4px 0}
       <div><small>받을 기간</small><b id="range">-</b></div>
     </div>
     <p class="muted" id="pnote" style="margin-top:10px"></p>
+    <ul class="pextra" id="pextra"></ul>
   </section>
 
   <section class="card" aria-labelledby="h2">
@@ -157,14 +160,15 @@ ul.dots li{margin:4px 0}
     if (!dm) { dm = months[0]; dy = y + 1; }
     const len = type === 'c' ? 3 : type === 'p' ? 6 : 12;
     const end = new Date(dy, dm - 1, 0), start = new Date(end.getFullYear(), end.getMonth() - len + 1, 1);
-    return { due: `${dy}년 ${dm}월 25일까지`, range: `${fmt(start)} ~ ${fmt(end)}` };
+    return { due: `${dy}년 ${dm}월 25일까지`, range: `${fmt(start)} ~ ${fmt(end)}`, start: fmt(start), end: fmt(end) };
   }
   const NOTE = { p: '개인 일반과세자는 1~6월분을 7월에, 7~12월분을 다음 해 1월에 신고해요.',
     c: '법인은 3개월씩 신고해요. 예정고지를 받는 작은 법인은 6개월치를 한 번에 받아 주세요.',
     s: '간이과세자는 1년치(1월 1일~12월 31일)를 다음 해 1월에 한 번 신고해요.' };
   function showPeriod(t) {
     document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
-    const p = period(t); $('due').textContent = p.due; $('range').textContent = p.range; $('pnote').textContent = NOTE[t] + ' 기한이 휴일이면 다음 평일까지예요.';
+    const p = period(t); $('due').textContent = p.due; $('range').textContent = p.range;
+    $('pextra').innerHTML = `<li>· <b>이 기간에 새로 개업</b>했다면 <b>개업일 ~ ${p.end}</b>까지 받아 주세요.</li><li>· <b>이 기간에 폐업</b>했다면 <b>${p.start} ~ 폐업일</b>까지 받아 주세요. 신고는 폐업한 달의 다음 달 25일까지예요.</li>`; $('pnote').textContent = NOTE[t] + ' 기한이 휴일이면 다음 평일까지예요.';
   }
   document.querySelectorAll('.chip').forEach(b => b.onclick = () => showPeriod(b.dataset.t));
   showPeriod('p');
