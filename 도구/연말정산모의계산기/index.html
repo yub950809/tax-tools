@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>연말정산 모의계산기</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%227%22%20y%3D%224%22%20width%3D%2222%22%20height%3D%2230%22%20rx%3D%223%22%20fill%3D%22%23eceefb%22%20stroke%3D%22%233b46a8%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M12%2011h12M12%2016h12M12%2021h7%22%20stroke%3D%22%233b46a8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%229%22%20fill%3D%22%233b46a8%22/%3E%3Cpath%20d%3D%22M23.6%2024.5l2.2%207%202.2-5.4%202.2%205.4%202.2-7M23%2027.6h10%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
 <meta name="description" content="총급여와 카드·연금·보험 지출을 넣으면 근로소득 원천징수영수증 순서로 세금을 계산해 예상 환급액을 보여줘요.">
 <meta name="features" content="간소화 PDF 넣으면 자동 입력|원천징수영수증 순서로 계산 과정 보기|카드 공제 계산 과정 표시|생년월일로 가족 공제 자동 판단">
 <meta name="tax-category" content="원천세">
@@ -29,13 +30,15 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top a{color:var(--muted);text-decoration:none;font-size:14px}
 .top h1{font-size:18px;margin:0;margin-right:auto}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;flex:none}
 .intro{max-width:1080px;margin:0 auto;padding:18px 16px 0}
 .intro p{margin:0;color:var(--muted);max-width:62ch}
 .demo{display:inline-flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;background:var(--soft);border-radius:999px;padding:5px 12px;color:var(--muted)}
 .demo b{color:var(--ink);font-weight:600}
 a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
-<header class="top"><div class="in"><a href="/#wht">← 자료실</a><h1>연말정산 모의계산기</h1></div></header>
+<header class="top"><div class="in"><a href="/#wht">← 자료실</a><h1 class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="4" width="22" height="30" rx="3" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/><path d="M12 11h12M12 16h12M12 21h7" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="28" cy="28" r="9" fill="var(--accent)"/><path d="M23.6 24.5l2.2 7 2.2-5.4 2.2 5.4 2.2-7M23 27.6h10" stroke="var(--paper)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>연말정산 모의계산기</span></h1></div></header>
 <div class="intro">
   <p>2026년 귀속 근로소득 연말정산을 미리 계산해 봐요. 노란 칸을 채우고 간소화 PDF를 넣으면(또는 1년 지출을 직접 넣으면) 예상 환급액이 나옵니다.</p>
 </div>
@@ -263,6 +266,17 @@ button:hover{border-color:var(--accent)}
 .tips ul{margin:0;padding-left:18px;font-size:13.5px}
 .tips li{margin:4px 0}
 .tips:empty,.tips[hidden],.receipt[hidden],.card[hidden]{display:none}
+.hero .when{margin-top:10px;font-size:14px;color:var(--ink);background:var(--soft);border-radius:8px;padding:8px 12px}
+.know{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--needline);border-radius:10px;padding:12px 16px}
+.know h3{font-size:14px;margin:0 0 6px}
+.know ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.know li{margin:5px 0}
+.know b{color:var(--ink)}
+.stdlead{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.stdlead b,.concl b{color:var(--ink)}
+.concl{margin:10px 0 0;font-size:14px;color:var(--ink);background:var(--soft);border-radius:8px;padding:8px 12px}
+.cmp .opt span b{color:var(--warn);font-weight:600}
+.cmp .opt em{color:var(--ink);font-weight:700;font-size:14px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media (max-width:480px){.cmp{grid-template-columns:minmax(0,1fr)}}
 .cmp .opt{position:relative;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;display:grid;gap:4px}
@@ -274,6 +288,13 @@ button:hover{border-color:var(--accent)}
 </style>
 <section class="out" id="result" aria-live="polite">
   <div class="hero" id="hero"></div>
+  <div class="know" id="know">
+    <h3>알아 두세요</h3>
+    <ul>
+      <li><b>환급액이나 추가로 낼 세금은 2월 급여명세서에 반영돼요.</b> 회사는 다음 해 2월 월급을 줄 때 연말정산을 해서, 돌려받을 돈은 월급에 더하고 더 낼 돈은 월급에서 뺍니다.</li>
+      <li><b>연말정산이 잘못돼도 5월에 고칠 수 있어요.</b> 빠뜨린 공제가 있으면 5월 종합소득세 신고 때 직접 신고하면 되고, 그 뒤에도 5년 안에는 경정청구로 돌려받을 수 있어요.</li>
+    </ul>
+  </div>
   <div class="receipt">
     <h2>근로소득 원천징수영수증 순서</h2>
     <div class="cap">번호는 별지 제24호서식(1) 기준이고 금액 단위는 원입니다.</div>
@@ -286,6 +307,35 @@ button:hover{border-color:var(--accent)}
 </section>
 </main>
 
+<style>
+.faq{max-width:1080px;margin:8px auto 0;padding:0 16px}
+.faq h2{font-size:17px;margin:20px 0 4px}
+.faq .lead{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.faqlist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:900px){.faqlist{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.qa{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.qa summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:13px 0;list-style:none;display:flex;gap:10px;align-items:baseline}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"Q";color:var(--accent);font-weight:700;flex:none}
+.qa[open] summary{color:var(--accent)}
+.qa p{margin:0 0 14px;font-size:14px;color:var(--ink);line-height:1.6}
+</style>
+<section class="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">자주 묻는 질문</h2>
+  <p class="lead">세금을 잘 몰라도 이해할 수 있게 근로자들이 많이 묻는 질문을 모았어요. 질문을 누르면 답이 열려요.</p>
+  <div class="faqlist">
+<details class="qa"><summary>왜 저는 돌려받지 못하고 더 내야 하나요?</summary><p>매달 월급에서 떼는 세금은 간이세액표로 대략 맞춘 금액이라, 1년 치를 정확히 계산하면 차이가 생겨요. 공제받을 지출이 적거나, 매달 떼는 비율을 80%로 낮춰 두었다면 더 낼 수 있어요. 비율은 80%·100%·120% 중에서 회사에 신청해 바꿀 수 있어요.</p></details>
+<details class="qa"><summary>돌려받는 돈은 언제, 어떻게 받나요?</summary><p>회사가 다음 해 2월 월급을 줄 때 연말정산을 해요. 돌려받을 돈은 2월 월급에 더해지고, 더 낼 돈은 2월 월급에서 빠져요. 더 낼 돈이 10만 원을 넘으면 회사에 신청해 2~4월 월급에서 나눠 낼 수 있어요.</p></details>
+<details class="qa"><summary>신용카드와 체크카드 중 무엇을 쓰는 게 유리한가요?</summary><p>카드 공제는 1년 사용액이 총급여의 25%를 넘어야 시작돼요. 25%까지는 혜택이 많은 신용카드를 쓰고, 넘는 부분은 공제율이 두 배(30%)인 체크카드나 현금영수증을 쓰면 유리해요. 전통시장과 대중교통은 40%로 가장 높아요.</p></details>
+<details class="qa"><summary>연금저축과 IRP는 얼마나 넣어야 하나요?</summary><p>둘을 합쳐 1년에 900만 원(연금저축은 600만 원)까지 세액공제를 받아요. 총급여 5,500만 원 이하는 15%, 넘으면 12%라서 다 채우면 135만 원 또는 108만 원을 덜 내요. 다만 55세 전에 중간에 빼면 공제받았던 금액과 수익에 16.5%의 세금이 붙어요.</p></details>
+<details class="qa"><summary>맞벌이인데 아이 공제는 누가 받는 게 좋나요?</summary><p>아이는 부부 중 한 사람만 공제받을 수 있어요. 보통 세율이 높은, 즉 소득이 많은 쪽이 받는 게 유리해요. 이 계산기에서 각자 아이를 넣어 보고 어느 쪽 환급이 더 커지는지 비교해 보세요.</p></details>
+<details class="qa"><summary>부모님도 공제받을 수 있나요?</summary><p>2026년에 60세 이상(1966년생 이전)이고 1년 소득이 100만 원 이하(급여만 있으면 500만 원 이하)면 따로 사셔도 받을 수 있어요. 형제자매 중 한 사람만 받을 수 있어요. 이 계산기에서는 부모님 공제를 계산하지 않아요.</p></details>
+<details class="qa"><summary>간소화 PDF에 안 나오는 공제도 있나요?</summary><p>네. 안경·콘택트렌즈 구입비(1명당 1년 50만 원까지), 중·고등학생 교복비(1명당 50만 원까지), 월세 등은 빠져 있을 수 있어요. 영수증을 받아 회사에 직접 내면 공제받을 수 있어요.</p></details>
+<details class="qa"><summary>월세도 공제되나요?</summary><p>집이 없는 세대주이고 총급여가 8천만 원 이하면, 1년 월세의 15%(총급여 5,500만 원 이하는 17%)를 1천만 원까지 돌려받아요. 계약서상 주소로 전입신고가 되어 있어야 해요. 이 계산기에서는 월세를 계산하지 않아요.</p></details>
+<details class="qa"><summary>올해 회사를 옮겼어요.</summary><p>전 회사에서 받은 근로소득 원천징수영수증을 지금 회사에 내면 두 회사 급여를 합쳐서 정산해요. 내지 못했다면 5월 종합소득세 신고 때 두 회사 급여를 합쳐 직접 신고해야 해요.</p></details>
+<details class="qa"><summary>공제를 빠뜨렸거나 잘못 받았어요.</summary><p>빠뜨린 공제는 5월 종합소득세 신고 때 직접 신고하거나, 그 뒤에도 5년 안에 경정청구로 돌려받을 수 있어요. 반대로 받으면 안 되는 공제(소득이 많은 가족, 중복 공제 등)를 받았다면 나중에 세금과 가산세를 함께 내야 하니 미리 고치는 게 좋아요.</p></details>
+  </div>
+</section>
 <style>
 .notes{max-width:1080px;margin:8px auto 0;padding:0 16px 24px;color:var(--muted);font-size:13px}
 .notes h2{font-size:14px;color:var(--ink);margin:16px 0 6px}
@@ -450,7 +500,8 @@ function calc(i){
     else if(r.diff>0){title='예상 추가 납부액';amt=r.diff;cls='warn';sub='소득세 '+fmt(r.diffT)+'원 + 지방소득세 '+fmt(r.diffL)+'원'}
     else{title='정산 차액 없음';amt=0;sub='이미 낸 세금과 결정세액이 같습니다.'}
     hero.className='hero '+cls;
-    hero.innerHTML='<div class="k">'+title+'</div><div class="v mono">'+fmt(amt)+'원</div><div class="s">'+sub+'</div>'+
+    var when=r.paid===null?'':(r.diff<0?'<div class="when"><b>2027년 2월 급여</b>에 더해서 돌려받아요.</div>':r.diff>0?'<div class="when"><b>2027년 2월 급여</b>에서 빠져요.'+(r.diffT>100000?' 10만 원이 넘으면 회사에 신청해 2~4월 급여에서 나눠 낼 수 있어요.':'')+'</div>':'');
+    hero.innerHTML='<div class="k">'+title+'</div><div class="v mono">'+fmt(amt)+'원</div><div class="s">'+sub+'</div>'+when+
       '<div class="row"><span class="chip">결정세액 '+fmt(r.decided)+'원</span><span class="chip">실효세율 '+r.eff.toFixed(1)+'%</span><span class="chip">과세표준 '+fmt(r.taxBase)+'원</span></div>';
     $('mt').textContent=title;$('ma').textContent=fmt(amt)+'원';
     L.push(sec('소득금액'));
@@ -495,11 +546,11 @@ function calc(i){
     var dA=rA.decided+rA.local, dB=rB.decided+rB.local, gap=Math.abs(dA-dB);
     $('stdbox').hidden=false;
     $('stdbox').innerHTML='<h3>세액공제 방식 자동 선택</h3>'+
-      '<p class="hint left" style="margin:0 0 8px">두 방법을 모두 계산해서 세금이 더 적은 쪽으로 정했어요. 둘 중 하나만 받을 수 있어요.</p>'+
+      '<p class="stdlead">두 방법을 모두 계산해서 <b>세금이 더 적은 쪽</b>으로 자동으로 정했어요. 두 방법은 <b>둘 중 하나만</b> 받을 수 있어요.</p>'+
       '<div class="cmp">'+
       '<div class="opt'+(useB?'':' win')+'"><b>방법 A · 항목별 공제</b><span>건강·고용보험료 소득공제 '+fmt(rA.hi+rA.ei)+'원<br>보장성보험료 세액공제 '+fmt(rA.insC)+'원</span><em>낼 세금 '+fmt(dA)+'원</em>'+(useB?'':'<i>선택</i>')+'</div>'+
-      '<div class="opt'+(useB?' win':'')+'"><b>방법 B · 표준세액공제</b><span>세액공제 130,000원<br>대신 건강·고용보험료 공제와 보험료 세액공제는 못 받음</span><em>낼 세금 '+fmt(dB)+'원</em>'+(useB?'<i>선택</i>':'')+'</div></div>'+
-      '<p class="hint left" style="margin:8px 0 0">'+(gap?'방법 '+(useB?'B':'A')+'가 '+fmt(gap)+'원 더 유리해서 '+(useB?'표준세액공제':'항목별 공제')+'로 계산했어요.':'두 방법의 세금이 같아서 항목별 공제로 계산했어요.')+' (낼 세금은 소득세와 지방소득세 합계)</p>';
+      '<div class="opt'+(useB?' win':'')+'"><b>방법 B · 표준세액공제</b><span>세액공제 130,000원<br><b>대신 건강·고용보험료 공제와 보험료 세액공제는 못 받음</b></span><em>낼 세금 '+fmt(dB)+'원</em>'+(useB?'<i>선택</i>':'')+'</div></div>'+
+      '<p class="concl">'+(gap?'<b>방법 '+(useB?'B':'A')+'가 '+fmt(gap)+'원 더 유리</b>해서 <b>'+(useB?'표준세액공제':'항목별 공제')+'</b>로 계산했어요.':'두 방법의 세금이 같아서 항목별 공제로 계산했어요.')+' (낼 세금은 소득세와 지방소득세 합계)</p>';
     $('ledger').innerHTML=L.join('');
     var c=r.card, under=c.total<=c.min;
     $('cardbox').innerHTML='<h3>카드 등 소득공제 계산 과정</h3><div class="kv">'+
