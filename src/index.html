@@ -146,7 +146,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
   }).join('');
 
   function renderCat(id) {
-    const c = DATA.cats.find(x => x.id === id), it = of(id);
+    const c = DATA.cats.find(x => x.id === id); let it = of(id);
+    if (c.notice && c.notice.group) {
+      const nn = c.notice;
+      it = [{ kind: 'tool', title: nn.title, desc: nn.listDesc || nn.sub, href: nn.web || nn.pdf, group: nn.group, feats: [] },
+            { kind: 'file', title: nn.title + ' PDF', desc: '따로 보관하거나 인쇄할 때 받아요.', href: nn.pdf, ext: 'pdf', size: nn.pdfSize, group: nn.group, sort: '0' }].concat(it);
+    }
     $('v-cat').style.setProperty('--c', color(id));
     $('cLogo').innerHTML = LOGO[id] || ''; $('cTitle').textContent = c.name; $('cSub').textContent = c.intro || '';
     const tool = t => `<li><a class="row" href="${esc(t.href)}"${t.kind === 'link' ? ' target="_blank" rel="noopener"' : ''}>
@@ -159,7 +164,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 36px;color:var(--muted);f
     };
     const groups = c.groups && c.groups.length ? c.groups.concat({ name: '그 밖의 자료' }).map(g => [g.name, g.desc, it.filter(i => i.group === g.name)])
       : [[c.notice ? '' : '도구', '', it.filter(i => i.kind !== 'file')], ['실습 자료', '', it.filter(i => i.kind === 'file')]];
-    const n = c.notice, notice = !n ? '' : `<section class="notice" aria-label="${esc(n.title)}">
+    const n = c.notice && !c.notice.group ? c.notice : null, notice = !n ? '' : `<section class="notice" aria-label="${esc(n.title)}">
         <span class="badge">안내문</span><h2>${esc(n.title)}</h2>${n.sub ? `<p class="sub">${esc(n.sub)}</p>` : ''}
         ${n.desc ? `<p class="ds">${esc(n.desc)}</p>` : ''}
         ${n.summary.length ? `<div class="sum">${n.summary.map((x, i) => `<div><b><span>${i + 1}</span>${esc(x.t)}</b><p>${esc(x.d)}</p></div>`).join('')}</div>${n.guide ? `<p class="gd">${esc(n.guide)}</p>` : ''}` : n.web && n.toc.length ? `<ol class="toc">${n.toc.map((t, i) => `<li><a href="${esc(n.web)}#p${i + 1}"><span class="pn">${i + 1}</span><span class="tx">${esc(t)}</span><span class="ar" aria-hidden="true">›</span></a></li>`).join('')}</ol>`

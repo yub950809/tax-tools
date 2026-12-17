@@ -108,7 +108,7 @@ function noticeOf(n) {
   const url = f => [...n['폴더'].split('/'), f].map(encodeURIComponent).join('/');
   const size = f => { try { return fs.statSync(path.join(ROOT, n['폴더'], f)).size; } catch (e) { return 0; } };
   const pages = Array.from({ length: n['쪽수'] || 0 }, (_, i) => ({ img: url(n['쪽이미지'].replace('{n}', i + 1)), thumb: url(n['미리보기'].replace('{n}', i + 1)) }));
-  return { title: n['제목'], sub: n['부제'] || '', desc: n['설명'] || '', pdf: url(n.pdf), pdfSize: size(n.pdf), zip: n.zip ? url(n.zip) : '', zipSize: n.zip ? size(n.zip) : 0, pdfName: n.pdf, zipName: n.zip || '', web: n['웹'] ? url(n['웹']) : '', toc: n['목차'] || [], summary: (n['요약'] || []).map(x => ({ t: x['제목'], d: x['내용'] })), guide: n['안내'] || '', pages };
+  return { title: n['제목'], sub: n['부제'] || '', desc: n['설명'] || '', pdf: url(n.pdf), pdfSize: size(n.pdf), zip: n.zip ? url(n.zip) : '', zipSize: n.zip ? size(n.zip) : 0, pdfName: n.pdf, zipName: n.zip || '', web: n['웹'] ? url(n['웹']) : '', toc: n['목차'] || [], summary: (n['요약'] || []).map(x => ({ t: x['제목'], d: x['내용'] })), guide: n['안내'] || '', group: n['묶음'] || '', listDesc: n['목록설명'] || '', pages };
 }
 const catalog = { cats: rules.map(r => ({ id: r.id, name: r['이름'], intro: r['소개'] || '', groups: (r['묶음'] || []).map(g => ({ name: g['이름'], desc: g['설명'] || '', guide: g['안내'] || null })), notice: noticeOf(r['안내문']) })), items, built: new Date().toISOString() };
 const json = JSON.stringify(catalog).replace(/</g, '\\u003c');
