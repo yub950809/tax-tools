@@ -227,12 +227,6 @@ button:hover{border-color:var(--accent)}
       <span class="box"><input class="money" id="ins" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-ins"></span></label>
     </div>
   </fieldset>
-  <details open>
-    <summary>7. 선택 설정</summary>
-    <p class="sub">비워 두면 기본값으로 계산합니다.</p>
-    <label class="field"><span class="lb">세액공제 방식</span>
-      <span class="box"><select id="std"><option value="item">보험료 세액공제 (기본)</option><option value="std">표준세액공제 13만 원</option></select></span></label>
-  </details>
   <div class="btns">
     <button type="button" id="b-demo">예시로 채워 보기</button>
     <button type="button" id="b-clear">모두 비우기</button>
@@ -269,6 +263,14 @@ button:hover{border-color:var(--accent)}
 .tips ul{margin:0;padding-left:18px;font-size:13.5px}
 .tips li{margin:4px 0}
 .tips:empty,.tips[hidden],.receipt[hidden],.card[hidden]{display:none}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:480px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.cmp .opt{position:relative;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;display:grid;gap:4px}
+.cmp .opt b{font-size:13.5px}
+.cmp .opt span{color:var(--muted)}
+.cmp .opt em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.cmp .opt.win{border:2px solid var(--good);background:color-mix(in srgb,var(--good) 7%,transparent)}
+.cmp .opt i{position:absolute;top:8px;right:10px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--good)}
 </style>
 <section class="out" id="result" aria-live="polite">
   <div class="hero" id="hero"></div>
@@ -277,6 +279,7 @@ button:hover{border-color:var(--accent)}
     <div class="cap">번호는 별지 제24호서식(1) 기준이고 금액 단위는 원입니다.</div>
     <div id="ledger"></div>
   </div>
+  <div class="card" id="stdbox"></div>
   <div class="card" id="cardbox"></div>
   <div class="tips" id="tips" hidden></div>
   <div class="btns" style="margin:0"><button type="button" class="pri" id="b-copy">결과 복사 (카톡 공유용)</button><span class="hint" id="copied" style="align-self:center;margin:0"></span></div>
@@ -300,6 +303,7 @@ button:hover{border-color:var(--accent)}
     <li>근로소득만 있고 한 곳에서 12개월 일한 근로자를 가정합니다. 인적공제는 본인·배우자·자녀의 기본공제, 70세 이상 경로우대, 한부모 공제를 생년월일과 소득 답변으로 판단합니다(소득세법 제50조·제51조, 나이는 2026년 중 해당 나이가 되는 날이 있으면 인정). 부모님, 장애인, 부녀자 공제와 의료비, 교육비, 기부금, 월세, 주택자금은 계산하지 않습니다.</li>
     <li>카드 공제는 조세특례제한법 제126조의2 기준입니다. 최저사용금액은 총급여의 25%이고, 한도는 총급여 7천만 원 이하 300만 원, 초과 250만 원이며 자녀가 1명이면 350만 원과 275만 원, 2명 이상이면 400만 원과 300만 원입니다. 한도를 넘으면 전통시장·대중교통 공제분을 연 200만 원(7천만 원 이하 300만 원)까지 더합니다.</li>
     <li>사회보험은 총급여의 12분의 1을 월 보수로 보고 국민연금 4.75%(기준소득월액 상한 1~6월 637만 원, 7월부터 659만 원), 건강보험 3.595%, 장기요양은 건강보험료 × 0.1314(노인장기요양보험법 제9조), 고용보험 0.9%를 적용하며 월 10원 미만을 버립니다. 실제 급여명세서 금액이 있으면 선택 설정에 직접 넣으세요.</li>
+    <li>세액공제 방식은 ① 건강·고용보험료 소득공제 + 보장성보험료 세액공제와 ② 표준세액공제 13만 원(이때는 건강·고용보험료 소득공제를 받을 수 없음, 소득세법 제59조의4 제9항) 중 세금이 적은 쪽을 자동으로 고릅니다.</li>
     <li>세율은 소득세법 제55조, 근로소득세액공제는 제59조, 연금계좌는 제59조의3(총급여 5,500만 원 이하 15%, 초과 12%, 연금저축 600만 원, 합산 900만 원), 보험료는 제59조의4(100만 원 한도 12%)를 따릅니다. 지방소득세는 결정세액의 10%입니다.</li>
     <li>차감징수세액은 소득세와 지방소득세를 각각 10원 미만 버립니다. 문화체육 사용분은 총급여 7천만 원 이하면 30%로 공제하고, 초과하면 신용카드 사용분(15%)으로 계산합니다. 국세청 안내에 맞춰 2026년 자녀세액공제 나이 요건(9세 이상)과 카드 한도 자녀 가산을 반영했습니다. 월세 확대, 교육비 학원비 확대, 고향사랑 기부 40% 등은 아직 계산하지 않습니다.</li>
     <li>학습·실습용 모의 계산이며 회사 정산과 홈택스 결과는 다를 수 있습니다. 실제 신고 전에는 법령과 홈택스로 다시 확인하세요. 보육수당 같은 비과세 급여는 총급여에서 뺀 금액을 넣으세요.</li>
@@ -336,7 +340,7 @@ function calc(i){
   r.eiEst=f10(mulDiv(m,9,1000))*12;
   r.nps=i.ovNps===null?r.npsEst:i.ovNps;
   r.hi=i.ovHi===null?(r.hiEst+r.ltcEst):i.ovHi; r.ei=i.ovEi===null?r.eiEst:i.ovEi;
-  r.ins4=r.hi+r.ei;
+  r.ins4=i.std?0:r.hi+r.ei; // 표준세액공제를 받으면 건강·고용보험료 소득공제(제52조 제8항)는 받을 수 없음
   r.sub=Math.max(0,r.income-r.self-r.nps-r.ins4); // ㊱ 차감소득금액
   // 신용카드 등 소득공제 (조세특례제한법 제126조의2)
   const low=g<=7e7, cu=i.culture||0;
@@ -385,7 +389,6 @@ function calc(i){
   r.credits=r.wc+r.kc+r.pc+r.ic+r.insC+r.stdC;
   r.decided=Math.max(0,r.tax-r.credits);
   r.local=F(r.decided*0.1);
-  r.hint=(!i.std&&r.insC<130000&&g>0)?130000-r.insC:0;
   // 기납부와 차감징수
   r.paid=i.paid; r.paidLocal=i.paid===null?null:F(i.paid*0.1);
   if(i.paid!==null){
@@ -405,7 +408,7 @@ function calc(i){
   var moneyIds=['gross','credit','debit','cash','market','transit','culture','pension','irp','ins','paid','ovNps','ovHi','ovEi'];
   var DEMO={gross:90000000,credit:24000000,debit:6000000,cash:3000000,market:3000000,transit:1200000,culture:'',pension:6000000,irp:3000000,ins:1000000,paid:10243200,ovNps:'',ovHi:'',ovEi:''};
   function fmt(n){return Math.round(n).toLocaleString('ko-KR')}
-  function sg(n){return n<0?'\u2212'+fmt(-n):fmt(n)}
+  function sg(n){if(!n)return '0';return n<0?'\u2212'+fmt(-n):fmt(n)}
   function kr(n){if(!n)return '';var e=Math.floor(n/1e8),m=Math.floor((n%1e8)/1e4),r=n%1e4,s='';if(e)s+=e.toLocaleString('ko-KR')+'억 ';if(m)s+=m.toLocaleString('ko-KR')+'만 ';if(r)s+=r.toLocaleString('ko-KR');return s.trim()+'원'}
   function val(id){var s=$(id).value.replace(/\D/g,'');return s===''?null:Number(s)}
   function setMoney(id,v){$(id).value=(v===''||v===null)?'':Number(v).toLocaleString('ko-KR')}
@@ -432,16 +435,17 @@ function calc(i){
     moneyIds.forEach(function(id){var v=val(id);var h=$('h-'+id);if(h)h.textContent=v?kr(v):''});
     var inp={gross:val('gross')||0,credit:val('credit')||0,debit:val('debit')||0,cash:val('cash')||0,market:val('market')||0,transit:val('transit')||0,culture:val('culture')||0,
       pension:val('pension')||0,irp:val('irp')||0,ins:val('ins')||0,paid:val('paid'),ovNps:val('ovNps'),ovHi:val('ovHi'),ovEi:val('ovEi'),
-      std:$('std').value==='std',fam:evalFam()};
-    var r=calc(inp), hero=$('hero'), L=[];
+      fam:evalFam()};
+    inp.std=false; var rA=calc(inp); var inpB=Object.assign({},inp,{std:true}); var rB=calc(inpB);
+    var useB=rB.decided<rA.decided; var r=useB?rB:rA; inp.std=useB; var hero=$('hero'), L=[];
     if(!inp.gross){
       hero.className='hero';hero.innerHTML='<div class="k">예상 결과</div><div class="v mono">-</div><div class="s">총급여를 입력하면 계산이 시작됩니다.</div>';
-      $('ledger').innerHTML='';$('cardbox').innerHTML='';document.querySelector('.receipt').hidden=true;$('cardbox').hidden=true;$('tips').hidden=true;$('mt').textContent='예상 결과';$('ma').textContent='-';last='';return;
+      $('ledger').innerHTML='';$('cardbox').innerHTML='';$('stdbox').hidden=true;document.querySelector('.receipt').hidden=true;$('cardbox').hidden=true;$('tips').hidden=true;$('mt').textContent='예상 결과';$('ma').textContent='-';last='';return;
     }
     var title,amt,cls='',sub;
     if(r.paid===null){
       title='결정세액 (소득세 + 지방소득세)';amt=r.decided+r.local;
-      sub='소득세 '+fmt(r.decided)+'원 · 지방소득세 '+fmt(r.local)+'원. 이미 낸 소득세를 선택 설정에 넣으면 환급액이 나옵니다.';
+      sub='소득세 '+fmt(r.decided)+'원 · 지방소득세 '+fmt(r.local)+'원. 2번의 이미 낸 소득세 칸을 채우면 환급액이 나옵니다.';
     }else if(r.diff<0){title='예상 환급액';amt=-r.diff;cls='good';sub='소득세 '+fmt(-r.diffT)+'원 + 지방소득세 '+fmt(-r.diffL)+'원'}
     else if(r.diff>0){title='예상 추가 납부액';amt=r.diff;cls='warn';sub='소득세 '+fmt(r.diffT)+'원 + 지방소득세 '+fmt(r.diffL)+'원'}
     else{title='정산 차액 없음';amt=0;sub='이미 낸 세금과 결정세액이 같습니다.'}
@@ -460,8 +464,9 @@ function calc(i){
     if(r.pOld)L.push(row('neg','㉗','추가공제 · 경로우대 ('+r.fam.elderly+'명)',sg(-r.pOld),'70세 이상'));
     if(r.pSingle)L.push(row('neg','㉚','추가공제 · 한부모',sg(-r.pSingle),'배우자 없이 자녀를 키우는 경우'));
     L.push(row('neg','㉛','국민연금보험료',sg(-r.nps),inp.ovNps===null?'총급여로 추정한 금액':'입력한 금액'));
-    L.push(row('neg','㉝㉮','건강보험료 (장기요양 포함)',sg(-r.hi),inp.ovHi===null?'총급여로 추정한 금액':'입력한 금액'));
-    L.push(row('neg','㉝㉯','고용보험료',sg(-r.ei),inp.ovEi===null?'총급여로 추정한 금액':'입력한 금액'));
+    if(useB){L.push(row('neg','㉝','건강·고용보험료','0','표준세액공제를 고르면 공제받지 않아요'))}
+    else{L.push(row('neg','㉝㉮','건강보험료 (장기요양 포함)',sg(-r.hi),inp.ovHi===null?'총급여로 추정한 금액':'입력한 금액'));
+    L.push(row('neg','㉝㉯','고용보험료',sg(-r.ei),inp.ovEi===null?'총급여로 추정한 금액':'입력한 금액'));}
     L.push(row('key','㊱','차감소득금액',fmt(r.sub)));
     L.push(row('neg','㊶','신용카드 등 사용금액 소득공제',sg(-r.card.ded)));
     L.push(row('key','㊼','과세표준',fmt(r.taxBase)));
@@ -487,6 +492,14 @@ function calc(i){
       L.push(row('key','','합계',sg(r.diff)));
     }
     document.querySelector('.receipt').hidden=false;$('cardbox').hidden=false;
+    var dA=rA.decided+rA.local, dB=rB.decided+rB.local, gap=Math.abs(dA-dB);
+    $('stdbox').hidden=false;
+    $('stdbox').innerHTML='<h3>세액공제 방식 자동 선택</h3>'+
+      '<p class="hint left" style="margin:0 0 8px">두 방법을 모두 계산해서 세금이 더 적은 쪽으로 정했어요. 둘 중 하나만 받을 수 있어요.</p>'+
+      '<div class="cmp">'+
+      '<div class="opt'+(useB?'':' win')+'"><b>방법 A · 항목별 공제</b><span>건강·고용보험료 소득공제 '+fmt(rA.hi+rA.ei)+'원<br>보장성보험료 세액공제 '+fmt(rA.insC)+'원</span><em>낼 세금 '+fmt(dA)+'원</em>'+(useB?'':'<i>선택</i>')+'</div>'+
+      '<div class="opt'+(useB?' win':'')+'"><b>방법 B · 표준세액공제</b><span>세액공제 130,000원<br>대신 건강·고용보험료 공제와 보험료 세액공제는 못 받음</span><em>낼 세금 '+fmt(dB)+'원</em>'+(useB?'<i>선택</i>':'')+'</div></div>'+
+      '<p class="hint left" style="margin:8px 0 0">'+(gap?'방법 '+(useB?'B':'A')+'가 '+fmt(gap)+'원 더 유리해서 '+(useB?'표준세액공제':'항목별 공제')+'로 계산했어요.':'두 방법의 세금이 같아서 항목별 공제로 계산했어요.')+' (낼 세금은 소득세와 지방소득세 합계)</p>';
     $('ledger').innerHTML=L.join('');
     var c=r.card, under=c.total<=c.min;
     $('cardbox').innerHTML='<h3>카드 등 소득공제 계산 과정</h3><div class="kv">'+
@@ -499,7 +512,7 @@ function calc(i){
       '<span><b>카드 등 소득공제</b></span><span class="mono"><b>'+fmt(c.ded)+'원</b></span></div>'+
       (under?'<p class="hint" style="text-align:left;margin-top:8px">사용액이 최저사용금액 이하라서 공제가 없습니다.</p>':'');
     var T=[];
-    if(r.hint>0)T.push('표준세액공제 13만 원이 보험료 세액공제보다 '+fmt(r.hint)+'원 큽니다. 선택 설정에서 방식을 바꿔 비교해 보세요. 건강보험료 공제와 함께 쓸 수 있는지는 회사나 홈택스 안내를 확인하세요.');
+    if(false)T.push('표준세액공제 13만 원이 보험료 세액공제보다 '+fmt(r.hint)+'원 큽니다. 선택 설정에서 방식을 바꿔 비교해 보세요. 건강보험료 공제와 함께 쓸 수 있는지는 회사나 홈택스 안내를 확인하세요.');
     var room=9e6-(r.pBase+r.iBase);
     if(room>0)T.push('연금저축과 IRP 합산 한도 900만 원까지 '+fmt(room)+'원 더 넣을 수 있고, 모두 채우면 세액공제가 최대 '+fmt(Math.floor(room*r.pr))+'원 늘어납니다. 연금저축은 600만 원까지만 포함됩니다.');
     if(under)T.push('카드 사용액이 최저사용금액보다 '+fmt(c.min-c.total)+'원 모자랍니다. 이 금액을 넘겨야 카드 공제가 생깁니다.');
@@ -651,9 +664,8 @@ function calc(i){
   pb.addEventListener('drop',function(e){handlePdf(e.dataTransfer.files[0])});
   window.__parseHometax=parseHometax;
   document.addEventListener('input',onInput);
-  $('std').addEventListener('change',render);
-  $('b-demo').addEventListener('click',function(){document.querySelectorAll('.box.filled').forEach(function(b){b.classList.remove('filled')});$('pdfmsg').innerHTML='';Object.keys(DEMO).forEach(function(k){var el=$(k);if(el.classList.contains('money'))setMoney(k,DEMO[k]);else el.value=DEMO[k]});$('bd-self').value='800101';$('hasSp').checked=false;$('kidlist').innerHTML='';$('std').value='item';render()});
-  $('b-clear').addEventListener('click',function(){document.querySelectorAll('.box.filled').forEach(function(b){b.classList.remove('filled')});$('pdfmsg').innerHTML='';document.querySelectorAll('#f input.money,#f input.birth').forEach(function(e){e.value=''});$('hasSp').checked=false;$('kidlist').innerHTML='';$('std').value='item';var d=document.querySelector('.demo');if(d)d.style.display='none';render()});
+  $('b-demo').addEventListener('click',function(){document.querySelectorAll('.box.filled').forEach(function(b){b.classList.remove('filled')});$('pdfmsg').innerHTML='';Object.keys(DEMO).forEach(function(k){var el=$(k);if(el.classList.contains('money'))setMoney(k,DEMO[k]);else el.value=DEMO[k]});$('bd-self').value='800101';$('hasSp').checked=false;$('kidlist').innerHTML='';render()});
+  $('b-clear').addEventListener('click',function(){document.querySelectorAll('.box.filled').forEach(function(b){b.classList.remove('filled')});$('pdfmsg').innerHTML='';document.querySelectorAll('#f input.money,#f input.birth').forEach(function(e){e.value=''});$('hasSp').checked=false;$('kidlist').innerHTML='';var d=document.querySelector('.demo');if(d)d.style.display='none';render()});
   $('b-copy').addEventListener('click',function(){
     var done=function(ok){$('copied').textContent=ok?'복사했습니다':'복사하지 못했습니다. 화면을 길게 눌러 직접 복사하세요.';setTimeout(function(){$('copied').textContent=''},2500)};
     try{navigator.clipboard.writeText(last).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
