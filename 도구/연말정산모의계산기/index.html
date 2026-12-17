@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산 모의계산기</title>
+<meta name="description" content="총급여와 카드·연금·보험 지출을 넣으면 근로소득 원천징수영수증 순서로 세금을 계산해 예상 환급액을 보여줘요.">
+<meta name="features" content="원천징수영수증 순서로 계산 과정 보기|카드 공제 계산 과정 표시|자녀 수 반영(2026년 귀속)">
+<meta name="tax-category" content="원천세">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f5f6f8;--paper:#fff;--ink:#1b1f29;--muted:#636b7a;--line:#e2e5ea;--soft:#eceefb;--accent:#3b46a8;--good:#137a43;--warn:#b42318;color-scheme:light}
+/* layout idea: 입력 장부(왼쪽)와 영수증 모양 결과(오른쪽, 따라다님) */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101217;--paper:#191c23;--ink:#e8eaef;--muted:#9aa1ae;--line:#2a2f39;--soft:#232848;--accent:#9aa5ff;--good:#62d394;--warn:#ff8f85;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101217;--paper:#191c23;--ink:#e8eaef;--muted:#9aa1ae;--line:#2a2f39;--soft:#232848;--accent:#9aa5ff;--good:#62d394;--warn:#ff8f85;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding-bottom:84px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.num,.mono{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top a{color:var(--muted);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;margin:0;margin-right:auto}
+.intro{max-width:1080px;margin:0 auto;padding:18px 16px 0}
+.intro p{margin:0;color:var(--muted);max-width:62ch}
+.demo{display:inline-flex;gap:8px;align-items:center;margin-top:12px;font-size:13px;background:var(--soft);border-radius:999px;padding:5px 12px;color:var(--muted)}
+.demo b{color:var(--ink);font-weight:600}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<header class="top"><div class="in"><a href="/#wht">← 자료실</a><h1>연말정산 모의계산기</h1></div></header>
+<div class="intro">
+  <p>2026년 귀속 근로소득 연말정산을 미리 계산해 봐요. 총급여와 1년 지출을 넣으면 근로소득 원천징수영수증 순서대로 세금이 나옵니다. 처음에는 예시(김부장) 값이 들어 있어요.</p>
+  <div class="demo"><b>예시 값 입력됨</b><span>내 값으로 바꾸거나 아래 버튼으로 비우세요</span></div>
+</div>
+
+<style>
+.wrap{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.out{position:sticky;top:12px}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 18px 8px}
+fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}
+legend{padding:0;font-weight:700;font-size:15px;margin-bottom:2px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+.field{display:block;margin-bottom:12px}
+.field>span.lb{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.box{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.box input,.box select{font-variant-numeric:tabular-nums;flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 16px "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding:10px 12px;text-align:right;outline:none}
+.box select{text-align:left;font-family:"IBM Plex Sans KR",sans-serif;font-size:15px}
+.box .u{padding-right:12px;color:var(--muted);font-size:14px}
+.hint{display:block;min-height:1.3em;font-size:12.5px;color:var(--muted);margin-top:3px;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+details{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+summary:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+button{font:600 14px "IBM Plex Sans KR",sans-serif;border-radius:8px;padding:9px 14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button:hover{border-color:var(--accent)}
+</style>
+<main class="wrap">
+<form class="panel" id="f" autocomplete="off" onsubmit="return false">
+  <fieldset>
+    <legend>급여</legend>
+    <p class="sub">비과세를 뺀 총급여입니다. 근로소득 원천징수영수증의 ㉑ 금액입니다.</p>
+    <label class="field"><span class="lb">총급여</span>
+      <span class="box"><input class="money" id="gross" inputmode="numeric" placeholder="0"><span class="u">원</span></span>
+      <span class="hint" id="h-gross"></span></label>
+  </fieldset>
+  <fieldset>
+    <legend>카드 등 사용액</legend>
+    <p class="sub">1년 동안 쓴 금액을 종류별로 한 번씩만 넣습니다. 전통시장·대중교통은 신용카드란에 중복해서 넣지 마세요.</p>
+    <label class="field"><span class="lb">신용카드</span>
+      <span class="box"><input class="money" id="credit" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-credit"></span></label>
+    <label class="field"><span class="lb">체크카드</span>
+      <span class="box"><input class="money" id="debit" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-debit"></span></label>
+    <label class="field"><span class="lb">일반 현금영수증</span>
+      <span class="box"><input class="money" id="cash" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-cash"></span></label>
+    <label class="field"><span class="lb">전통시장</span>
+      <span class="box"><input class="money" id="market" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-market"></span></label>
+    <label class="field"><span class="lb">대중교통</span>
+      <span class="box"><input class="money" id="transit" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-transit"></span></label>
+  </fieldset>
+  <fieldset>
+    <legend>연금과 보험</legend>
+    <p class="sub">공제 한도를 넘는 금액은 자동으로 잘라서 계산합니다.</p>
+    <label class="field"><span class="lb">연금저축 납입액</span>
+      <span class="box"><input class="money" id="pension" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-pension"></span></label>
+    <label class="field"><span class="lb">IRP 납입액</span>
+      <span class="box"><input class="money" id="irp" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-irp"></span></label>
+    <label class="field"><span class="lb">일반 보장성 보험료</span>
+      <span class="box"><input class="money" id="ins" inputmode="numeric" placeholder="0"><span class="u">원</span></span><span class="hint" id="h-ins"></span></label>
+  </fieldset>
+  <details open>
+    <summary>선택 설정</summary>
+    <p class="sub">비워 두면 기본값으로 계산합니다.</p>
+    <label class="field"><span class="lb">이미 낸 소득세 (매월 원천징수 합계)</span>
+      <span class="box"><input class="money" id="paid" inputmode="numeric" placeholder="입력하면 환급·추가납부 계산"><span class="u">원</span></span><span class="hint" id="h-paid"></span></label>
+    <div class="two">
+      <label class="field"><span class="lb">기본공제 대상 자녀</span>
+        <span class="box"><input class="cnt" id="kids" inputmode="numeric" placeholder="0"><span class="u">명</span></span></label>
+      <label class="field"><span class="lb">그중 자녀세액공제 대상</span>
+        <span class="box"><input class="cnt" id="kidsC" inputmode="numeric" placeholder="0"><span class="u">명</span></span></label>
+    </div>
+    <span class="hint" style="text-align:left;margin:-6px 0 12px">자녀세액공제는 2026년에 만 9세 이상인 자녀만 해당합니다(2017년생은 13세 전까지 제외). 자녀가 있으면 카드 공제 한도도 올라갑니다.</span>
+    <label class="field"><span class="lb">국민연금 연간 본인 부담액 (직접 입력)</span>
+      <span class="box"><input class="money" id="ovNps" inputmode="numeric" placeholder="비우면 총급여로 추정"><span class="u">원</span></span><span class="hint" id="h-ovNps"></span></label>
+    <label class="field"><span class="lb">건강·장기요양·고용보험 연간 본인 부담액 (직접 입력)</span>
+      <span class="box"><input class="money" id="ovIns" inputmode="numeric" placeholder="비우면 총급여로 추정"><span class="u">원</span></span><span class="hint" id="h-ovIns"></span></label>
+    <label class="field"><span class="lb">세액공제 방식</span>
+      <span class="box"><select id="std"><option value="item">보험료 세액공제 (기본)</option><option value="std">표준세액공제 13만 원</option></select></span></label>
+  </details>
+  <div class="btns">
+    <button type="button" id="b-demo">예시 값 넣기</button>
+    <button type="button" id="b-clear">모두 비우기</button>
+  </div>
+</form>
+
+<style>
+.out{display:grid;gap:14px;min-width:0}
+.hero{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:18px}
+.hero.good{border-left-color:var(--good)}.hero.warn{border-left-color:var(--warn)}
+.hero .k{font-size:14px;color:var(--muted);font-weight:500}
+.hero .v{font-size:clamp(30px,6vw,42px);font-weight:600;letter-spacing:-.02em;margin:2px 0}
+.hero.good .v{color:var(--good)}.hero.warn .v{color:var(--warn)}
+.hero .s{font-size:13.5px;color:var(--muted)}
+.hero .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chip{font-size:12.5px;background:var(--soft);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.receipt{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.receipt h2{font-size:15px;padding:14px 16px 4px}
+.receipt .cap{font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.lg{display:grid;grid-template-columns:3.4rem minmax(0,1fr) auto;gap:0 10px;padding:7px 16px;align-items:baseline;border-top:1px dotted var(--line)}
+.lg .no{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.lg .nm{min-width:0}
+.lg .nm small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+.lg .am{text-align:right;font-weight:500;white-space:nowrap}
+.lg.neg .am{color:var(--muted)}
+.lg.key{background:var(--soft);font-weight:600}
+.lg.key .am{font-weight:700}
+.lg.sec{display:block;background:var(--soft);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;padding:5px 16px;border-top:1px solid var(--line)}
+.card,.tips{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3,.tips h3{font-size:14px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:13.5px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){text-align:right}
+.tips ul{margin:0;padding-left:18px;font-size:13.5px}
+.tips li{margin:4px 0}
+.tips:empty,.tips[hidden]{display:none}
+</style>
+<section class="out" id="result" aria-live="polite">
+  <div class="hero" id="hero"></div>
+  <div class="receipt">
+    <h2>근로소득 원천징수영수증 순서</h2>
+    <div class="cap">번호는 별지 제24호서식(1) 기준이고 금액 단위는 원입니다.</div>
+    <div id="ledger"></div>
+  </div>
+  <div class="card" id="cardbox"></div>
+  <div class="tips" id="tips" hidden></div>
+  <div class="btns" style="margin:0"><button type="button" class="pri" id="b-copy">결과 복사 (카톡 공유용)</button><span class="hint" id="copied" style="align-self:center;margin:0"></span></div>
+</section>
+</main>
+
+<style>
+.notes{max-width:1080px;margin:8px auto 0;padding:0 16px 24px;color:var(--muted);font-size:13px}
+.notes h2{font-size:14px;color:var(--ink);margin:16px 0 6px}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:3px 0}
+.mbar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;z-index:5}
+.mbar a{color:var(--accent);font-size:13px;text-decoration:none}
+.mbar .t{font-size:13px;color:var(--muted)}
+.mbar .a{font-size:20px;font-weight:600}
+@media (min-width:900px){.mbar{display:none}body{padding-bottom:24px}}
+</style>
+<section class="notes">
+  <h2>계산 기준</h2>
+  <ul>
+    <li>근로소득만 있고 한 곳에서 12개월 일한 근로자를 가정합니다. 인적공제는 본인과 입력한 자녀만 넣었고, 배우자, 부모, 의료비, 교육비, 기부금, 월세, 주택자금은 계산하지 않습니다.</li>
+    <li>카드 공제는 조세특례제한법 제126조의2 기준입니다. 최저사용금액은 총급여의 25%이고, 한도는 총급여 7천만 원 이하 300만 원, 초과 250만 원이며 자녀가 1명이면 350만 원과 275만 원, 2명 이상이면 400만 원과 300만 원입니다. 한도를 넘으면 전통시장·대중교통 공제분을 연 200만 원(7천만 원 이하 300만 원)까지 더합니다.</li>
+    <li>사회보험은 총급여의 12분의 1을 월 보수로 보고 국민연금 4.75%(기준소득월액 상한 1~6월 637만 원, 7월부터 659만 원), 건강보험 3.595%, 장기요양 0.4724%, 고용보험 0.9%를 적용하며 월 10원 미만을 버립니다. 실제 급여명세서 금액이 있으면 선택 설정에 직접 넣으세요.</li>
+    <li>세율은 소득세법 제55조, 근로소득세액공제는 제59조, 연금계좌는 제59조의3(총급여 5,500만 원 이하 15%, 초과 12%, 연금저축 600만 원, 합산 900만 원), 보험료는 제59조의4(100만 원 한도 12%)를 따릅니다. 지방소득세는 결정세액의 10%입니다.</li>
+    <li>차감징수세액은 소득세와 지방소득세를 각각 10원 미만 버립니다. 국세청 안내에 맞춰 2026년 자녀세액공제 나이 요건(9세 이상)과 카드 한도 자녀 가산을 반영했습니다. 월세 확대, 교육비 학원비 확대, 고향사랑 기부 40% 등은 아직 계산하지 않습니다.</li>
+    <li>학습·실습용 모의 계산이며 회사 정산과 홈택스 결과는 다를 수 있습니다. 실제 신고 전에는 법령과 홈택스로 다시 확인하세요. 보육수당 같은 비과세 급여는 총급여에서 뺀 금액을 넣으세요.</li>
+  </ul>
+</section>
+<div class="mbar"><div><div class="t" id="mt">예상 결과</div><div class="a mono" id="ma">-</div></div><a href="#result">자세히 보기</a></div>
+
+<script>
+/* 2026 귀속 모의 연말정산: 순수 계산 함수 */
+function calc(i){
+  const F=Math.floor, g=i.gross;
+  const mulDiv=(x,n,d)=>F(x*n/d), f10=x=>F(x/10)*10;
+  const r={g};
+  // ㉒ 근로소득공제 (소득세법 제47조)
+  let wd;
+  if(g<=5e6) wd=g*0.7;
+  else if(g<=15e6) wd=3.5e6+(g-5e6)*0.4;
+  else if(g<=45e6) wd=7.5e6+(g-15e6)*0.15;
+  else if(g<=1e8) wd=12e6+(g-45e6)*0.05;
+  else wd=14.75e6+(g-1e8)*0.02;
+  r.wd=F(Math.min(wd,2e7)); r.income=g-r.wd;
+  r.kids=Math.max(0,i.kids|0); r.kidsC=Math.min(r.kids,Math.max(0,i.kidsC|0));
+  r.self=g>0?1.5e6*(1+r.kids):0;
+  // 사회보험 근로자 부담분 추정 (월 보수=총급여/12)
+  const m=F(g/12);
+  const base=(lo,hi)=>Math.min(Math.max(F(m/1000)*1000,lo),hi);
+  r.npsEst=(f10(mulDiv(base(4e5,6.37e6),475,10000))+f10(mulDiv(base(4.1e5,6.59e6),475,10000)))*6;
+  r.hiEst=f10(mulDiv(m,3595,100000))*12;
+  r.ltcEst=f10(mulDiv(m,4724,1000000))*12;
+  r.eiEst=f10(mulDiv(m,9,1000))*12;
+  r.nps=i.ovNps===null?r.npsEst:i.ovNps;
+  r.ins4=i.ovIns===null?(r.hiEst+r.ltcEst+r.eiEst):i.ovIns;
+  r.sub=Math.max(0,r.income-r.self-r.nps-r.ins4); // ㊱ 차감소득금액
+  // 신용카드 등 소득공제 (조세특례제한법 제126조의2)
+  const C=i.credit, D=i.debit+i.cash, M=i.market+i.transit, tot=C+D+M, mn=g*0.25;
+  const S=C*0.15+D*0.30+M*0.40;
+  let lowPart;
+  if(mn<=C) lowPart=mn*0.15;
+  else if(mn<=C+D) lowPart=C*0.15+(mn-C)*0.30;
+  else lowPart=C*0.15+D*0.30+(mn-C-D)*0.40;
+  const low=g<=7e7;
+  r.card={total:tot,min:mn,gross:Math.max(0,S-lowPart),limit:(low?[3e6,3.5e6,4e6]:[2.5e6,2.75e6,3e6])[Math.min(r.kids,2)],addCap:low?3e6:2e6};
+  r.card.basic=Math.min(r.card.gross,r.card.limit);
+  const over=Math.max(0,r.card.gross-r.card.limit);
+  r.card.add=Math.min(over,r.card.addCap,M*0.40);
+  r.card.ded=F(r.card.basic+r.card.add);
+  r.taxBase=Math.max(0,r.sub-r.card.ded);
+  // 산출세액 (소득세법 제55조)
+  const x=r.taxBase; let t;
+  if(x<=14e6) t=x*0.06;
+  else if(x<=50e6) t=840000+(x-14e6)*0.15;
+  else if(x<=88e6) t=6240000+(x-50e6)*0.24;
+  else if(x<=150e6) t=15360000+(x-88e6)*0.35;
+  else if(x<=300e6) t=37060000+(x-150e6)*0.38;
+  else if(x<=500e6) t=94060000+(x-300e6)*0.40;
+  else if(x<=1000e6) t=174060000+(x-500e6)*0.42;
+  else t=384060000+(x-1000e6)*0.45;
+  r.tax=F(t);
+  // 근로소득세액공제 (제59조)
+  let wc=r.tax<=1.3e6?r.tax*0.55:715000+(r.tax-1.3e6)*0.30, cap;
+  if(g<=33e6) cap=740000;
+  else if(g<=70e6) cap=Math.max(660000,740000-(g-33e6)*0.008);
+  else if(g<=120e6) cap=Math.max(500000,660000-(g-70e6)*0.5);
+  else cap=Math.max(200000,500000-(g-120e6)*0.5);
+  r.wc=F(Math.min(wc,cap)); r.wcCap=cap;
+  // 연금계좌 (제59조의3)
+  const pr=g<=55e6?0.15:0.12; r.pr=pr;
+  const pBase=Math.min(i.pension,6e6), iBase=Math.min(i.irp,Math.max(0,9e6-pBase));
+  r.pBase=pBase; r.iBase=iBase;
+  r.pc=F(pBase*pr); r.ic=F(iBase*pr);
+  // 보험료·표준세액공제 (제59조의4)
+  r.insBase=Math.min(i.ins,1e6); r.insC=F(r.insBase*0.12);
+  r.useStd=i.std;
+  r.stdC=i.std?130000:0; if(i.std) r.insC=0;
+  // 자녀세액공제 (제59조의2): 2026년 귀속 9세 이상
+  const n=r.kidsC; r.kc=n<=0?0:n===1?250000:n===2?550000:550000+(n-2)*400000;
+  r.credits=r.wc+r.kc+r.pc+r.ic+r.insC+r.stdC;
+  r.decided=Math.max(0,r.tax-r.credits);
+  r.local=F(r.decided*0.1);
+  r.hint=(!i.std&&r.insC<130000&&g>0)?130000-r.insC:0;
+  // 기납부와 차감징수
+  r.paid=i.paid; r.paidLocal=i.paid===null?null:F(i.paid*0.1);
+  if(i.paid!==null){
+    r.diffT=Math.trunc((r.decided-r.paid)/10)*10;
+    r.diffL=Math.trunc((r.local-r.paidLocal)/10)*10;
+    r.diff=r.diffT+r.diffL;
+  }
+  r.eff=g>0?(r.decided/g*100):0;
+  return r;
+}
+
+
+</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var moneyIds=['gross','credit','debit','cash','market','transit','pension','irp','ins','paid','ovNps','ovIns'];
+  var DEMO={gross:90000000,credit:24000000,debit:6000000,cash:3000000,market:3000000,transit:1200000,pension:6000000,irp:3000000,ins:1000000,paid:10243200,kids:'',kidsC:'',ovNps:'',ovIns:''};
+  function fmt(n){return Math.round(n).toLocaleString('ko-KR')}
+  function sg(n){return n<0?'\u2212'+fmt(-n):fmt(n)}
+  function kr(n){if(!n)return '';var e=Math.floor(n/1e8),m=Math.floor((n%1e8)/1e4),r=n%1e4,s='';if(e)s+=e.toLocaleString('ko-KR')+'억 ';if(m)s+=m.toLocaleString('ko-KR')+'만 ';if(r)s+=r.toLocaleString('ko-KR');return s.trim()+'원'}
+  function val(id){var s=$(id).value.replace(/\D/g,'');return s===''?null:Number(s)}
+  function setMoney(id,v){$(id).value=(v===''||v===null)?'':Number(v).toLocaleString('ko-KR')}
+  function onInput(e){
+    var el=e.target; if(!el||!el.classList)return;
+    if(el.classList.contains('money')){
+      var pos=el.selectionStart==null?el.value.length:el.selectionStart;
+      var before=el.value.slice(0,pos).replace(/\D/g,'').length;
+      var d=el.value.replace(/\D/g,'').slice(0,13);
+      el.value=d?Number(d).toLocaleString('ko-KR'):'';
+      var c=0,np=0; while(np<el.value.length&&c<before){if(/\d/.test(el.value[np]))c++;np++}
+      try{el.setSelectionRange(np,np)}catch(_){}
+    }else if(el.classList.contains('cnt')){
+      el.value=el.value.replace(/\D/g,'').slice(0,2);
+    }
+    render();
+  }
+  function row(cls,no,nm,am,sm){return '<div class="lg '+cls+'"><span class="no">'+no+'</span><span class="nm">'+nm+(sm?'<small>'+sm+'</small>':'')+'</span><span class="am mono">'+am+'</span></div>'}
+  function sec(t){return '<div class="lg sec">'+t+'</div>'}
+  var last='';
+  function render(){
+    moneyIds.forEach(function(id){var v=val(id);var h=$('h-'+id);if(h)h.textContent=v?kr(v):''});
+    var inp={gross:val('gross')||0,credit:val('credit')||0,debit:val('debit')||0,cash:val('cash')||0,market:val('market')||0,transit:val('transit')||0,
+      pension:val('pension')||0,irp:val('irp')||0,ins:val('ins')||0,paid:val('paid'),ovNps:val('ovNps'),ovIns:val('ovIns'),
+      std:$('std').value==='std',kids:Number($('kids').value||0),kidsC:Number($('kidsC').value||0)};
+    var r=calc(inp), hero=$('hero'), L=[];
+    if(!inp.gross){
+      hero.className='hero';hero.innerHTML='<div class="k">예상 결과</div><div class="v mono">-</div><div class="s">총급여를 입력하면 계산이 시작됩니다.</div>';
+      $('ledger').innerHTML='';$('cardbox').innerHTML='';$('tips').hidden=true;$('mt').textContent='예상 결과';$('ma').textContent='-';last='';return;
+    }
+    var title,amt,cls='',sub;
+    if(r.paid===null){
+      title='결정세액 (소득세 + 지방소득세)';amt=r.decided+r.local;
+      sub='소득세 '+fmt(r.decided)+'원 · 지방소득세 '+fmt(r.local)+'원. 이미 낸 소득세를 선택 설정에 넣으면 환급액이 나옵니다.';
+    }else if(r.diff<0){title='예상 환급액';amt=-r.diff;cls='good';sub='소득세 '+fmt(-r.diffT)+'원 + 지방소득세 '+fmt(-r.diffL)+'원'}
+    else if(r.diff>0){title='예상 추가 납부액';amt=r.diff;cls='warn';sub='소득세 '+fmt(r.diffT)+'원 + 지방소득세 '+fmt(r.diffL)+'원'}
+    else{title='정산 차액 없음';amt=0;sub='이미 낸 세금과 결정세액이 같습니다.'}
+    hero.className='hero '+cls;
+    hero.innerHTML='<div class="k">'+title+'</div><div class="v mono">'+fmt(amt)+'원</div><div class="s">'+sub+'</div>'+
+      '<div class="row"><span class="chip">결정세액 '+fmt(r.decided)+'원</span><span class="chip">실효세율 '+r.eff.toFixed(1)+'%</span><span class="chip">과세표준 '+fmt(r.taxBase)+'원</span></div>';
+    $('mt').textContent=title;$('ma').textContent=fmt(amt)+'원';
+    L.push(sec('소득금액'));
+    L.push(row('','㉑','총급여',fmt(r.g)));
+    L.push(row('neg','㉒','근로소득공제',sg(-r.wd)));
+    L.push(row('key','㉓','근로소득금액',fmt(r.income)));
+    L.push(sec('소득공제'));
+    L.push(row('neg','㉔~㉚','인적공제 (본인'+(r.kids?' + 자녀 '+r.kids+'명':'')+')',sg(-r.self)));
+    L.push(row('neg','㉛','국민연금보험료',sg(-r.nps),inp.ovNps===null?'총급여로 추정한 금액':'직접 입력한 금액'));
+    L.push(row('neg','㉝','건강·장기요양·고용보험료',sg(-r.ins4),inp.ovIns===null?'총급여로 추정한 금액':'직접 입력한 금액'));
+    L.push(row('key','㊱','차감소득금액',fmt(r.sub)));
+    L.push(row('neg','㊶','신용카드 등 사용금액 소득공제',sg(-r.card.ded)));
+    L.push(row('key','㊼','과세표준',fmt(r.taxBase)));
+    L.push(sec('세액 계산'));
+    L.push(row('key','㊽','산출세액',fmt(r.tax)));
+    L.push(sec('세액공제'));
+    L.push(row('neg','(54)','근로소득세액공제',sg(-r.wc),'한도 '+fmt(r.wcCap)+'원'));
+    if(r.kc||r.kids)L.push(row('neg','자녀','자녀세액공제 ('+r.kidsC+'명)',sg(-r.kc)));
+    L.push(row('neg','(58)','퇴직연금 (IRP) 세액공제',sg(-r.ic),'공제 대상 '+fmt(r.iBase)+'원 × '+(r.pr*100)+'%'));
+    L.push(row('neg','(59)','연금저축 세액공제',sg(-r.pc),'공제 대상 '+fmt(r.pBase)+'원 × '+(r.pr*100)+'%'));
+    if(r.useStd)L.push(row('neg','(65)','표준세액공제',sg(-r.stdC)));
+    else L.push(row('neg','(60)','보장성보험료 세액공제',sg(-r.insC),'공제 대상 '+fmt(r.insBase)+'원 × 12%'));
+    L.push(row('key','(70)','세액공제 계',fmt(r.credits)));
+    L.push(sec('정산'));
+    L.push(row('key','(71)','결정세액 · 소득세',fmt(r.decided)));
+    L.push(row('','(71)','결정세액 · 지방소득세',fmt(r.local)));
+    if(r.paid!==null){
+      L.push(row('neg','(73)','기납부 · 소득세',sg(-r.paid)));
+      L.push(row('neg','(73)','기납부 · 지방소득세',sg(-r.paidLocal),'소득세의 10%로 계산'));
+      L.push(row('','(75)','차감징수세액 · 소득세',sg(r.diffT),'음수는 환급, 10원 미만 버림'));
+      L.push(row('','(75)','차감징수세액 · 지방소득세',sg(r.diffL)));
+      L.push(row('key','','합계',sg(r.diff)));
+    }
+    $('ledger').innerHTML=L.join('');
+    var c=r.card, under=c.total<=c.min;
+    $('cardbox').innerHTML='<h3>카드 등 소득공제 계산 과정</h3><div class="kv">'+
+      '<span>사용액 합계</span><span class="mono">'+fmt(c.total)+'원</span>'+
+      '<span>최저사용금액 (총급여 25%)</span><span class="mono">'+fmt(c.min)+'원</span>'+
+      '<span>최저사용금액 초과분의 공제금액</span><span class="mono">'+fmt(c.gross)+'원</span>'+
+      '<span>기본 한도'+(r.kids?' (자녀 '+Math.min(r.kids,2)+'명 기준)':'')+'</span><span class="mono">'+fmt(c.limit)+'원</span>'+
+      '<span>기본 한도 안의 공제</span><span class="mono">'+fmt(c.basic)+'원</span>'+
+      '<span>시장·대중교통 추가 공제</span><span class="mono">'+fmt(c.add)+'원</span>'+
+      '<span><b>카드 등 소득공제</b></span><span class="mono"><b>'+fmt(c.ded)+'원</b></span></div>'+
+      (under?'<p class="hint" style="text-align:left;margin-top:8px">사용액이 최저사용금액 이하라서 공제가 없습니다.</p>':'');
+    var T=[];
+    if(r.hint>0)T.push('표준세액공제 13만 원이 보험료 세액공제보다 '+fmt(r.hint)+'원 큽니다. 선택 설정에서 방식을 바꿔 비교해 보세요. 건강보험료 공제와 함께 쓸 수 있는지는 회사나 홈택스 안내를 확인하세요.');
+    var room=9e6-(r.pBase+r.iBase);
+    if(room>0)T.push('연금저축과 IRP 합산 한도 900만 원까지 '+fmt(room)+'원 더 넣을 수 있고, 모두 채우면 세액공제가 최대 '+fmt(Math.floor(room*r.pr))+'원 늘어납니다. 연금저축은 600만 원까지만 포함됩니다.');
+    if(under)T.push('카드 사용액이 최저사용금액보다 '+fmt(c.min-c.total)+'원 모자랍니다. 이 금액을 넘겨야 카드 공제가 생깁니다.');
+    var M=inp.market+inp.transit;
+    if(!under&&c.ded>=c.limit+Math.min(c.addCap,M*0.4)-1)T.push('카드 공제가 한도에 도달했습니다. 지금보다 더 써도 공제는 늘지 않습니다.');
+    var tp=$('tips');tp.hidden=!T.length;tp.innerHTML=T.length?'<h3>참고</h3><ul>'+T.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>':'';
+    last='[2026 귀속 모의 연말정산]\n총급여 '+fmt(r.g)+'원\n근로소득금액 '+fmt(r.income)+'원\n과세표준 '+fmt(r.taxBase)+'원\n산출세액 '+fmt(r.tax)+'원\n세액공제 '+fmt(r.credits)+'원\n결정세액 '+fmt(r.decided)+'원 (지방소득세 '+fmt(r.local)+'원)\n'+(r.paid===null?'':title+' '+fmt(amt)+'원\n')+'※ 모의 계산이며 실제 정산 결과와 다를 수 있습니다.';
+  }
+  document.addEventListener('input',onInput);
+  $('std').addEventListener('change',render);
+  $('b-demo').addEventListener('click',function(){Object.keys(DEMO).forEach(function(k){var el=$(k);if(el.classList.contains('money'))setMoney(k,DEMO[k]);else el.value=DEMO[k]});$('std').value='item';render()});
+  $('b-clear').addEventListener('click',function(){document.querySelectorAll('#f input').forEach(function(e){e.value=''});$('std').value='item';var d=document.querySelector('.demo');if(d)d.style.display='none';render()});
+  $('b-copy').addEventListener('click',function(){
+    var done=function(ok){$('copied').textContent=ok?'복사했습니다':'복사하지 못했습니다. 화면을 길게 눌러 직접 복사하세요.';setTimeout(function(){$('copied').textContent=''},2500)};
+    try{navigator.clipboard.writeText(last).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
+  });
+  Object.keys(DEMO).forEach(function(k){var el=$(k);if(el.classList.contains('money'))setMoney(k,DEMO[k]);else el.value=DEMO[k]});
+  render();
+})();
+</script>
+</body>
+</html>
